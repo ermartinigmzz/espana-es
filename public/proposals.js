@@ -40,10 +40,26 @@ function retrieve(messages){
  else chosen=scored.filter(x=>x.score>0).slice(0,4).map(x=>x.m);
  if(!chosen.length)return null;
  const asksCurrent=/vigente|es ley|aprobado|aprobada|ya puedo|puedo solicitar|solicitarlo|en vigor|actualmente|hoy/.test(query);
- const intro=asksCurrent?'Estas son propuestas del proyecto de Alex Martín, no derechos ni ayudas vigentes acreditados por este buscador. Esta web no permite solicitar ayudas ni presentar trámites.\n\n':'Según el programa propuesto de España.es por Alex Martín:\n\n';
- const text=intro+chosen.map(m=>m.title+'\n'+m.text).join('\n\n');
- return {text,group:explicit||chosen[0].group,sources:chosen.map(m=>({url:({casa47:'casa47.html',carpeta:'mi-carpeta-ciudadana.html',epadron:'epadron.html'}[m.group])+'#'+m.id,title:m.title+' · Propuesta'}))};
+ const groupKey=explicit||chosen[0].group;
+ const groupTitle=groups[groupKey].title;
+ const intent=`Voy a consultar la propuesta de ${groupTitle} en el programa de España.es.`;
+ const disclaimer=asksCurrent?'Estas son **propuestas** del proyecto de Alex Martín, no derechos ni ayudas vigentes. Esta web no permite solicitar ayudas ni presentar trámites.\n\n':'';
+ const body=chosen.map(m=>`## ${m.title}\n\n${m.text}`).join('\n\n');
+ const text=`${intent}\n\n${disclaimer}${body}`;
+ return {text,intent,group:groupKey,sources:chosen.map(m=>({url:({casa47:'casa47.html',carpeta:'mi-carpeta-ciudadana.html',epadron:'epadron.html'}[m.group])+'#'+m.id,title:m.title+' · Propuesta'}))};
 }
-async function* answer({messages,signal}){const result=retrieve(messages);if(!result)return;const g=groups[result.group];if(signal?.aborted)throw new DOMException('Cancelado','AbortError');yield {type:'identity',name:g.title+' · Propuesta',logo:g.logo};for(const paragraph of result.text.split('\n\n')){if(signal?.aborted)throw new DOMException('Cancelado','AbortError');yield {type:'delta',text:paragraph+'\n\n'};}yield {type:'sources',sources:result.sources};}
+async function* answer({messages,signal}){
+ const result=retrieve(messages);if(!result)return;
+ const g=groups[result.group];
+ if(signal?.aborted)throw new DOMException('Cancelado','AbortError');
+ yield {type:'intent',text:result.intent||`Voy a consultar la propuesta de ${g.title} en el programa de España.es.`};
+ yield {type:'status',text:'Preparando tu respuesta…',logos:[g.logo,'favicon.svg']};
+ yield {type:'identity',name:g.title+' · Propuesta',logo:g.logo};
+ for(const paragraph of result.text.split('\n\n')){
+  if(signal?.aborted)throw new DOMException('Cancelado','AbortError');
+  yield {type:'delta',text:paragraph+'\n\n'};
+ }
+ yield {type:'sources',sources:result.sources};
+}
 globalThis.EspanaPropuestas=Object.freeze({groups,measures,retrieve,answer});
 })();

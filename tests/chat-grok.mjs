@@ -32,6 +32,8 @@ const response=await handleChat(new Request('https://example.test/api/chat',{
 
 assert.equal(response.status,200);
 const text=await response.text();
+assert.match(text,/"type":"intent"/);
+assert.match(text,/Voy a consultar/);
 assert.match(text,/CASA47 · Propuesta/);
 assert.match(text,/Según el programa/);
 assert.match(text,/VPO/);
@@ -69,17 +71,18 @@ const reformaResponse=await handleChat(new Request('https://example.test/api/cha
 
 assert.equal(reformaResponse.status,200);
 const reformaText=await reformaResponse.text();
-const statusIdx=reformaText.indexOf(JSON.stringify({type:'status',text:REFORMA_STATUS}));
-const identityIdx=reformaText.indexOf('"type":"identity"');
+const intentIdx=reformaText.indexOf('"type":"intent"');
+const statusIdx=reformaText.indexOf('"type":"status"');
 const reformaIdx=reformaText.indexOf('"type":"reforma"');
 const deltaIdx=reformaText.indexOf('"type":"delta"');
+assert.ok(intentIdx>=0,'debe emitir la frase de intención');
 assert.ok(statusIdx>=0,'debe emitir el estado de carga de Reforma Digital');
 assert.match(reformaText,/Obteniendo datos de Reforma Digital/);
 assert.match(reformaText,/reforma-digital\.svg/);
 assert.match(reformaText,/"type":"reforma"/);
 assert.ok(reformaCalls>=1);
+assert.ok(intentIdx<statusIdx,'la intención debe llegar antes del estado');
 assert.ok(statusIdx<deltaIdx,'el estado debe llegar antes del texto');
-assert.ok(identityIdx>=0&&identityIdx<deltaIdx);
 assert.ok(reformaIdx>=0&&reformaIdx<deltaIdx);
 assert.match(reformaText,/Renfe · retrasos/);
 

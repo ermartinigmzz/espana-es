@@ -1,71 +1,279 @@
 (()=>{
  const view=document.getElementById('chatView'),list=view.querySelector('.chat-messages'),scroll=view.querySelector('.chat-scroll'),form=view.querySelector('form'),input=form.querySelector('textarea'),send=form.querySelector('button'),status=view.querySelector('.chat-status'),welcome=view.querySelector('.chat-welcome');
  let transport=null,controller=null,history=[],run=0;
+ const EXTERNAL_ICON='<svg class="chat-ext" aria-hidden="true" viewBox="0 0 24 24" width="12" height="12"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M8 16 18 6m0 0h-6m6 0v6"/></svg>';
+
  function bottom(){scroll.scrollTo({top:scroll.scrollHeight,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}
- function message(role,text){welcome.hidden=true;const article=document.createElement('article');article.className='chat-message '+role;article.setAttribute('aria-label',role==='user'?'Tu pregunta':'España.es');const p=document.createElement('p');p.textContent=text;article.append(p);list.append(article);bottom();return article}
- function waitingMessage(text){
-  welcome.hidden=true;
-  const article=document.createElement('article');
-  article.className='chat-message assistant chat-wait';
-  article.setAttribute('aria-label','España.es');
-  const row=document.createElement('div');
-  row.className='chat-preparing';
-  row.innerHTML=icon('refresh');
-  const p=document.createElement('p');
-  p.textContent=text;
-  row.append(p);
-  article.append(row);
-  list.append(article);
-  bottom();
-  return article;
+ function escapeHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+ function safeHref(href){
+  try{const url=new URL(href,location.href);if(url.origin===location.origin)return url.href;if(url.protocol==='https:')return url.href}catch{}
+  return null;
  }
- function setWaitingText(article,text){
-  const p=article.querySelector('.chat-preparing p')||article.querySelector('p');
-  if(p)p.textContent=text;
+ function resolveIcon(href){
+  try{
+   const url=new URL(href,location.href);
+   if(url.origin===location.origin)return url.href;
+   if(/reforma-digital\.es$/i.test(url.hostname)||url.hostname.endsWith('.reforma-digital.es'))return new URL('assets/reforma-digital.svg',location.href).href;
+   return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(url.hostname)}&sz=64`;
+  }catch{return null}
+ }
+ function linkHtml(href,label){
+  const safe=safeHref(href);if(!safe)return escapeHtml(label||href);
+  const external=!safe.startsWith(location.origin);
+  const text=escapeHtml(label||href);
+  if(external)return `<a class="chat-link" href="${escapeHtml(safe)}" target="_blank" rel="noopener noreferrer">${text}${EXTERNAL_ICON}</a>`;
+  return `<a class="chat-link chat-link-internal" href="${escapeHtml(safe)}">${text}</a>`;
+ }
+ function inlineFormat(text){
+  let s=escapeHtml(text);
+  s=s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+|\/?[^)\s]+)\)/g,(_,label,href)=>linkHtml(href,label));
+  s=s.replace(/(^|[\s(])(https:\/\/[^\s<]+)(?=$|[\s).,;!?])/g,(_,pre,url)=>pre+linkHtml(url,url.replace(/^https:\/\//,'').slice(0,48)+(url.length>48?'…':'')));
+  s=s.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+  s=s.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g,'$1<em>$2</em>');
+  return s;
+ }
+ function renderMarkdown(md){
+  const lines=String(md||'').replace(/\r\n/g,'\n').split('\n');
+  const out=[];let list=null;
+  const flush=()=>{if(!list)return;out.push(`<${list.tag}>${list.items.join('')}</${list.tag}>`);list=null};
+  for(const raw of lines){
+   const line=raw.trimEnd();
+   if(!line.trim()){flush();continue}
+   const heading=line.match(/^(#{1,3})\s+(.+)$/);
+   if(heading){flush();const level=heading[1].length;out.push(`<h${level+1}>${inlineFormat(heading[2].trim())}</h${level+1}>`);continue}
+   const ol=line.match(/^\d+\.\s+(.+)$/);
+   if(ol){if(!list||list.tag!=='ol'){flush();list={tag:'ol',items:[]}}list.items.push(`<li>${inlineFormat(ol[1])}</li>`);continue}
+   const ul=line.match(/^[-•*]\s+(.+)$/);
+   if(ul){if(!list||list.tag!=='ul'){flush();list={tag:'ul',items:[]}}list.items.push(`<li>${inlineFormat(ul[1])}</li>`);continue}
+   flush();
+   out.push(`<p>${inlineFormat(line.trim())}</p>`);
+  }
+  flush();
+  return out.join('')||'<p></p>';
+ }
+ function faviconStack(urls){
+  const wrap=document.createElement('div');
+  wrap.className='chat-favicons';
+  const seen=new Set();
+  for(const href of urls||[]){
+   const src=resolveIcon(href);
+   if(!src||seen.has(src))continue;
+   seen.add(src);
+   if(seen.size>5)break;
+   const img=document.createElement('img');
+   img.src=src;img.alt='';img.width=22;img.height=22;img.loading='lazy';img.decoding='async';
+   img.onerror=()=>img.remove();
+   wrap.append(img);
+  }
+  const pulse=document.createElement('span');
+  pulse.className='chat-favicon-pulse';
+  pulse.setAttribute('aria-hidden','true');
+  wrap.append(pulse);
+  return wrap;
  }
  function safeLogo(logo){
   try{const url=new URL(logo,location.href);if(url.origin===location.origin)return url.href}catch{}
   return null;
  }
- function addIdentity(article,identity){
-  if(!identity||article.querySelector('.chat-organism'))return;
-  const header=document.createElement('div');
-  header.className='chat-organism';
-  const image=document.createElement('img');
-  image.src=identity.logo;image.alt=identity.name;image.width=44;image.height=44;
-  const name=document.createElement('strong');
-  name.textContent=identity.name;
-  header.append(image,name);
-  article.prepend(header);
+ function provisionalIntent(text){
+  const q=(text||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  if(/\b(renfe|ave|cercanias|retraso)/.test(q))return 'Voy a consultar los datos públicos de Renfe y retrasos.';
+  if(/\b(epadron|padron|empadron|domicilio|mudanz)/.test(q))return 'Voy a consultar la propuesta de ePadrón y las fuentes oficiales del padrón.';
+  if(/\b(casa\s?47|vpo|vivienda)/.test(q))return 'Voy a consultar la propuesta de CASA47 en el programa de España.es.';
+  if(/\b(carpeta|enacion)/.test(q))return 'Voy a consultar la propuesta de Mi Carpeta Ciudadana.';
+  if(/\b(pvpc|precio de la luz|electricidad)/.test(q))return 'Voy a consultar el precio de la luz (PVPC) en datos públicos.';
+  if(/\b(renfe|reforma digital|boe|ine|trafico|subvenci)/.test(q))return 'Voy a consultar datos públicos de Reforma Digital.';
+  if(/\bsimulador\b/.test(q))return 'Voy a preparar la guía de demostración del empadronamiento en Salamanca.';
+  return 'Voy a consultar el programa de España.es y las fuentes públicas disponibles.';
  }
- function markReforma(article,reforma){
-  if(!reforma||article.querySelector('.chat-reforma-mark'))return;
-  article.classList.add('chat-from-reforma');
-  if(article.querySelector('.chat-organism')){
-   const mark=document.createElement('div');
-   mark.className='chat-reforma-mark';
-   const image=document.createElement('img');
-   image.src=reforma.logo;image.alt='';image.width=22;image.height=29;
-   const label=document.createElement('span');
-   label.textContent='Datos de Reforma Digital';
-   mark.append(image,label);
-   const body=article.querySelector('p');
-   if(body)article.insertBefore(mark,body);else article.prepend(mark);
-  }else{
-   addIdentity(article,{name:reforma.name||'Reforma Digital',logo:reforma.logo});
+ function waitingMessage(intent,logos){
+  welcome.hidden=true;
+  const article=document.createElement('article');
+  article.className='chat-message assistant chat-wait';
+  article.setAttribute('aria-label','España.es');
+  const intentEl=document.createElement('p');
+  intentEl.className='chat-intent';
+  intentEl.textContent=intent;
+  const row=document.createElement('div');
+  row.className='chat-preparing';
+  row.append(faviconStack(logos&&logos.length?logos:['favicon.svg','assets/reforma-digital.svg','escudo-dorado.svg']));
+  const label=document.createElement('p');
+  label.className='chat-preparing-label';
+  label.textContent='Preparando tu respuesta…';
+  row.append(label);
+  article.append(intentEl,row);
+  list.append(article);
+  bottom();
+  return article;
+ }
+ function setWaiting(article,{intent,text,logos}={}){
+  if(intent){const el=article.querySelector('.chat-intent');if(el)el.textContent=intent}
+  if(text){const el=article.querySelector('.chat-preparing-label');if(el)el.textContent=text}
+  if(logos?.length){
+   const row=article.querySelector('.chat-preparing');
+   const old=row?.querySelector('.chat-favicons');
+   if(row&&old){const next=faviconStack(logos);row.replaceChild(next,old)}
   }
  }
- function tools(article){const bar=document.createElement('div');bar.className='chat-tools';for(const [key,label] of [['thumb-up','Comentar esta respuesta'],['thumb-down','Informar de un problema'],['copy','Copiar respuesta']]){const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',label);b.title=label;b.innerHTML=icon(key);b.onclick=async()=>{if(key==='copy'){try{await navigator.clipboard.writeText(article.querySelector('p').textContent);status.textContent='Respuesta copiada.';b.innerHTML=icon('check');setTimeout(()=>b.innerHTML=icon('copy'),1600)}catch{status.textContent='No se pudo copiar. Puedes seleccionar el texto.'}}else window.EspanaUI.openFeedback('answer')};bar.append(b)}article.append(bar)}
- function busy(value){send.disabled=!value&&!input.value.trim();send.innerHTML=value?icon('close'):icon('send');send.setAttribute('aria-label',value?'Detener respuesta':'Enviar pregunta');list.setAttribute('aria-busy',String(value))}
- async function ask(text){text=text.trim().slice(0,6000);if(!text)return;if(controller)controller.abort();const ownRun=++run;controller=new AbortController();const signal=controller.signal;message('user',text);history.push({role:'user',content:text});history=history.slice(-20);input.value='';input.style.height='';busy(true);const waiting=waitingMessage('Consultando el programa…');let answer=null,identity=null,reforma=null;
-  try{if(!transport)throw Error('El buscador no está disponible en este momento. Vuelve a intentarlo.');for await(const event of transport({messages:history.map(x=>({...x})),signal})){if(signal.aborted)throw new DOMException('Cancelado','AbortError');if(event.type==='identity'){const logo=safeLogo(event.logo);if(logo){identity={name:String(event.name),logo};if(answer)addIdentity(answer,identity)}}else if(event.type==='reforma'){const logo=safeLogo(event.logo);if(logo){reforma={name:String(event.name||'Reforma Digital'),logo};if(answer)markReforma(answer,reforma)}}else if(event.type==='status')setWaitingText(waiting,event.text);else if(event.type==='delta'){if(!answer){waiting.remove();answer=message('assistant','');addIdentity(answer,identity);markReforma(answer,reforma)}answer.querySelector('p').textContent+=event.text;bottom()}else if(event.type==='sources'&&answer){const sources=document.createElement('div');sources.className='chat-sources';let hasReforma=!!reforma;for(const source of event.sources){try{const url=new URL(source.url,location.href),internal=url.origin===location.origin&&url.hash;if(!internal&&url.protocol!=='https:')continue;if(/reforma-digital\.es$/i.test(url.hostname)||url.hostname.endsWith('.reforma-digital.es'))hasReforma=true;const a=document.createElement('a');a.textContent=source.title;if(internal){a.href=url.href;a.addEventListener('click',()=>view.close())}else{a.href=url.href;a.target='_blank';a.rel='noopener noreferrer'}sources.append(a)}catch{}}answer.append(sources);if(hasReforma){if(!reforma){const logo=safeLogo('assets/reforma-digital.svg');if(logo)reforma={name:'Reforma Digital',logo}}markReforma(answer,reforma)}}if(answer){history.push({role:'assistant',content:answer.querySelector('p').textContent});tools(answer)}}
-  catch(err){if(ownRun!==run)return;if(err.name==='AbortError'){status.textContent='Respuesta detenida.';if(answer)tools(answer)}else message('assistant',err.message||'No se ha podido obtener la respuesta. Vuelve a intentarlo.')}
-  finally{waiting.remove();if(ownRun===run){controller=null;busy(false);if(view.open)input.focus();bottom()}}
+ function message(role,text){
+  welcome.hidden=true;
+  const article=document.createElement('article');
+  article.className='chat-message '+role;
+  article.setAttribute('aria-label',role==='user'?'Tu pregunta':'España.es');
+  if(role==='user'){
+   const p=document.createElement('p');p.textContent=text;article.append(p);
+  }else{
+   const body=document.createElement('div');
+   body.className='chat-body';
+   body.innerHTML=renderMarkdown(text||'');
+   article.append(body);
+  }
+  list.append(article);bottom();return article;
  }
+ function setAssistantText(article,md){
+  let body=article.querySelector('.chat-body');
+  if(!body){body=document.createElement('div');body.className='chat-body';article.prepend(body)}
+  body.innerHTML=renderMarkdown(md);
+  body.querySelectorAll('a.chat-link-internal').forEach(a=>a.addEventListener('click',()=>view.close()));
+ }
+ function plainText(article){
+  const body=article.querySelector('.chat-body');
+  return body?body.innerText:article.textContent||'';
+ }
+ function sourcesPill(article,sources){
+  let footer=article.querySelector('.chat-footer');
+  if(!footer){footer=document.createElement('div');footer.className='chat-footer';article.append(footer)}
+  footer.querySelector('.chat-sources-pill')?.remove();
+  const pill=document.createElement('button');
+  pill.type='button';
+  pill.className='chat-sources-pill';
+  pill.setAttribute('aria-expanded','false');
+  const logos=sources.map(s=>s.url);
+  const stack=faviconStack(logos);
+  stack.querySelector('.chat-favicon-pulse')?.remove();
+  const label=document.createElement('span');
+  label.textContent='Fuentes';
+  pill.append(stack,label);
+  const panel=document.createElement('div');
+  panel.className='chat-sources-panel';
+  panel.hidden=true;
+  for(const source of sources){
+   try{
+    const url=new URL(source.url,location.href),internal=url.origin===location.origin;
+    if(!internal&&url.protocol!=='https:')continue;
+    const a=document.createElement('a');
+    a.className='chat-source-item';
+    const img=document.createElement('img');
+    img.src=resolveIcon(url.href)||'favicon.svg';img.alt='';img.width=16;img.height=16;
+    img.onerror=()=>{img.src='favicon.svg'};
+    const title=document.createElement('span');
+    title.textContent=source.title;
+    a.append(img,title);
+    if(internal){a.href=url.href;a.addEventListener('click',()=>view.close())}
+    else{a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';a.insertAdjacentHTML('beforeend',EXTERNAL_ICON)}
+    panel.append(a);
+   }catch{}
+  }
+  pill.onclick=()=>{const open=panel.hidden;panel.hidden=!open;pill.setAttribute('aria-expanded',String(open))};
+  footer.prepend(pill);
+  article.append(panel);
+ }
+ function tools(article){
+  let footer=article.querySelector('.chat-footer');
+  if(!footer){footer=document.createElement('div');footer.className='chat-footer';article.append(footer)}
+  if(footer.querySelector('.chat-tools'))return;
+  const bar=document.createElement('div');
+  bar.className='chat-tools';
+  const text=()=>plainText(article);
+  for(const [key,label] of [['thumb-up','Me gusta'],['thumb-down','No me gusta'],['copy','Copiar respuesta'],['download','Descargar respuesta']]){
+   const b=document.createElement('button');
+   b.type='button';b.setAttribute('aria-label',label);b.title=label;b.innerHTML=icon(key);
+   b.onclick=async()=>{
+    if(key==='copy'){
+     try{await navigator.clipboard.writeText(text());status.textContent='Respuesta copiada.';b.innerHTML=icon('check');setTimeout(()=>b.innerHTML=icon('copy'),1600)}
+     catch{status.textContent='No se pudo copiar. Puedes seleccionar el texto.'}
+    }else if(key==='download'){
+     const blob=new Blob([text()],{type:'text/plain;charset=utf-8'});
+     const a=document.createElement('a');
+     a.href=URL.createObjectURL(blob);a.download='espana-es-respuesta.txt';a.click();
+     setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+     status.textContent='Respuesta descargada.';
+    }else window.EspanaUI.openFeedback('answer');
+   };
+   bar.append(b);
+  }
+  footer.append(bar);
+ }
+ function busy(value){send.disabled=!value&&!input.value.trim();send.innerHTML=value?icon('close'):icon('send');send.setAttribute('aria-label',value?'Detener respuesta':'Enviar pregunta');list.setAttribute('aria-busy',String(value))}
+
+ async function ask(text){
+  text=text.trim().slice(0,6000);if(!text)return;
+  if(controller)controller.abort();
+  const ownRun=++run;controller=new AbortController();const signal=controller.signal;
+  message('user',text);
+  history.push({role:'user',content:text});history=history.slice(-20);
+  input.value='';input.style.height='';busy(true);
+  const waiting=waitingMessage(provisionalIntent(text),['favicon.svg','assets/reforma-digital.svg','escudo-dorado.svg']);
+  let answer=null,identity=null,reforma=null,buffer='',pendingSources=null;
+  try{
+   if(!transport)throw Error('El buscador no está disponible en este momento. Vuelve a intentarlo.');
+   for await(const event of transport({messages:history.map(x=>({...x})),signal})){
+    if(signal.aborted)throw new DOMException('Cancelado','AbortError');
+    if(event.type==='intent'){
+     setWaiting(waiting,{intent:String(event.text||'')});
+    }else if(event.type==='identity'){
+     const logo=safeLogo(event.logo);
+     if(logo){identity={name:String(event.name),logo};setWaiting(waiting,{logos:[logo,'assets/reforma-digital.svg','favicon.svg']})}
+    }else if(event.type==='reforma'){
+     const logo=safeLogo(event.logo);
+     if(logo){reforma={name:String(event.name||'Reforma Digital'),logo};setWaiting(waiting,{logos:[logo,'favicon.svg'],text:event.status||'Obteniendo datos de Reforma Digital…'})}
+    }else if(event.type==='status'){
+     setWaiting(waiting,{text:event.text,logos:event.logos});
+    }else if(event.type==='delta'){
+     if(!answer){
+      waiting.remove();
+      answer=message('assistant','');
+      if(reforma)answer.classList.add('chat-from-reforma');
+     }
+     buffer+=event.text;
+     setAssistantText(answer,buffer);
+     bottom();
+    }else if(event.type==='sources'){
+     pendingSources=event.sources||[];
+     if(answer){
+      let hasReforma=!!reforma;
+      for(const source of pendingSources){
+       try{const url=new URL(source.url,location.href);if(/reforma-digital\.es$/i.test(url.hostname)||url.hostname.endsWith('.reforma-digital.es'))hasReforma=true}catch{}
+      }
+      if(hasReforma){answer.classList.add('chat-from-reforma');if(!reforma){const logo=safeLogo('assets/reforma-digital.svg');if(logo)reforma={name:'Reforma Digital',logo}}}
+      sourcesPill(answer,pendingSources);
+     }
+    }
+   }
+   if(answer){
+    history.push({role:'assistant',content:buffer});
+    if(pendingSources?.length)sourcesPill(answer,pendingSources);
+    tools(answer);
+   }
+  }catch(err){
+   if(ownRun!==run)return;
+   if(err.name==='AbortError'){status.textContent='Respuesta detenida.';if(answer)tools(answer)}
+   else message('assistant',err.message||'No se ha podido obtener la respuesta. Vuelve a intentarlo.');
+  }finally{
+   waiting.remove();
+   if(ownRun===run){controller=null;busy(false);if(view.open)input.focus();bottom()}
+  }
+ }
+
  function open(text){if(!view.open)view.showModal();window.EspanaUI.lock();if(text)ask(text);else input.focus()}
  document.querySelectorAll('.demo-form').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();const i=f.querySelector('input');if(i.value.trim()){open(i.value);i.value=''}else i.focus()}));
- form.addEventListener('submit',e=>{e.preventDefault();if(controller)controller.abort();else ask(input.value)});input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!controller)ask(input.value)}});input.addEventListener('input',()=>{if(!controller)send.disabled=!input.value.trim();input.style.height='auto';input.style.height=Math.min(input.scrollHeight,150)+'px'});
- view.querySelector('[data-chat-home]').onclick=e=>{e.preventDefault();view.close()};view.querySelector('.chat-close').onclick=()=>view.close();view.addEventListener('close',()=>{controller?.abort();window.EspanaUI.lock()});
+ form.addEventListener('submit',e=>{e.preventDefault();if(controller)controller.abort();else ask(input.value)});
+ input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!controller)ask(input.value)}});
+ input.addEventListener('input',()=>{if(!controller)send.disabled=!input.value.trim();input.style.height='auto';input.style.height=Math.min(input.scrollHeight,150)+'px'});
+ view.querySelector('[data-chat-home]').onclick=e=>{e.preventDefault();view.close()};
+ view.querySelector('.chat-close').onclick=()=>view.close();
+ view.addEventListener('close',()=>{controller?.abort();window.EspanaUI.lock()});
  function reset(){++run;controller?.abort();controller=null;history=[];list.replaceChildren();welcome.hidden=false;input.value='';input.style.height='';busy(false);status.textContent='Nueva conversación.';input.focus()}
- view.querySelector('.chat-reset').onclick=reset;busy(false);window.EspanaChat=Object.freeze({open,setTransport(fn){if(typeof fn!=='function'&&fn!==null)throw new TypeError('Transporte no válido');transport=fn},reset});
+ view.querySelector('.chat-reset').onclick=reset;busy(false);
+ window.EspanaChat=Object.freeze({open,setTransport(fn){if(typeof fn!=='function'&&fn!==null)throw new TypeError('Transporte no válido');transport=fn},reset});
 })();

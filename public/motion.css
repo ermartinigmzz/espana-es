@@ -163,7 +163,7 @@
   .home-hero>h1,.home-hero>p,.home-hero .hero-controls,.home-hero .askbar,
   .home-hero .hero-card,.home-hero .hero-questions,.home-hero .photo-caption,
   .site-menu[open] .menu-top,.site-menu[open] .menu-primary a,.site-menu[open] .menu-secondary,
-  .chat-message,.privacy-universe.motion-active .glass-lock{animation:none!important}
+  .chat-message,.chat-favicon-pulse,.privacy-universe.motion-active .glass-lock{animation:none!important}
   .statement.enhanced .word,.statement.enhanced .seals-inline span{
     opacity:1!important;filter:none!important;transform:none!important;transition:none!important
   }
