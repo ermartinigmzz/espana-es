@@ -4,6 +4,7 @@ import {gatherSedesContext,prefersOfficialSedes} from './sedes.mjs';
 // Temporary local demonstration. No request is sent to the AI service.
 export async function* simulateChat({messages,signal,fetcher=fetch}){
  const text=messages.at(-1)?.content||'';
+ if(/reforma digital/i.test(text)){yield {type:'delta',text:'Reforma Digital es una iniciativa independiente que facilita consultar datos públicos de España. España.es usa sus servidores MCP mediante una interfaz HTTP de solo lectura para temas como BOE, INE, Congreso, transporte y datos municipales. No presenta trámites ni accede a expedientes personales. Puedes conocer sus fuentes y equipo en [Cómo funciona](como-funciona.html#origenes) o en [Reforma Digital](https://reforma-digital.es/).'};yield {type:'sources',sources:[{title:'Reforma Digital',url:'https://reforma-digital.es/'}]};return;}
  const sedesFirst=prefersOfficialSedes(text);
  if(!/\bsimulador\b/i.test(text)&&!sedesFirst&&globalThis.EspanaPropuestas.retrieve(messages)){yield* globalThis.EspanaPropuestas.answer({messages,signal});return;}
  if(!/\bsimulador\b/i.test(text)){
@@ -12,7 +13,7 @@ export async function* simulateChat({messages,signal,fetcher=fetch}){
   if(sedes){
    const sedeLogos=(sedes.logos?.length?sedes.logos:sedes.sources?.map(s=>s.url).filter(Boolean)||[]).slice(0,5);
    yield {type:'status',text:'Consultando inventario de sedes…',logos:sedeLogos};
-   const body=`Según el inventario local de sedes y portales (incompleto; la mayoría de hosts no están validados en vivo):\n\n${sedes.text}\n\nPara la guía de empadronamiento de demostración en Salamanca, escribe «simulador». Con XAI_API_KEY el chat también puede combinar esto con Grok y Reforma Digital.`;
+   const body=`Según el inventario local de sedes y portales (incompleto; la mayoría de hosts no están validados en vivo):\n\n${sedes.text}\n\nPara la guía de empadronamiento de demostración en Salamanca, escribe «simulador». Cuando la conexión está disponible, el chat puede contrastar la información con Grok y Reforma Digital.`;
    for(const paragraph of body.split('\n\n')){
     if(signal?.aborted)throw new DOMException('Cancelado','AbortError');
     yield {type:'delta',text:paragraph+'\n\n'};
@@ -21,7 +22,7 @@ export async function* simulateChat({messages,signal,fetcher=fetch}){
    return;
   }
   if(!sedesFirst&&globalThis.EspanaPropuestas.retrieve(messages)){yield* globalThis.EspanaPropuestas.answer({messages,signal});return;}
-  yield {type:'delta',text:'Puedo explicarte las propuestas de CASA47, Mi Carpeta Ciudadana y ePadrón, o ayudarte a localizar sedes/portales del inventario (p. ej. «sede AEAT» o «trámites empadronamiento Salamanca»). Prueba «¿Qué propone CASA47?» o escribe «simulador» para la guía de Salamanca. Para activar la conversación general con Grok, configura el secreto XAI_API_KEY en el servidor.'};return;
+  yield {type:'delta',text:'Puedo explicarte las propuestas de CASA47, Mi Carpeta Ciudadana y ePadrón, o ayudarte a localizar sedes/portales del inventario (p. ej. «sede AEAT» o «trámites empadronamiento Salamanca»). Prueba «¿Qué propone CASA47?» o escribe «simulador» para la guía de Salamanca. Ahora mismo solo puedo ofrecerte la información local disponible.'};return;
  }
  yield {type:'intent',text:'Voy a consultar la guía de demostración del empadronamiento en Salamanca.'};
  yield {type:'identity',name:'Ayuntamiento de Salamanca · Simulador',logo:'assets/logos-gub/ayuntamiento-salamanca.png'};

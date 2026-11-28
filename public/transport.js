@@ -1,6 +1,7 @@
 // Prefers /api/chat (Grok + propuestas + sedes + Reforma Digital). Falls back to local corpus.
 async function* localDemo({messages,signal}){
  const text=messages.at(-1)?.content||'';
+ if(/reforma digital/i.test(text)){yield {type:'delta',text:'Reforma Digital es una iniciativa independiente que facilita consultar datos públicos de España. España.es usa sus servidores MCP mediante una interfaz HTTP de solo lectura para temas como BOE, INE, Congreso, transporte y datos municipales. No presenta trámites ni accede a expedientes personales. Puedes conocer sus fuentes y equipo en [Cómo funciona](como-funciona.html#origenes) o en [Reforma Digital](https://reforma-digital.es/).'};yield {type:'sources',sources:[{title:'Reforma Digital',url:'https://reforma-digital.es/'}]};return;}
  if(!/\bsimulador\b/i.test(text)&&window.EspanaPropuestas?.retrieve(messages)){
   yield* window.EspanaPropuestas.answer({messages,signal});return;
  }
@@ -52,27 +53,31 @@ async function* fromApi({messages,signal}){
   throw new Error(error.error||`El asistente no respondió (${response.status}).`);
  }
  if(!response.body)throw new Error('El asistente no devolvió una respuesta.');
- const reader=response.body.getReader(),decoder=new TextDecoder();let pending='';
+ const reader=response.body.getReader(),decoder=new TextDecoder();let pending='',completed=false;
  try{
   while(true){
-   const {done,value}=await reader.read();if(done)break;
-   pending+=decoder.decode(value,{stream:true});
+   const {done,value}=await reader.read();
+   pending+=done?decoder.decode()+'\n':decoder.decode(value,{stream:true});
    let index;while((index=pending.indexOf('\n'))>=0){
     const line=pending.slice(0,index);pending=pending.slice(index+1);
     if(!line.trim())continue;
     const event=JSON.parse(line);
     if(event.type==='error')throw new Error(event.text);
-    if(event.type!=='done')yield event;
+    if(event.type==='done')completed=true;else yield event;
    }
+   if(done)break;
   }
+  if(!completed)throw Error('La respuesta se ha interrumpido. Vuelve a intentarlo.');
  }finally{await reader.cancel().catch(()=>{})}
 }
 
 window.EspanaChat.setTransport(async function*({messages,signal}){
+ let started=false;
  try{
-  yield* fromApi({messages,signal});
+  for await(const event of fromApi({messages,signal})){if(event.type==='delta')started=true;yield event;}
  }catch(err){
-  if(err.name==='AbortError')throw err;
+  if(err.name==='AbortError'||started)throw err;
+  yield {type:'delta',text:'La conexión no está disponible. Esta es la información local del proyecto.\n\n'};
   // API ausente, Sites sin Worker actualizado, o Grok caído → corpus local.
   yield* localDemo({messages,signal});
  }

@@ -81,7 +81,7 @@ assert.match(reformaText,/Obteniendo datos de Reforma Digital/);
 assert.match(reformaText,/reforma-digital\.svg/);
 assert.match(reformaText,/"type":"reforma"/);
 assert.ok(reformaCalls>=1);
-assert.ok(intentIdx<statusIdx,'la intención debe llegar antes del estado');
+assert.ok(intentIdx<deltaIdx,'el aviso de búsqueda debe llegar antes de la respuesta');
 assert.ok(statusIdx<deltaIdx,'el estado debe llegar antes del texto');
 assert.ok(reformaIdx>=0&&reformaIdx<deltaIdx);
 assert.match(reformaText,/Renfe · retrasos/);
@@ -91,3 +91,16 @@ assert.equal(reformaLikely('Hola, ¿qué tal?'),false);
 assert.ok(planReformaJobs('Autobús ALSA en Madrid').some(j=>j.path.includes('/alsa/')));
 assert.ok(planReformaJobs('Estadísticas de población en Cataluña').some(j=>j.path.includes('/idescat/')));
 console.log('Grok stream con propuestas, fallback y Reforma Digital verificados.');
+
+// A failed indexed read enables real web search, with citations and no provider storage.
+assert.equal(globalThis.EspanaPropuestas.retrieve([{role:'user',content:'Reforma Digital'}]),null);
+let searched=false;
+const webFetcher=async(url,{body}={})=>{
+ if(!String(url).includes('api.x.ai'))return new Response('unavailable',{status:503});
+ assert.equal(String(url),'https://api.x.ai/v1/responses');
+ const payload=JSON.parse(body);assert.equal(payload.store,false);assert.equal(payload.tools[0].type,'web_search');searched=true;
+ const events=[{type:'response.output_text.delta',delta:'Consulta el portal oficial.'},{type:'response.completed',response:{output:[{content:[{annotations:[{type:'url_citation',title:'AEAT',url:'https://sede.agenciatributaria.gob.es/'}]}]}]}}];
+ return new Response(events.map(e=>'data: '+JSON.stringify(e)+'\n\n').join(''));
+};
+const result=await handleChat(new Request('https://example.test/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'user',content:'¿Cómo puedo pedir cita en la sede AEAT?'}]})}),{XAI_API_KEY:'test-key'},webFetcher);
+const output=await result.text();assert.ok(searched);assert.match(output,/Buscando con Grok/);assert.match(output,/sede.agenciatributaria.gob.es/);assert.match(output,/"type":"done"/);

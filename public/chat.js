@@ -1,9 +1,10 @@
 (()=>{
  const view=document.getElementById('chatView'),list=view.querySelector('.chat-messages'),scroll=view.querySelector('.chat-scroll'),form=view.querySelector('form'),input=form.querySelector('textarea'),send=form.querySelector('button'),status=view.querySelector('.chat-status'),welcome=view.querySelector('.chat-welcome');
  let transport=null,controller=null,history=[],run=0;
+ let followOutput=true;scroll.addEventListener('scroll',()=>{followOutput=scroll.scrollHeight-scroll.scrollTop-scroll.clientHeight<140;},{passive:true});
  const EXTERNAL_ICON='<svg class="chat-ext" aria-hidden="true" viewBox="0 0 24 24" width="12" height="12"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M8 16 18 6m0 0h-6m6 0v6"/></svg>';
 
- function bottom(){scroll.scrollTo({top:scroll.scrollHeight,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}
+ function bottom(){if(followOutput)scroll.scrollTo({top:scroll.scrollHeight,behavior:'instant'})}
  function escapeHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
  function safeHref(href){
   try{const url=new URL(href,location.href);if(url.origin===location.origin)return url.href;if(url.protocol==='https:')return url.href}catch{}
@@ -111,7 +112,7 @@
   intentEl.textContent=intent;
   const row=document.createElement('div');
   row.className='chat-preparing';
-  row.append(faviconStack(logos&&logos.length?logos:['assets/reforma-digital.svg']));
+  row.append(faviconStack(logos&&logos.length?logos:['favicon.svg']));
   const label=document.createElement('p');
   label.className='chat-preparing-label';
   label.textContent='Preparando tu respuesta…';
@@ -225,13 +226,13 @@
   text=text.trim().slice(0,6000);if(!text)return;
   if(controller)controller.abort();
   const ownRun=++run;controller=new AbortController();const signal=controller.signal;
-  message('user',text);
+  followOutput=true;message('user',text);
   history.push({role:'user',content:text});history=history.slice(-20);
   input.value='';input.style.height='';busy(true);
   const provisionalLogos=provisionalSedeLogos(text);
   const waiting=waitingMessage(
    provisionalIntent(text),
-   provisionalLogos.length?provisionalLogos:['assets/reforma-digital.svg']
+   provisionalLogos.length?provisionalLogos:['favicon.svg']
   );
   let answer=null,identity=null,reforma=null,buffer='',pendingSources=null;
   try{
@@ -269,6 +270,7 @@
      }
     }
    }
+   if(!answer)throw Error('No hemos recibido contenido. Vuelve a intentarlo.');
    if(answer){
     history.push({role:'assistant',content:buffer});
     if(pendingSources?.length)sourcesPill(answer,pendingSources);

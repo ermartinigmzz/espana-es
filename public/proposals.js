@@ -21,6 +21,7 @@ const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase
 const stop=new Set('que como para por una unos unas del las los con desde esta este esto eso mas sus mis cual cuales cuando donde puedo seria funcionaria explicame sobre todo todas todos propuesta propuestas quiero saber hay hace hacer tiene tendria'.split(' '));
 function retrieve(messages){
  const query=normalize(messages.at(-1)?.content||'').replace(/^[^a-z0-9]+/,'');
+ if(/reforma digital/.test(query))return null;
  const ministry=/ministerio|reto digital|transformacion nacional/.test(query);
  if(ministry)return {text:'El proyecto España.es se presenta bajo Transformación Nacional, Reto Digital, Juvenil y de la Vivienda. Esta denominación pertenece al prototipo conceptual.',sources:[{url:'acerca-de.html',title:'Marco del proyecto'}],group:'carpeta'};
  const tokens=query.match(/[a-z0-9]+/g)?.filter(t=>t.length>2&&!stop.has(t))||[];
@@ -46,7 +47,7 @@ function retrieve(messages){
  const intent=`Voy a consultar la propuesta de ${groupTitle} en el programa de España.es.`;
  const disclaimer=asksCurrent?'Estas son **propuestas** del proyecto de Alex Martín, no derechos ni ayudas vigentes. Esta web no permite solicitar ayudas ni presentar trámites.\n\n':'';
  const body=chosen.map(m=>`## ${m.title}\n\n${m.text}`).join('\n\n');
- const text=`${intent}\n\n${disclaimer}${body}`;
+ const text=`${disclaimer}${body}`;
  return {text,intent,group:groupKey,sources:chosen.map(m=>({url:groups[m.group].url+'#'+m.id,title:m.title+' · Propuesta'}))};
 }
 async function* answer({messages,signal}){

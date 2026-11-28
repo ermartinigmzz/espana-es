@@ -441,6 +441,7 @@ export async function gatherSedesContext(question,fetcher=fetch,signal){
  const parts=[];
  const sources=[];
  const logos=[];
+ let liveRead=false;
 
  if(wantsOager(question)){
   const oager=(inventory.sources||[]).find(s=>/oager/i.test(s.name)||/oager\.com/i.test(s.url));
@@ -494,6 +495,7 @@ export async function gatherSedesContext(question,fetcher=fetch,signal){
   if(!wantsCityCatalog(question,cityId,matches))continue;
   const catalog=await catalogReaders[cityId]();
   if(catalog.ok){
+   liveRead=true;
    const block=formatCatalogBlock(catalog);
    parts.push(block.text);
    sources.push(...block.sources);
@@ -536,7 +538,7 @@ export async function gatherSedesContext(question,fetcher=fetch,signal){
  }
 
  const disclaimer='\n\nAtribución: enlaces de administraciones públicas. España.es no presenta trámites ni sustituye la sede competente. Inventario completo: '+String(!!inventory.complete)+'.';
- return {text:parts.join('\n\n')+disclaimer,sources:unique.slice(0,12),logos:uniqueLogos};
+ return {text:parts.join('\n\n')+disclaimer,sources:unique.slice(0,12),logos:uniqueLogos,liveRead};
 }
 
 export {loadInventory,matchInventory,wantsSedes,wantsOager,CITY_CATALOGS,isStaErrorPage};
