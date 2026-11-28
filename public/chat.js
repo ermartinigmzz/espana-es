@@ -175,38 +175,134 @@
   if(/\bsimulador\b/.test(q))return 'Voy a preparar la guía de demostración del empadronamiento en Salamanca.';
   return 'Voy a consultar el programa de España.es y las fuentes públicas disponibles.';
  }
+ function threadList(article){
+  let ol=article.querySelector('.chat-thread');
+  if(ol)return ol;
+  ol=document.createElement('ol');
+  ol.className='chat-thread';
+  ol.setAttribute('aria-label','Progreso de la consulta');
+  article.prepend(ol);
+  return ol;
+ }
+ function makeThreadStep(text,{intent=false,active=false}={}){
+  const li=document.createElement('li');
+  li.className='chat-thread-step'+(intent?' chat-thread-intent':'')+(active?' is-active':' is-done');
+  if(intent)li.dataset.role='intent';
+  const label=document.createElement('p');
+  label.className='chat-thread-label';
+  label.textContent=text;
+  if(active){
+   const dots=document.createElement('span');
+   dots.className='chat-thinking-dots';
+   dots.setAttribute('aria-hidden','true');
+   dots.innerHTML='<i></i><i></i><i></i>';
+   li.append(dots,label);
+  }else li.append(label);
+  return li;
+ }
+ function markThreadDone(ol){
+  ol.querySelectorAll('.chat-thread-step.is-active').forEach(step=>{
+   step.classList.remove('is-active');
+   step.classList.add('is-done');
+   step.querySelector('.chat-thinking-dots')?.remove();
+  });
+ }
+ function isPlaceholderStep(text){
+  return /^(Pensando…|Orientando la consulta…|Sigo buscando|La búsqueda sigue en curso)/i.test(String(text||'').trim());
+ }
+ function activateStep(step){
+  if(!step)return;
+  step.classList.remove('is-done');
+  step.classList.add('is-active');
+  if(!step.querySelector('.chat-thinking-dots')){
+   const dots=document.createElement('span');
+   dots.className='chat-thinking-dots';
+   dots.setAttribute('aria-hidden','true');
+   dots.innerHTML='<i></i><i></i><i></i>';
+   step.prepend(dots);
+  }
+ }
+ function appendThreadStep(article,text,{intent=false,replaceActive=false}={}){
+  const label=String(text||'').trim();
+  if(!label)return;
+  const ol=threadList(article);
+  if(intent){
+   const existing=ol.querySelector('[data-role="intent"] .chat-thread-label');
+   if(existing){existing.textContent=label;return}
+   ol.prepend(makeThreadStep(label,{intent:true,active:false}));
+   return;
+  }
+  const steps=[...ol.querySelectorAll('.chat-thread-step:not([data-role="intent"])')];
+  const last=steps.at(-1);
+  const lastText=last?.querySelector('.chat-thread-label')?.textContent?.trim()||'';
+  if(lastText===label){
+   if(last&&!last.classList.contains('is-active')){
+    markThreadDone(ol);
+    activateStep(last);
+   }
+   return;
+  }
+  // Solo sustituye el paso activo si es un placeholder o el caller lo pide (timers).
+  if(last&&(replaceActive||isPlaceholderStep(lastText))){
+   const el=last.querySelector('.chat-thread-label');
+   if(el)el.textContent=label;
+   if(!last.classList.contains('is-active')){
+    markThreadDone(ol);
+    activateStep(last);
+   }
+   return;
+  }
+  markThreadDone(ol);
+  ol.append(makeThreadStep(label,{active:true}));
+  const extras=[...ol.querySelectorAll('.chat-thread-step:not([data-role="intent"])')];
+  while(extras.length>6)extras.shift().remove();
+ }
  function waitingMessage(intent,logos){
   welcome.hidden=true;
   const article=document.createElement('article');
   article.className='chat-message assistant chat-wait';
   article.setAttribute('aria-label','España.es está pensando');
-  const intentEl=document.createElement('p');
-  intentEl.className='chat-intent';
-  intentEl.textContent=intent;
-  const think=document.createElement('div');
-  think.className='chat-thinking';
-  think.innerHTML='<span class="chat-thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span><p class="chat-thinking-label">Pensando…</p>';
+  article.setAttribute('aria-live','polite');
+  const ol=document.createElement('ol');
+  ol.className='chat-thread';
+  ol.setAttribute('aria-label','Progreso de la consulta');
+  ol.append(
+   makeThreadStep(intent,{intent:true,active:false}),
+   makeThreadStep('Pensando…',{active:true})
+  );
   const row=document.createElement('div');
   row.className='chat-preparing';
   row.append(faviconStack(logos&&logos.length?logos:['favicon.svg']));
-  // Una sola línea de estado (thinking). Los favicons van sin texto duplicado.
-  article.append(intentEl,think,row);
+  article.append(ol,row);
   list.append(article);
   bottom();
   return article;
  }
- function setWaiting(article,{intent,text,logos,thinking}={}){
-  if(intent){const el=article.querySelector('.chat-intent');if(el)el.textContent=intent}
+ function setWaiting(article,{intent,text,logos,thinking,replaceActive=false}={}){
+  if(intent)appendThreadStep(article,intent,{intent:true});
   const label=thinking||text;
-  if(label){
-   const el=article.querySelector('.chat-thinking-label');
-   if(el)el.textContent=label;
-  }
+  if(label)appendThreadStep(article,label,{replaceActive});
   if(logos?.length){
    const row=article.querySelector('.chat-preparing');
    const old=row?.querySelector('.chat-favicons');
-   if(row&&old){const next=faviconStack(logos);next.querySelector('.chat-favicon-pulse')||next;row.replaceChild(next,old)}
+   if(row&&old)row.replaceChild(faviconStack(logos),old);
   }
+  bottom();
+ }
+ function promoteWaiting(waiting){
+  waiting.classList.remove('chat-wait');
+  waiting.removeAttribute('aria-live');
+  waiting.setAttribute('aria-label','España.es');
+  const ol=waiting.querySelector('.chat-thread');
+  if(ol){
+   markThreadDone(ol);
+   ol.classList.add('chat-thread-done');
+  }
+  waiting.querySelector('.chat-preparing')?.remove();
+  const body=document.createElement('div');
+  body.className='chat-body';
+  waiting.append(body);
+  return waiting;
  }
  function message(role,text){
   welcome.hidden=true;
@@ -225,7 +321,12 @@
  }
  function setAssistantText(article,md){
   let body=article.querySelector('.chat-body');
-  if(!body){body=document.createElement('div');body.className='chat-body';article.prepend(body)}
+  if(!body){
+   body=document.createElement('div');
+   body.className='chat-body';
+   const footer=article.querySelector('.chat-footer');
+   if(footer)article.insertBefore(body,footer);else article.append(body);
+  }
   // Quita bloques «Fuentes leídas» del modelo: las fuentes van en el panel estructurado.
   const cleaned=String(md||'').replace(/(?:^|\n)#{0,3}\s*Fuentes(?:\s+le[ií]das)?\s*:?\s*\n(?:[-*•].*\n?)+/gi,'\n');
   body.innerHTML=renderMarkdown(cleaned);
@@ -277,6 +378,7 @@
  function sourcesPill(article,sources){
   sources=mergeSources(sources);
   if(!sources.length)return;
+  article._sources=sources;
   let footer=article.querySelector('.chat-footer');
   if(!footer){footer=document.createElement('div');footer.className='chat-footer';article.append(footer)}
   const oldPanel=article.querySelector('.chat-sources-panel');
@@ -310,6 +412,62 @@
   pill.onclick=()=>{const open=panel.hidden;panel.hidden=!open;pill.setAttribute('aria-expanded',String(open))};
   footer.prepend(pill);article.append(panel);
  }
+ function answerSources(article){
+  if(Array.isArray(article._sources)&&article._sources.length)return article._sources;
+  return [...article.querySelectorAll('.chat-sources-panel a.chat-source-item')].map(a=>({
+   url:a.href,
+   title:a.querySelector('.chat-source-text > span')?.textContent||a.href
+  }));
+ }
+ function downloadPdf(article){
+  const bodyHtml=article.querySelector('.chat-body')?.innerHTML||`<p>${escapeHtml(plainText(article))}</p>`;
+  const sources=answerSources(article);
+  const fuentes=sources.length
+   ?`<section class="pdf-sources"><h2>Fuentes</h2><ol>${sources.map(s=>`<li><strong>${escapeHtml(s.title||s.url)}</strong><br><a href="${escapeHtml(s.url)}">${escapeHtml(s.url)}</a></li>`).join('')}</ol></section>`
+   :'';
+  const stamped=new Date().toLocaleString('es-ES',{dateStyle:'long',timeStyle:'short'});
+  const fontCss=`@font-face{font-family:Instrument;src:url('${new URL('assets/fonts/instrument-serif-400.ttf',location.href).href}') format('truetype');font-weight:400}@font-face{font-family:Inter;src:url('${new URL('assets/fonts/inter-400.ttf',location.href).href}') format('truetype');font-weight:400}@font-face{font-family:Inter;src:url('${new URL('assets/fonts/inter-500.ttf',location.href).href}') format('truetype');font-weight:500}@font-face{font-family:Inter;src:url('${new URL('assets/fonts/inter-700.ttf',location.href).href}') format('truetype');font-weight:700}`;
+  const html=`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Respuesta · España.es</title><style>${fontCss}
+body{margin:0;color:#111b29;font:400 15px/1.65 Inter,Arial,sans-serif;background:#fff}
+.wrap{max-width:720px;margin:0 auto;padding:36px 28px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid #e3e5e8;padding-bottom:18px;margin-bottom:28px}
+.brand{font:400 28px/1 Instrument,Georgia,serif;letter-spacing:-1px}
+.meta{font-size:12px;color:#626973;text-align:right;line-height:1.5}
+.answer h2,.answer h3,.answer h4{font-family:Inter,Arial,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.35;margin:22px 0 10px}
+.answer h2{font-size:17px}.answer h3{font-size:16px}.answer h4{font-size:15px}
+.answer p{margin:0 0 14px}.answer ul,.answer ol{margin:0 0 16px;padding-left:1.2em}
+.answer li{margin:0 0 8px}.answer a{color:#3b82c4}
+.pdf-sources{margin-top:36px;padding-top:22px;border-top:1px solid #e3e5e8}
+.pdf-sources h2{font:600 15px/1.4 Inter,Arial,sans-serif;margin:0 0 14px}
+.pdf-sources ol{margin:0;padding-left:1.2em}.pdf-sources li{margin:0 0 12px;font-size:13px;line-height:1.5}
+.pdf-sources a{color:#3b82c4;word-break:break-all}
+footer{margin-top:40px;font-size:11px;color:#626973;line-height:1.6}
+@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.wrap{padding:0}@page{margin:18mm}}
+</style></head><body><div class="wrap"><header><div class="brand">España.es</div><div class="meta">Respuesta del buscador<br>${escapeHtml(stamped)}</div></header><main class="answer">${bodyHtml}</main>${fuentes}<footer>Documento generado en el navegador desde España.es. No sustituye una notificación oficial ni un trámite.</footer></div></body></html>`;
+  const frame=document.createElement('iframe');
+  frame.className='chat-pdf-frame';
+  frame.title='Vista previa para guardar PDF';
+  frame.setAttribute('aria-hidden','true');
+  document.body.append(frame);
+  const doc=frame.contentDocument;
+  doc.open();doc.write(html);doc.close();
+  const finish=()=>{
+   try{
+    frame.contentWindow.focus();
+    frame.contentWindow.print();
+    status.textContent='Usa «Guardar como PDF» en el diálogo de impresión.';
+   }catch{
+    status.textContent='No se pudo abrir la impresión. Prueba de nuevo o copia la respuesta.';
+   }
+   setTimeout(()=>frame.remove(),1500);
+  };
+  const ready=async()=>{
+   try{await frame.contentDocument.fonts.ready}catch{}
+   setTimeout(finish,120);
+  };
+  if(frame.contentDocument.readyState==='complete')ready();
+  else frame.onload=ready;
+ }
  function lastUserQuestion(){
   for(let i=history.length-1;i>=0;i--)if(history[i].role==='user')return String(history[i].content||'');
   return '';
@@ -329,7 +487,7 @@
   const bar=document.createElement('div');
   bar.className='chat-tools';
   const text=()=>plainText(article);
-  for(const [key,label] of [['thumb-up','Me gusta'],['thumb-down','No me gusta'],['copy','Copiar respuesta'],['download','Descargar respuesta']]){
+  for(const [key,label] of [['thumb-up','Me gusta'],['thumb-down','No me gusta'],['copy','Copiar respuesta'],['download','Descargar PDF']]){
    const b=document.createElement('button');
    b.type='button';b.setAttribute('aria-label',label);b.title=label;b.innerHTML=icon(key);
    b.onclick=async()=>{
@@ -337,11 +495,7 @@
      try{await navigator.clipboard.writeText(text());status.textContent='Respuesta copiada.';b.innerHTML=icon('check');setTimeout(()=>b.innerHTML=icon('copy'),1600)}
      catch{status.textContent='No se pudo copiar. Puedes seleccionar el texto.'}
     }else if(key==='download'){
-     const blob=new Blob([text()],{type:'text/plain;charset=utf-8'});
-     const a=document.createElement('a');
-     a.href=URL.createObjectURL(blob);a.download='espana-es-respuesta.txt';a.click();
-     setTimeout(()=>URL.revokeObjectURL(a.href),1500);
-     status.textContent='Respuesta descargada.';
+     downloadPdf(article);
     }else reportAnswer(article,{preferProblem:key==='thumb-down'});
    };
    bar.append(b);
@@ -372,10 +526,16 @@
    provisionalLogos.length?provisionalLogos:['favicon.svg']
   );
   const slowTimer=setTimeout(()=>{
-   if(waiting.isConnected)setWaiting(waiting,{thinking:'Sigo buscando en fuentes oficiales… Esto puede tardar'});
+   if(!waiting.isConnected||!waiting.classList.contains('chat-wait'))return;
+   const active=waiting.querySelector('.chat-thread-step.is-active .chat-thread-label')?.textContent||'';
+   if(active&&!isPlaceholderStep(active))return;
+   setWaiting(waiting,{thinking:'Sigo buscando en fuentes oficiales… Esto puede tardar',replaceActive:true});
   },2800);
   const slowerTimer=setTimeout(()=>{
-   if(waiting.isConnected)setWaiting(waiting,{thinking:'La búsqueda sigue en curso…'});
+   if(!waiting.isConnected||!waiting.classList.contains('chat-wait'))return;
+   const active=waiting.querySelector('.chat-thread-step.is-active .chat-thread-label')?.textContent||'';
+   if(active&&!isPlaceholderStep(active))return;
+   setWaiting(waiting,{thinking:'La búsqueda sigue en curso…',replaceActive:true});
   },12000);
    let answer=null,identity=null,reforma=null,buffer='',pendingSources=null,fromCache=null;
    try{
@@ -384,11 +544,11 @@
     if(signal.aborted)throw new DOMException('Cancelado','AbortError');
     if(event.type==='cache'){
      fromCache={age:String(event.age||''),from:event.from};
-     setWaiting(waiting,{thinking:'Respuesta reciente reutilizada…'});
+     setWaiting(waiting,{thinking:'Respuesta reciente reutilizada…',replaceActive:true});
     }else if(event.type==='intent'){
-     setWaiting(waiting,{intent:String(event.text||''),thinking:'Orientando la consulta…'});
+     setWaiting(waiting,{intent:String(event.text||''),thinking:'Orientando la consulta…',replaceActive:true});
     }else if(event.type==='thinking'){
-     setWaiting(waiting,{thinking:String(event.text||'Pensando…')});
+     setWaiting(waiting,{thinking:String(event.text||'Pensando…'),replaceActive:isPlaceholderStep(event.text)});
     }else if(event.type==='identity'){
      const logo=safeLogo(event.logo);
      if(logo){identity={name:String(event.name),logo};setWaiting(waiting,{logos:[logo]})}
@@ -399,8 +559,7 @@
      setWaiting(waiting,{thinking:event.text,logos:event.logos});
     }else if(event.type==='delta'){
      if(!answer){
-      waiting.remove();
-      answer=message('assistant','');
+      answer=waiting.isConnected?promoteWaiting(waiting):message('assistant','');
       if(reforma)answer.classList.add('chat-from-reforma');
       if(fromCache){answer.classList.add('chat-from-cache');cacheHint(answer,fromCache.age)}
      }
@@ -444,7 +603,7 @@
    }
   }finally{
    clearTimeout(slowTimer);clearTimeout(slowerTimer);
-   waiting.remove();
+   if(waiting.classList.contains('chat-wait'))waiting.remove();
    if(ownRun===run){controller=null;busy(false);if(view.open)input.focus();bottom()}
   }
  }
