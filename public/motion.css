@@ -146,7 +146,9 @@
 .sources>div:hover{transform:translateY(-3px);box-shadow:0 12px 28px #24385b14}
 .faq-list summary .ui-icon{transition:transform .2s var(--motion-ease)}
 .chat-message{animation:message-in .45s var(--motion-ease) both}
+.chat-thread-step{animation:thread-step-in .28s var(--motion-ease) both}
 @keyframes message-in{from{opacity:0;filter:blur(calc(3px * var(--motion-blur)));transform:translateY(8px)}to{opacity:1;filter:none;transform:none}}
+@keyframes thread-step-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 
 /* Ambient visuals only while in view (already gated by .motion-active) */
 .universe-star{animation-duration:12s}
@@ -163,7 +165,7 @@
   .home-hero>h1,.home-hero>p,.home-hero .hero-controls,.home-hero .askbar,
   .home-hero .hero-card,.home-hero .hero-questions,.home-hero .photo-caption,
   .site-menu[open] .menu-top,.site-menu[open] .menu-primary a,.site-menu[open] .menu-secondary,
-  .chat-message,.chat-favicon-pulse,.privacy-universe.motion-active .glass-lock{animation:none!important}
+  .chat-message,.chat-thread-step,.chat-favicon-pulse,.privacy-universe.motion-active .glass-lock{animation:none!important}
   .statement.enhanced .word,.statement.enhanced .seals-inline span{
     opacity:1!important;filter:none!important;transform:none!important;transition:none!important
   }
