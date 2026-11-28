@@ -1,6 +1,7 @@
 import {simulateChat} from './simulator.mjs';
 import {gatherReformaContext,reformaLikely,REFORMA_LOGO,REFORMA_STATUS} from './reforma.mjs';
 import {gatherSedesContext,prefersOfficialSedes} from './sedes.mjs';
+import {cacheAgeLabel,lookupCachedResponse,upsertCachedResponse} from './response-cache.mjs';
 
 const instructions=`Eres el asistente de España.es, un proyecto independiente de Alex Martín que no pertenece al Gobierno de España ni sustituye sedes oficiales.
 
@@ -47,6 +48,24 @@ function demoStream(messages,signal){
 }
 
 function ndjsonHeaders(){return {'Content-Type':'application/x-ndjson; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}}
+
+function streamCachedHit(hit,signal){
+ const encoder=new TextEncoder();
+ return new ReadableStream({async start(controller){
+  const emit=x=>controller.enqueue(encoder.encode(JSON.stringify(x)+'\n'));
+  try{
+   if(signal?.aborted)throw new DOMException('Cancelado','AbortError');
+   emit({type:'cache',hit:true,from:hit.from||'supabase',age:cacheAgeLabel(hit.updated_at)});
+   if(hit.intent)emit({type:'intent',text:hit.intent});
+   emit({type:'status',text:'Respuesta reciente reutilizada…'});
+   emit({type:'delta',text:hit.response});
+   if(hit.sources?.length)emit({type:'sources',sources:hit.sources});
+   emit({type:'notice',text:'Respuesta reciente (caché).'});
+   emit({type:'done'});
+   controller.close();
+  }catch(error){controller.error(error)}
+ }});
+}
 
 function buildIntent({willFetch,proposalTitle,sedes,officialSedes}){
  if(willFetch&&proposalTitle)return `Voy a consultar la propuesta de ${proposalTitle} y datos públicos de Reforma Digital.`;
@@ -238,7 +257,18 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
    if(needsSearch&&!completed&&!sawFinish){
     console.error(JSON.stringify({event:'xai_search_incomplete_but_usable'}));
    }
-   finishSources(emit,{proposal,sedes,reforma,webSources});
+   const finalSources=[...(proposal?.sources||[]),...(sedes?.sources||[]),...(reforma?.sources||[]),...webSources.values()];
+   const uniqueFinal=[...new Map(finalSources.map(s=>[s.url,{...s,title:/^\d+$/.test(s.title||'')?new URL(s.url,'https://example.test').hostname:s.title}])).values()];
+   if(uniqueFinal.length)emit({type:'sources',sources:uniqueFinal});
+   const intentText=buildIntent({willFetch,proposalTitle,sedes,officialSedes});
+   // Persistencia independiente del AbortSignal del cliente: si el navegador cierra el
+   // stream tras el texto, el write a Supabase debe completarse igual.
+   try{
+    const saved=await upsertCachedResponse(env,{question,response:answerText,sources:uniqueFinal,intent:intentText},{fetcher});
+    if(!saved?.ok)console.error(JSON.stringify({event:'chat_cache_upsert_result',ok:false,reason:saved?.reason||'unknown',status:saved?.status||null}));
+   }catch(err){
+    console.error(JSON.stringify({event:'chat_cache_upsert_exception',name:err?.name,message:String(err?.message||'').slice(0,160)}));
+   }
    emit({type:'done'});
    controller.close();
   }catch(error){
@@ -315,6 +345,15 @@ export async function handleChat(request,env,fetcher=fetch){
  const focus=conversationFocus(messages);
  if(/\bsimulador\b/i.test(text)||!env.XAI_API_KEY?.trim()){
   return new Response(demoStream(messages,request.signal),{headers:ndjsonHeaders()});
+ }
+
+ // Caché fresca (< TTL, ~6 meses por defecto): sirve hit.
+ // Stale o miss → flujo live; al completar, upsert actualiza espana_chat_cache.
+ try{
+  const hit=await lookupCachedResponse(env,focus,{fetcher,signal:request.signal});
+  if(hit?.response)return new Response(streamCachedHit(hit,request.signal),{headers:ndjsonHeaders()});
+ }catch(err){
+  if(err?.name==='AbortError')throw err;
  }
 
  let proposal=globalThis.EspanaPropuestas?.retrieve?.(messages)||null;

@@ -89,15 +89,59 @@ Los logotipos y otros recursos de terceros conservan sus derechos y licencias co
 
 ## Opiniones y estado
 
-El formulario `Enviar opinión` usa `POST /api/feedback` y guarda los comentarios en D1 (`DB`) sin recopilar identidad, IP ni conversaciones. Devuelve una referencia al confirmar el guardado y permite reintentar sin duplicados. Los errores de almacenamiento no se muestran como éxitos. Los comentarios solo son accesibles con los permisos actuales del Site; no se mandan correos ni mensajes externos.
+El formulario `Enviar opinión` (y el enlace discreto **Reportar error** del chat) usa `POST /api/feedback`. Persiste en Supabase mgzsocial (`espana_feedback`) o, en desarrollo local, en SQLite/D1. No guarda IP ni identidad. Devuelve una referencia al confirmar el guardado y permite reintentar sin duplicados.
 
-`GET /api/status` comprueba el acceso al buzón y distingue las funciones disponibles de las integraciones futuras. El servidor de desarrollo aplica las migraciones en SQLite local, dentro de `.local/`, que no se sube. El despliegue aplica el mismo esquema a D1. Consulta `db/README.md`.
+Desde el chat, el reporte incluye contexto para revisión automática: pregunta del usuario, respuesta del bot, URL, user-agent y timestamp. Esos campos son opcionales en envíos generales desde el pie de página.
+
+### Vía de notificación al Project
+
+Tras un alta nueva, el servidor intenta avisar al Project **españa-es Reforma Digital**:
+
+1. **Principal:** crea un issue en `ermartinigmzz/espana-es` con la etiqueta `user-feedback` (secreto `GITHUB_FEEDBACK_TOKEN`). El coordinador puede suscribirse a issues con esa etiqueta o a un webhook de GitHub/automation.
+2. **Opcional:** `POST` JSON a `FEEDBACK_PROJECT_WEBHOOK_URL` (endpoint del Project o Cursor automation).
+3. **Cola:** si la notificación falla, la fila queda con `notification_status=pending` (misma cola que la automatización Gmail / worker de caché de pendientes).
+
+Payload típico del aviso: `message`, `user_message`, `bot_response`, `url`, `user_agent`, `timestamp`, `id`, `category`.
+
+`GET /api/status` comprueba el acceso al buzón. El servidor de desarrollo aplica migraciones SQLite en `.local/`. Consulta `db/README.md` y `.env.example` (solo nombres de secretos a bind; no inventar valores).
 
 ## Añadir propuestas al buscador
 En `public/proposals.js`, añade el grupo a `groups` con `title`, `url`, `logo`, `anchor` y `aliases`, y sus medidas a `measures` con `id` único, `group`, `title`, `text` y `keywords`. Crea la página referenciada y sus anclas. La recuperación indexa título, texto y palabras clave automáticamente, tanto en el modo local como en el contexto para Grok. No hay que modificar rutas de temas en el motor. Ejecuta `npm test` y `npm run build` antes de publicar. Las medidas son propuestas, nunca prestaciones vigentes.
 
 ## Buzón Supabase
-La función `espana-feedback` del proyecto mgzsocial guarda opiniones con RLS y sin lectura pública. Sites usa FEEDBACK_STORAGE=supabase; los adaptadores Vercel lo seleccionan automáticamente. La clave de acceso se guarda únicamente en el entorno con SUPABASE_FEEDBACK_ANON_KEY. En Vercel debe añadirse esta variable desde el panel y volver a desplegar. La clave administrativa solo existe en el entorno de la Edge Function. Las notificaciones pendientes se procesan mediante la automatización Gmail autorizada.
+La función `espana-feedback` del proyecto mgzsocial guarda opiniones con RLS y sin lectura pública. Sites usa `FEEDBACK_STORAGE=supabase`; los adaptadores Vercel lo seleccionan automáticamente.
+
+**Secretos a declarar (bind; no pegar valores en el repo):**
+
+| Nombre | Dónde | Uso |
+| --- | --- | --- |
+| `SUPABASE_FEEDBACK_ANON_KEY` | Vercel / Sites | Cliente → Edge Function |
+| `SUPABASE_SERVICE_ROLE_KEY` | Vercel (chat cache) + Edge Function | REST `espana_chat_cache` + insert/update feedback |
+| `GITHUB_FEEDBACK_TOKEN` | Edge Function (+ Vercel si usas D1 local) | Issues `user-feedback` |
+| `FEEDBACK_PROJECT_WEBHOOK_URL` | Edge Function (opcional) | POST al Project/automation |
+| `XAI_API_KEY` | Vercel / Sites | Chat con Grok |
+
+Las filas pendientes (`notification_status=pending`) siguen siendo procesables por la automatización Gmail autorizada como respaldo.
+
+## Caché de respuestas (Supabase mgzsocial)
+
+Para acelerar preguntas repetidas, el backend guarda respuestas live completas en la tabla `espana_chat_cache` del proyecto **mgzsocial** (org MGZ Corporative) y las reutiliza si el hit es fresco y no es una consulta volátil (p. ej. retrasos «hoy», PVPC).
+
+- **Fresco** (por defecto menos de ~180 días / 6 meses): sirve la caché.
+- **Stale** (≥ TTL): no sirve solo el cached; lanza búsqueda live, detecta cambios y **actualiza** la fila (`chat_cache_stale_refresh` en logs). Configurable con `ESPANA_CACHE_TTL_DAYS` o `ESPANA_CACHE_TTL_MS`.
+
+### Configurar
+
+1. En el [dashboard de Supabase](https://supabase.com/dashboard/project/vwejghgsnibjbqkuhklv) (mgzsocial), ejecuta el SQL de `db/espana-chat-cache.sql` (ya aplicado si usaste la migración del agente).
+2. En Vercel → Settings → Environment Variables (Production y Preview):
+   - `SUPABASE_URL` (también `SUPABASE_PROJECT_URL` / `PUBLIC_SUPABASE_URL`)
+   - `SUPABASE_SERVICE_ROLE_KEY` (también `SUPABASE_SECRET_KEY` / `SUPABASE_SERVICE_KEY` / JSON `SUPABASE_SECRET_KEYS`)
+3. Redesplega. Comprueba `/api/status`: «Caché de respuestas» `operational` y `ttlDays`. Sin secretos resolubles: `unavailable` + log `chat_cache_unconfigured`.
+4. Dry-run: `npm run cache:dry-run`.
+
+La UI muestra «Respuesta reciente» en hits frescos. Miss/stale siguen el flujo live.
+
+Plantilla local: `.env.example`. SQL: `db/espana-chat-cache.sql`. Script: `scripts/cache-dry-run.mjs`.
 
 
 ## Fuentes municipales y búsqueda de procedimientos

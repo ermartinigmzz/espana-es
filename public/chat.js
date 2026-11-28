@@ -344,6 +344,18 @@
   }
   note.textContent=text;
  }
+ function cacheHint(article,age){
+  if(!article)return;
+  let hint=article.querySelector('.chat-cache-hint');
+  if(!hint){
+   hint=document.createElement('p');
+   hint.className='chat-cache-hint';
+   hint.setAttribute('role','status');
+   const footer=article.querySelector('.chat-footer');
+   if(footer)article.insertBefore(hint,footer);else article.append(hint);
+  }
+  hint.textContent=age?`Respuesta reciente · ${age}`:'Respuesta reciente';
+ }
  function plainText(article){
   const body=article.querySelector('.chat-body');
   return body?body.innerText:article.textContent||'';
@@ -456,6 +468,18 @@ footer{margin-top:40px;font-size:11px;color:#626973;line-height:1.6}
   if(frame.contentDocument.readyState==='complete')ready();
   else frame.onload=ready;
  }
+ function lastUserQuestion(){
+  for(let i=history.length-1;i>=0;i--)if(history[i].role==='user')return String(history[i].content||'');
+  return '';
+ }
+ function reportAnswer(article,{preferProblem=false}={}){
+  const bot=plainText(article).slice(0,8000);
+  const user=lastUserQuestion().slice(0,6000);
+  window.EspanaUI.openFeedback({
+   category:preferProblem?'problem':'answer',
+   context:{user_message:user,bot_response:bot}
+  });
+ }
  function tools(article){
   let footer=article.querySelector('.chat-footer');
   if(!footer){footer=document.createElement('div');footer.className='chat-footer';article.append(footer)}
@@ -472,10 +496,18 @@ footer{margin-top:40px;font-size:11px;color:#626973;line-height:1.6}
      catch{status.textContent='No se pudo copiar. Puedes seleccionar el texto.'}
     }else if(key==='download'){
      downloadPdf(article);
-    }else window.EspanaUI.openFeedback('answer');
+    }else reportAnswer(article,{preferProblem:key==='thumb-down'});
    };
    bar.append(b);
   }
+  const report=document.createElement('button');
+  report.type='button';
+  report.className='chat-report';
+  report.textContent='Reportar error';
+  report.title='Enviar esta respuesta a revisión';
+  report.setAttribute('aria-label','Reportar error en esta respuesta');
+  report.onclick=()=>reportAnswer(article,{preferProblem:true});
+  bar.append(report);
   footer.append(bar);
  }
  function busy(value){send.disabled=!value&&!input.value.trim();send.innerHTML=value?icon('close'):icon('send');send.setAttribute('aria-label',value?'Detener respuesta':'Enviar pregunta');list.setAttribute('aria-busy',String(value))}
@@ -505,12 +537,15 @@ footer{margin-top:40px;font-size:11px;color:#626973;line-height:1.6}
    if(active&&!isPlaceholderStep(active))return;
    setWaiting(waiting,{thinking:'La búsqueda sigue en curso…',replaceActive:true});
   },12000);
-  let answer=null,identity=null,reforma=null,buffer='',pendingSources=null;
-  try{
+   let answer=null,identity=null,reforma=null,buffer='',pendingSources=null,fromCache=null;
+   try{
    if(!transport)throw Error('El buscador no está disponible en este momento. Vuelve a intentarlo.');
    for await(const event of transport({messages:history.map(x=>({...x})),signal})){
     if(signal.aborted)throw new DOMException('Cancelado','AbortError');
-    if(event.type==='intent'){
+    if(event.type==='cache'){
+     fromCache={age:String(event.age||''),from:event.from};
+     setWaiting(waiting,{thinking:'Respuesta reciente reutilizada…',replaceActive:true});
+    }else if(event.type==='intent'){
      setWaiting(waiting,{intent:String(event.text||''),thinking:'Orientando la consulta…',replaceActive:true});
     }else if(event.type==='thinking'){
      setWaiting(waiting,{thinking:String(event.text||'Pensando…'),replaceActive:isPlaceholderStep(event.text)});
@@ -526,11 +561,14 @@ footer{margin-top:40px;font-size:11px;color:#626973;line-height:1.6}
      if(!answer){
       answer=waiting.isConnected?promoteWaiting(waiting):message('assistant','');
       if(reforma)answer.classList.add('chat-from-reforma');
+      if(fromCache){answer.classList.add('chat-from-cache');cacheHint(answer,fromCache.age)}
      }
      buffer+=event.text;
      setAssistantText(answer,buffer);
      bottom();
     }else if(event.type==='notice'){
+     // La etiqueta de caché va en .chat-cache-hint; no duplicar con .chat-notice.
+     if(fromCache&&/cach[eé]/i.test(String(event.text||'')))continue;
      if(answer)softNotice(answer,String(event.text||''));
      else status.textContent=String(event.text||'');
     }else if(event.type==='sources'){

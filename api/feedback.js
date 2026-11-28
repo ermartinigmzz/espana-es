@@ -3,7 +3,7 @@ import {readBody,toWebRequest,sendWebResponse} from './_lib/http.mjs';
 
 export default async function handler(req,res){
  try{
-  const body=['GET','HEAD'].includes(req.method||'')?undefined:await readBody(req,16000);
+  const body=['GET','HEAD'].includes(req.method||'')?undefined:await readBody(req,48000);
   const request=toWebRequest(req,body);
   const response=await handleFeedback(request,{...process.env,FEEDBACK_STORAGE:'supabase'});
   await sendWebResponse(res,response);
