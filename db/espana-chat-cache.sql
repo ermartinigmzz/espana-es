@@ -22,5 +22,7 @@ create index if not exists espana_chat_cache_sede
 
 alter table public.espana_chat_cache enable row level security;
 
+-- Sin policies: anon/authenticated quedan bloqueados por RLS + revoke.
+-- service_role bypassa RLS en PostgREST/Supabase y necesita grants explícitos.
 revoke all on public.espana_chat_cache from anon, authenticated;
-grant select, insert, update on public.espana_chat_cache to service_role;
+grant select, insert, update, delete on public.espana_chat_cache to service_role;

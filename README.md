@@ -116,7 +116,7 @@ La función `espana-feedback` del proyecto mgzsocial guarda opiniones con RLS y 
 | Nombre | Dónde | Uso |
 | --- | --- | --- |
 | `SUPABASE_FEEDBACK_ANON_KEY` | Vercel / Sites | Cliente → Edge Function |
-| `SUPABASE_SERVICE_ROLE_KEY` | Solo Edge Function | Insert/update en `espana_feedback` |
+| `SUPABASE_SERVICE_ROLE_KEY` | Vercel (chat cache) + Edge Function | REST `espana_chat_cache` + insert/update feedback |
 | `GITHUB_FEEDBACK_TOKEN` | Edge Function (+ Vercel si usas D1 local) | Issues `user-feedback` |
 | `FEEDBACK_PROJECT_WEBHOOK_URL` | Edge Function (opcional) | POST al Project/automation |
 | `XAI_API_KEY` | Vercel / Sites | Chat con Grok |
@@ -130,14 +130,15 @@ Para acelerar preguntas repetidas, el backend guarda respuestas live completas e
 ### Configurar
 
 1. En el [dashboard de Supabase](https://supabase.com/dashboard/project/vwejghgsnibjbqkuhklv) (mgzsocial), ejecuta el SQL de `db/espana-chat-cache.sql` (ya aplicado si usaste la migración del agente).
-2. En Vercel → Settings → Environment Variables (Production y Preview):
+2. En Vercel → Settings → Environment Variables (Production y Preview) — **obligatorio** para que las filas lleguen a Supabase:
    - `SUPABASE_URL` = `https://vwejghgsnibjbqkuhklv.supabase.co`
    - `SUPABASE_SERVICE_ROLE_KEY` = clave **service_role** del proyecto (Settings → API). Nunca la expongas al navegador ni la subas a git.
-3. Redesplega. Sin estas variables el chat sigue el flujo live (preview → búsqueda) y usa un mock en memoria solo en el proceso local.
+3. Redesplega. Comprueba `/api/status`: el servicio «Caché de respuestas» debe estar `operational` (`backend: supabase`). Si falta algún secreto en Vercel, el chat sigue live, el panel marca `unavailable` y los logs muestran `chat_cache_unconfigured` (no se usa el mock en memoria en Vercel).
+4. Dry-run con secretos locales o `vercel env pull`: `npm run cache:dry-run`.
 
 La UI muestra una etiqueta discreta «Respuesta reciente» cuando sirve caché. Un miss no cambia el comportamiento.
 
-Plantilla local: `.env.example`. SQL: `db/espana-chat-cache.sql`.
+Plantilla local: `.env.example`. SQL: `db/espana-chat-cache.sql`. Script: `scripts/cache-dry-run.mjs`.
 
 
 ## Fuentes municipales y búsqueda de procedimientos

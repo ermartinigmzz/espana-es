@@ -43,18 +43,33 @@ export function isCacheableAnswer(text,sources){
  return true;
 }
 
-function cacheConfigured(env){
+/** True en Vercel/producción: no usar Map en memoria como si fuera persistencia. */
+export function requiresSupabaseCache(env){
+ if(env?.ESPANA_CACHE_ALLOW_MEMORY==='1')return false;
+ if(env?.ESPANA_CACHE_REQUIRE_SUPABASE==='1')return true;
+ return Boolean(String(env?.VERCEL||'').trim())||String(env?.NODE_ENV||'').toLowerCase()==='production';
+}
+
+export function cacheConfigured(env){
  const url=String(env?.SUPABASE_URL||'').trim().replace(/\/$/,'');
  const key=String(env?.SUPABASE_SERVICE_ROLE_KEY||'').trim();
  return url&&key?{url,key}:null;
 }
 
-function restHeaders(key){
+/** Estado público (sin secretos) para /api/status y diagnósticos. */
+export function cacheStatus(env){
+ const cfg=cacheConfigured(env);
+ if(cfg)return {configured:true,backend:'supabase',table:TABLE};
+ if(requiresSupabaseCache(env))return {configured:false,backend:'unconfigured',table:TABLE};
+ return {configured:false,backend:'memory',table:TABLE};
+}
+
+function restHeaders(key,prefer='return=representation'){
  return {
   apikey:key,
   Authorization:`Bearer ${key}`,
   'Content-Type':'application/json',
-  Prefer:'return=representation'
+  Prefer:prefer
  };
 }
 
@@ -87,26 +102,50 @@ function toHit(row){
  };
 }
 
-async function bumpHit(cfg,hash,fetcher,signal){
+async function readErrorBody(res){
+ try{
+  const text=await res.text();
+  return String(text||'').replace(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9._-]+/g,'[REDACTED]').slice(0,240);
+ }catch{return ''}
+}
+
+async function bumpHit(cfg,hash,fetcher){
  try{
   const get=await fetcher(`${cfg.url}/rest/v1/${TABLE}?query_hash=eq.${encodeURIComponent(hash)}&select=hit_count`,{
-   headers:restHeaders(cfg.key),signal:signal||AbortSignal.timeout(4000)
+   headers:restHeaders(cfg.key),signal:AbortSignal.timeout(4000)
   });
-  if(!get.ok)return;
+  if(!get.ok){
+   console.error(JSON.stringify({event:'chat_cache_bump_failed',status:get.status,body:await readErrorBody(get)}));
+   return;
+  }
   const rows=await get.json();
   const n=(Number(rows?.[0]?.hit_count)||0)+1;
-  await fetcher(`${cfg.url}/rest/v1/${TABLE}?query_hash=eq.${encodeURIComponent(hash)}`,{
+  const patch=await fetcher(`${cfg.url}/rest/v1/${TABLE}?query_hash=eq.${encodeURIComponent(hash)}`,{
    method:'PATCH',
-   headers:restHeaders(cfg.key),
+   headers:restHeaders(cfg.key,'return=minimal'),
    body:JSON.stringify({hit_count:n}),
-   signal:signal||AbortSignal.timeout(4000)
+   signal:AbortSignal.timeout(4000)
   });
- }catch{}
+  if(!patch.ok)console.error(JSON.stringify({event:'chat_cache_bump_failed',status:patch.status,body:await readErrorBody(patch)}));
+ }catch(err){
+  console.error(JSON.stringify({event:'chat_cache_bump_error',name:err?.name,message:String(err?.message||'').slice(0,160)}));
+ }
+}
+
+function warnUnconfigured(env,op){
+ console.error(JSON.stringify({
+  event:'chat_cache_unconfigured',
+  op,
+  vercel:Boolean(String(env?.VERCEL||'').trim()),
+  hasUrl:Boolean(String(env?.SUPABASE_URL||'').trim()),
+  hasServiceRole:Boolean(String(env?.SUPABASE_SERVICE_ROLE_KEY||'').trim())
+ }));
 }
 
 /**
- * Busca una respuesta fresca. Sin secretos → Map en memoria (mock local).
- * Fallos de red/API → null (sigue el flujo live).
+ * Busca una respuesta fresca.
+ * Producción/Vercel sin secretos → null (no finge persistencia en memoria).
+ * Local sin secretos → Map en memoria (tests / npm run dev).
  */
 export async function lookupCachedResponse(env,question,{fetcher=fetch,signal,ttlMs=CACHE_TTL_MS}={}){
  if(isVolatileQuery(question))return null;
@@ -117,6 +156,10 @@ export async function lookupCachedResponse(env,question,{fetcher=fetch,signal,tt
  const cfg=cacheConfigured(env);
 
  if(!cfg){
+  if(requiresSupabaseCache(env)){
+   warnUnconfigured(env,'lookup');
+   return null;
+  }
   const row=memoryStore.get(hash);
   if(!row||!rowFresh(row,ttlMs))return null;
   row.hit_count=(row.hit_count||0)+1;
@@ -125,18 +168,21 @@ export async function lookupCachedResponse(env,question,{fetcher=fetch,signal,tt
 
  try{
   const url=`${cfg.url}/rest/v1/${TABLE}?query_hash=eq.${encodeURIComponent(hash)}&select=query_hash,query_normalized,response,sources,sede_context,intent,hit_count,created_at,updated_at&limit=1`;
+  const lookupSignal=signal
+   ?AbortSignal.any([signal,AbortSignal.timeout(4000)])
+   :AbortSignal.timeout(4000);
   const res=await fetcher(url,{
    headers:restHeaders(cfg.key),
-   signal:signal?AbortSignal.any([signal,AbortSignal.timeout(4000)]):AbortSignal.timeout(4000)
+   signal:lookupSignal
   });
   if(!res.ok){
-   console.error(JSON.stringify({event:'chat_cache_lookup_failed',status:res.status}));
+   console.error(JSON.stringify({event:'chat_cache_lookup_failed',status:res.status,body:await readErrorBody(res)}));
    return null;
   }
   const rows=await res.json();
   const row=rows?.[0];
   if(!row||!rowFresh(row,ttlMs)||!isCacheableAnswer(row.response))return null;
-  bumpHit(cfg,hash,fetcher,signal).catch(()=>{});
+  bumpHit(cfg,hash,fetcher).catch(()=>{});
   return toHit(row);
  }catch(err){
   if(err?.name==='AbortError')throw err;
@@ -146,9 +192,11 @@ export async function lookupCachedResponse(env,question,{fetcher=fetch,signal,tt
 }
 
 /**
- * Guarda o actualiza una respuesta live completa. Sin secretos → memoria local.
+ * Guarda o actualiza una respuesta live completa.
+ * No enlaza el AbortSignal del cliente: un cierre del stream no debe cancelar el write.
+ * Omite hit_count/created_at en el body para no resetearlos en merge-duplicates.
  */
-export async function upsertCachedResponse(env,{question,response,sources=[],intent=null},{fetcher=fetch,signal}={}){
+export async function upsertCachedResponse(env,{question,response,sources=[],intent=null},{fetcher=fetch}={}){
  if(isVolatileQuery(question)||!isCacheableAnswer(response,sources))return {ok:false,reason:'skipped'};
  const normalized=normalizeQuery(question);
  if(normalized.length<12)return {ok:false,reason:'short'};
@@ -167,6 +215,10 @@ export async function upsertCachedResponse(env,{question,response,sources=[],int
  const cfg=cacheConfigured(env);
 
  if(!cfg){
+  if(requiresSupabaseCache(env)){
+   warnUnconfigured(env,'upsert');
+   return {ok:false,reason:'unconfigured'};
+  }
   const prev=memoryStore.get(hash);
   memoryStore.set(hash,{...record,created_at:prev?.created_at||now,hit_count:prev?.hit_count||0});
   return {ok:true,from:'memory',query_hash:hash};
@@ -175,19 +227,19 @@ export async function upsertCachedResponse(env,{question,response,sources=[],int
  try{
   const res=await fetcher(`${cfg.url}/rest/v1/${TABLE}?on_conflict=query_hash`,{
    method:'POST',
-   headers:{...restHeaders(cfg.key),Prefer:'resolution=merge-duplicates,return=minimal'},
-   body:JSON.stringify({...record,created_at:now,hit_count:0}),
-   signal:signal?AbortSignal.any([signal,AbortSignal.timeout(8000)]):AbortSignal.timeout(8000)
+   headers:restHeaders(cfg.key,'resolution=merge-duplicates,return=minimal'),
+   body:JSON.stringify(record),
+   signal:AbortSignal.timeout(8000)
   });
   if(!res.ok){
-   console.error(JSON.stringify({event:'chat_cache_upsert_failed',status:res.status}));
-   return {ok:false,reason:'http',status:res.status};
+   const body=await readErrorBody(res);
+   console.error(JSON.stringify({event:'chat_cache_upsert_failed',status:res.status,body}));
+   return {ok:false,reason:'http',status:res.status,body};
   }
   return {ok:true,from:'supabase',query_hash:hash};
  }catch(err){
-  if(err?.name==='AbortError')return {ok:false,reason:'aborted'};
   console.error(JSON.stringify({event:'chat_cache_upsert_error',name:err?.name,message:String(err?.message||'').slice(0,160)}));
-  return {ok:false,reason:'error'};
+  return {ok:false,reason:err?.name==='AbortError'?'timeout':'error'};
  }
 }
 

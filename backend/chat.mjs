@@ -261,7 +261,14 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
    const uniqueFinal=[...new Map(finalSources.map(s=>[s.url,{...s,title:/^\d+$/.test(s.title||'')?new URL(s.url,'https://example.test').hostname:s.title}])).values()];
    if(uniqueFinal.length)emit({type:'sources',sources:uniqueFinal});
    const intentText=buildIntent({willFetch,proposalTitle,sedes,officialSedes});
-   try{await upsertCachedResponse(env,{question,response:answerText,sources:uniqueFinal,intent:intentText},{fetcher,signal})}catch{}
+   // Persistencia independiente del AbortSignal del cliente: si el navegador cierra el
+   // stream tras el texto, el write a Supabase debe completarse igual.
+   try{
+    const saved=await upsertCachedResponse(env,{question,response:answerText,sources:uniqueFinal,intent:intentText},{fetcher});
+    if(!saved?.ok)console.error(JSON.stringify({event:'chat_cache_upsert_result',ok:false,reason:saved?.reason||'unknown',status:saved?.status||null}));
+   }catch(err){
+    console.error(JSON.stringify({event:'chat_cache_upsert_exception',name:err?.name,message:String(err?.message||'').slice(0,160)}));
+   }
    emit({type:'done'});
    controller.close();
   }catch(error){
