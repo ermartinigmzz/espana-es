@@ -156,43 +156,56 @@
   const body=article.querySelector('.chat-body');
   return body?body.innerText:article.textContent||'';
  }
- function sourcesPill(article,sources){
-  let footer=article.querySelector('.chat-footer');
-  if(!footer){footer=document.createElement('div');footer.className='chat-footer';article.append(footer)}
-  footer.querySelector('.chat-sources-pill')?.remove();
-  const pill=document.createElement('button');
-  pill.type='button';
-  pill.className='chat-sources-pill';
-  pill.setAttribute('aria-expanded','false');
-  const logos=sources.map(s=>s.url);
-  const stack=faviconStack(logos);
-  stack.querySelector('.chat-favicon-pulse')?.remove();
-  const label=document.createElement('span');
-  label.textContent='Fuentes';
-  pill.append(stack,label);
-  const panel=document.createElement('div');
-  panel.className='chat-sources-panel';
-  panel.hidden=true;
-  for(const source of sources){
+ function mergeSources(...groups){
+  const unique=new Map();
+  for(const source of groups.flat()){
+   if(!source||typeof source.url!=='string')continue;
    try{
-    const url=new URL(source.url,location.href),internal=url.origin===location.origin;
-    if(!internal&&url.protocol!=='https:')continue;
-    const a=document.createElement('a');
-    a.className='chat-source-item';
-    const img=document.createElement('img');
-    img.src=resolveIcon(url.href)||'favicon.svg';img.alt='';img.width=16;img.height=16;
-    img.onerror=()=>{img.src='favicon.svg'};
-    const title=document.createElement('span');
-    title.textContent=source.title;
-    a.append(img,title);
-    if(internal){a.href=url.href;a.addEventListener('click',()=>view.close())}
-    else{a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';a.insertAdjacentHTML('beforeend',EXTERNAL_ICON)}
-    panel.append(a);
+    const url=new URL(source.url,location.href);
+    if(!['https:','http:'].includes(url.protocol)||url.username||url.password)continue;
+    url.hash='';
+    const previous=unique.get(url.href);
+    const title=typeof source.title==='string'&&source.title.trim()&&!/^\d+$/.test(source.title.trim())?source.title.trim():previous?.title||url.hostname;
+    unique.set(url.href,{...previous,...source,url:url.href,title});
    }catch{}
   }
+  return [...unique.values()];
+ }
+ function sourcesPill(article,sources){
+  sources=mergeSources(sources);
+  if(!sources.length)return;
+  let footer=article.querySelector('.chat-footer');
+  if(!footer){footer=document.createElement('div');footer.className='chat-footer';article.append(footer)}
+  const oldPanel=article.querySelector('.chat-sources-panel');
+  const expanded=oldPanel?!oldPanel.hidden:true;
+  const panelId=oldPanel?.id||'chat-sources-'+crypto.randomUUID();
+  footer.querySelector('.chat-sources-pill')?.remove();
+  oldPanel?.remove();
+  const pill=document.createElement('button');
+  pill.type='button';pill.className='chat-sources-pill';
+  pill.setAttribute('aria-expanded',String(expanded));pill.setAttribute('aria-controls',panelId);
+  const stack=faviconStack(sources.map(s=>s.url));
+  stack.querySelector('.chat-favicon-pulse')?.remove();
+  const label=document.createElement('span');label.textContent='Fuentes · '+sources.length;
+  pill.append(stack,label);
+  const panel=document.createElement('div');
+  panel.id=panelId;panel.className='chat-sources-panel';panel.hidden=!expanded;
+  panel.setAttribute('role','region');panel.setAttribute('aria-label','Fuentes de esta respuesta');
+  for(const source of sources){
+   const url=new URL(source.url),internal=url.origin===location.origin;
+   const a=document.createElement('a');a.className='chat-source-item';
+   const img=document.createElement('img');img.src=resolveIcon(url.href)||'favicon.svg';img.alt='';img.width=16;img.height=16;
+   img.onerror=()=>{img.onerror=null;img.src='favicon.svg'};
+   const text=document.createElement('span');text.className='chat-source-text';
+   const title=document.createElement('span');title.textContent=source.title;
+   const domain=document.createElement('small');domain.textContent=url.hostname+(source.origin==='web'?' · Búsqueda de Grok':'');
+   text.append(title,domain);a.append(img,text);a.href=url.href;
+   if(internal)a.addEventListener('click',()=>view.close());
+   else{a.target='_blank';a.rel='noopener noreferrer';a.insertAdjacentHTML('beforeend',EXTERNAL_ICON)}
+   panel.append(a);
+  }
   pill.onclick=()=>{const open=panel.hidden;panel.hidden=!open;pill.setAttribute('aria-expanded',String(open))};
-  footer.prepend(pill);
-  article.append(panel);
+  footer.prepend(pill);article.append(panel);
  }
  function tools(article){
   let footer=article.querySelector('.chat-footer');
@@ -259,7 +272,7 @@
      setAssistantText(answer,buffer);
      bottom();
     }else if(event.type==='sources'){
-     pendingSources=event.sources||[];
+     pendingSources=mergeSources(pendingSources||[],event.sources||[]);
      if(answer){
       let hasReforma=!!reforma;
       for(const source of pendingSources){
@@ -278,7 +291,7 @@
    }
   }catch(err){
    if(ownRun!==run)return;
-   if(err.name==='AbortError'){status.textContent='Respuesta detenida.';if(answer)tools(answer)}
+   if(err.name==='AbortError'){status.textContent='Respuesta detenida.';if(answer){if(pendingSources?.length)sourcesPill(answer,pendingSources);tools(answer)}}
    else message('assistant',err.message||'No se ha podido obtener la respuesta. Vuelve a intentarlo.');
   }finally{
    waiting.remove();

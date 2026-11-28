@@ -130,7 +130,7 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
 
    const reader=upstream.body.getReader();
    const decoder=new TextDecoder();
-   let pending='',receivedText=false,completed=false;const webSources=[];
+   let pending='',receivedText=false,completed=false;const webSources=new Map();
    while(true){
     const {done,value}=await reader.read();
     pending+=done?decoder.decode()+'\n':decoder.decode(value,{stream:true});
@@ -145,8 +145,12 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
      let event;try{event=JSON.parse(payload)}catch{continue}
      if(event.type==='response.failed'||event.type==='error')throw Error('Grok no ha completado la búsqueda. Vuelve a intentarlo.');
      if(event.type==='response.completed')completed=true;
-     const annotations=event.annotation?[event.annotation]:(event.response?.output||[]).flatMap(o=>(o.content||[]).flatMap(c=>c.annotations||[]));
-     for(const a of annotations){const u=a.url||a.url_citation?.url;if(u&&/^https:\/\//.test(u))webSources.push({title:a.title||a.url_citation?.title||new URL(u).hostname,url:u});}
+     let sourcesChanged=false;
+     for(const source of collectGrokSources(event)){
+      const previous=webSources.get(source.url);
+      if(!previous||previous.title!==source.title&&source.title!==new URL(source.url).hostname){webSources.set(source.url,source);sourcesChanged=true;}
+     }
+     if(sourcesChanged)emit({type:'sources',sources:[...webSources.values()]});
      const delta=event.type==='response.output_text.delta'?event.delta:event.choices?.[0]?.delta?.content;
      if(typeof delta==='string'&&delta){receivedText=true;emit({type:'delta',text:delta});}
      if(event.choices?.[0]?.finish_reason==='content_filter')throw new Error('Grok ha filtrado esta respuesta. Reformula la pregunta.');
@@ -155,7 +159,7 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
    }
    if(!receivedText)throw Error('Grok no ha devuelto una respuesta. Inténtalo de nuevo.');
    if(needsSearch&&!completed)throw Error('La búsqueda se ha interrumpido antes de terminar.');
-   const sources=[...(proposal?.sources||[]),...(sedes?.sources||[]),...(reforma?.sources||[]),...webSources];
+   const sources=[...(proposal?.sources||[]),...(sedes?.sources||[]),...(reforma?.sources||[]),...webSources.values()];
    const uniqueSources=[...new Map(sources.map(s=>[s.url,{...s,title:/^\d+$/.test(s.title||'')?new URL(s.url,'https://example.test').hostname:s.title}])).values()];
    if(uniqueSources.length)emit({type:'sources',sources:uniqueSources});
    emit({type:'done'});
@@ -206,4 +210,32 @@ export async function handleChat(request,env,fetcher=fetch){
 export function isAdministrativeProcedure(question){
  const q=String(question).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  return /\b(tramites?|tramitar|procedimientos?|solicitar|solicitud|requisitos?|documentacion|plazos?|empadronamiento|empadronar|padron|certificados?|licencias?|cita previa|prestaciones?|subsidios?|dar de alta|alta|baja|inscribir|inscripcion|renovar|renovacion|recurrir|recurso|pagar|pago|bonificaciones?|deducciones?|declaracion)\b/.test(q)||/\bcomo\b.*\b(pido|pedir|hago|hacer|presento|presentar|obtengo|obtener|registro|registrar|contrato|contratar)\b/.test(q);
+}
+
+/** xAI: citas finales, anotaciones parciales y elementos completados del stream.
+ * Solo metadatos de fuentes; nunca extrae URLs del razonamiento ni inventa citas.
+ */
+export function collectGrokSources(event){
+ const candidates=[];
+ const add=value=>{if(Array.isArray(value))candidates.push(...value)};
+ const content=part=>{if(part&&typeof part==='object')add(part.annotations)};
+ const item=value=>{if(value&&typeof value==='object'&&Array.isArray(value.content))value.content.forEach(content)};
+ add(event.citations);add(event.response?.citations);add(event.annotations);
+ if(event.annotation)candidates.push(event.annotation);
+ content(event.part);item(event.item);
+ if(Array.isArray(event.response?.output))event.response.output.forEach(item);
+ for(const choice of event.choices||[]){add(choice.delta?.annotations);add(choice.message?.annotations);}
+ const result=new Map();
+ for(const candidate of candidates){
+  const raw=typeof candidate==='string'?candidate:candidate?.url||candidate?.url_citation?.url;
+  if(typeof raw!=='string'||raw.length>8192)continue;
+  let url;try{url=new URL(raw)}catch{continue}
+  if(!['https:','http:'].includes(url.protocol)||url.username||url.password)continue;
+  url.hash='';
+  const label=typeof candidate==='object'?(candidate.title||candidate.url_citation?.title):null;
+  const title=typeof label==='string'&&label.trim()&&!/^\d+$/.test(label.trim())?label.trim().slice(0,300):url.hostname;
+  const previous=result.get(url.href);
+  if(!previous||title!==url.hostname)result.set(url.href,{url:url.href,title,origin:'web'});
+ }
+ return [...result.values()];
 }
