@@ -1,6 +1,8 @@
 /** Solo lectura vía Instinct HTTP de Reforma Digital (sin clave). */
 const BASE='https://reforma-digital.es/mcp';
 const CITIES=['Madrid','Barcelona','Valencia','Sevilla','Zaragoza','Málaga','Malaga','Murcia','Palma','Las Palmas','Bilbao','Alicante','Córdoba','Cordoba','Valladolid','Vigo','Gijón','Gijon','Hospitalet','Vitoria','Granada','Elche','Oviedo','Badalona','Cartagena','Terrassa','Jerez','Sabadell','Móstoles','Mostoles','Alcalá','Alcala','Pamplona','Fuenlabrada','Almería','Almeria','Leganés','Leganes','Santander','Castellón','Castellon','Burgos','Albacete','Getafe','Salamanca','Huelva','Logroño','Logrono','Badajoz','San Sebastián','Donostia','León','Leon','Tarragona','Cádiz','Cadiz','Lleida','Marbella','Santa Cruz','Mataró','Mataro','Dos Hermanas','Torrejón','Torrejon','Parla','Algeciras','León','Jaén','Jaen','Ourense','Reus','Girona','Lugo','Santiago','Cáceres','Caceres','Toledo','Guadalajara','Ávila','Avila','Segovia','Cuenca','Soria','Palencia','Zamora','Pontevedra','Ferrol'];
+export const REFORMA_LOGO='assets/reforma-digital.svg';
+export const REFORMA_STATUS='Obteniendo datos de Reforma Digital…';
 
 function yesterday(){const d=new Date();d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10)}
 function pickCity(text){
@@ -25,8 +27,8 @@ async function getJson(path,params={},fetcher=fetch,signal){
 }
 function clip(value,max=3500){const s=typeof value==='string'?value:JSON.stringify(value);return s.length>max?s.slice(0,max)+'…':s}
 
-/** Selecciona hasta 2 consultas públicas relevantes al mensaje. */
-export async function gatherReformaContext(question,fetcher=fetch,signal){
+/** Planifica hasta 2 consultas públicas relevantes al mensaje. */
+export function planReformaJobs(question){
  const q=(question||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  const city=pickCity(question);
  const jobs=[];
@@ -46,8 +48,16 @@ export async function gatherReformaContext(question,fetcher=fetch,signal){
  if(/\b(ayuntamiento|deuda municipal|pago a proveedores|sueldo alcalde)\b/.test(q))push('Municipios','/municipios/clasificacion',{municipio:city||'Madrid'},{title:'Ayuntamientos',url:'https://reforma-digital.es'});
  if(/\b(borme|registro mercantil|constituci[oó]n de empresa)\b/.test(q))push('BORME','/borme/sumario_borme',{fecha:yesterday()},{title:'BORME',url:'https://www.boe.es'});
 
+ return jobs.slice(0,2);
+}
+
+export function reformaLikely(question){return planReformaJobs(question).length>0}
+
+/** Selecciona hasta 2 consultas públicas relevantes al mensaje. */
+export async function gatherReformaContext(question,fetcher=fetch,signal){
+ const jobs=planReformaJobs(question);
  if(!jobs.length)return null;
- const results=await Promise.all(jobs.slice(0,2).map(j=>getJson(j.path,j.params,fetcher,signal).then(r=>({...j,...r}))));
+ const results=await Promise.all(jobs.map(j=>getJson(j.path,j.params,fetcher,signal).then(r=>({...j,...r}))));
  const ok=results.filter(r=>r.ok);
  if(!ok.length)return null;
  const text=ok.map(r=>`### ${r.label}\nFuente: ${r.source.title}\n${clip(r.data)}`).join('\n\n');

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import '../public/proposals.js';
 import {handleChat} from '../backend/chat.mjs';
+import {REFORMA_STATUS} from '../backend/reforma.mjs';
 
 const encoder=new TextEncoder();
 function sse(chunks){
@@ -43,4 +44,42 @@ const fallback=await handleChat(new Request('https://example.test/api/chat',{
 }),{XAI_API_KEY:'test-key'},async()=>{throw new Error('net')});
 assert.equal(fallback.status,200);
 assert.match(await fallback.text(),/1 millón/);
-console.log('Grok stream con propuestas y fallback verificados.');
+
+let reformaCalls=0;
+const reformaFetcher=async(url,{body}={})=>{
+ if(String(url).includes('reforma-digital.es')){
+  reformaCalls++;
+  await new Promise(r=>setTimeout(r,20));
+  return new Response(JSON.stringify({delays:[{train:'AVE',minutes:12}]}),{status:200,headers:{'Content-Type':'application/json'}});
+ }
+ if(String(url).includes('api.x.ai')){
+  const payload=JSON.parse(body);
+  assert.match(payload.messages[0].content,/Reforma Digital/);
+  assert.match(payload.messages[0].content,/Retrasos Renfe/);
+  return new Response(sse(['Según Reforma Digital, ','hay retrasos en AVE.']),{status:200,headers:{'Content-Type':'text/event-stream'}});
+ }
+ throw new Error('unexpected url '+url);
+};
+
+const reformaResponse=await handleChat(new Request('https://example.test/api/chat',{
+ method:'POST',
+ headers:{'Content-Type':'application/json',Origin:'https://example.test'},
+ body:JSON.stringify({messages:[{role:'user',content:'¿Hay retrasos de Renfe hoy?'}]})
+}),{XAI_API_KEY:'test-key'},reformaFetcher);
+
+assert.equal(reformaResponse.status,200);
+const reformaText=await reformaResponse.text();
+const statusIdx=reformaText.indexOf(JSON.stringify({type:'status',text:REFORMA_STATUS}));
+const identityIdx=reformaText.indexOf('"type":"identity"');
+const reformaIdx=reformaText.indexOf('"type":"reforma"');
+const deltaIdx=reformaText.indexOf('"type":"delta"');
+assert.ok(statusIdx>=0,'debe emitir el estado de carga de Reforma Digital');
+assert.match(reformaText,/Obteniendo datos de Reforma Digital/);
+assert.match(reformaText,/reforma-digital\.svg/);
+assert.match(reformaText,/"type":"reforma"/);
+assert.ok(reformaCalls>=1);
+assert.ok(statusIdx<deltaIdx,'el estado debe llegar antes del texto');
+assert.ok(identityIdx>=0&&identityIdx<deltaIdx);
+assert.ok(reformaIdx>=0&&reformaIdx<deltaIdx);
+assert.match(reformaText,/Renfe · retrasos/);
+console.log('Grok stream con propuestas, fallback y Reforma Digital verificados.');

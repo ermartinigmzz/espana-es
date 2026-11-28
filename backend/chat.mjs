@@ -1,5 +1,5 @@
 import {simulateChat} from './simulator.mjs';
-import {gatherReformaContext} from './reforma.mjs';
+import {gatherReformaContext,reformaLikely,REFORMA_LOGO,REFORMA_STATUS} from './reforma.mjs';
 
 const instructions=`Eres el asistente de España.es, un proyecto independiente de Alex Martín que no pertenece al Gobierno de España ni sustituye sedes oficiales.
 
@@ -33,45 +33,65 @@ function demoStream(messages,signal){
 
 function ndjsonHeaders(){return {'Content-Type':'application/x-ndjson; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}}
 
-async function streamGrok({messages,env,fetcher,signal,proposal,reforma}){
+async function streamGrok({messages,env,fetcher,signal,proposal,question}){
  const encoder=new TextEncoder();
  const model=env.XAI_MODEL||'grok-4.7';
  const key=env.XAI_API_KEY.trim();
- let system=instructions;
- if(proposal)system+=`\n\n## Programa propuesto de España.es (atribución obligatoria)\n${proposal.text}\n`;
- if(reforma)system+=`\n\n## Datos públicos consultados (Reforma Digital / fuentes oficiales)\n${reforma.text}\nCita estas fuentes cuando uses los datos. No inventes cifras fuera de este bloque.\n`;
- const input=[{role:'system',content:system},...messages.map(m=>({role:m.role,content:m.content}))];
-
- let upstream;
- try{
-  upstream=await fetcher('https://api.x.ai/v1/chat/completions',{
-   method:'POST',
-   headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'},
-   body:JSON.stringify({model,messages:input,stream:true,temperature:0.3,max_tokens:2500}),
-   signal
-  });
- }catch{
-  console.error(JSON.stringify({event:'xai_connect_failed'}));
-  return null;
- }
-
- if(!upstream.ok||!upstream.body){
-  let detail={};try{detail=await upstream.json()}catch{}
-  const msg=typeof detail.error==='string'?detail.error:(detail.error?.message||'');
-  console.error(JSON.stringify({event:'xai_request_rejected',status:upstream.status,message:String(msg).replace(/xai-[A-Za-z0-9_-]+/gi,'[REDACTED]').slice(0,300)}));
-  return null;
- }
+ let upstream=null;
 
  const stream=new ReadableStream({async start(controller){
-  const reader=upstream.body.getReader();
-  const decoder=new TextDecoder();
-  let pending='';
   const emit=x=>controller.enqueue(encoder.encode(JSON.stringify(x)+'\n'));
   try{
+   let reforma=null;
+   if(reformaLikely(question)){
+    emit({type:'status',text:REFORMA_STATUS});
+    try{reforma=await gatherReformaContext(question,fetcher,signal)}catch{}
+   }
+
+   let system=instructions;
+   if(proposal)system+=`\n\n## Programa propuesto de España.es (atribución obligatoria)\n${proposal.text}\n`;
+   if(reforma)system+=`\n\n## Datos públicos consultados (Reforma Digital / fuentes oficiales)\n${reforma.text}\nCita estas fuentes cuando uses los datos. No inventes cifras fuera de este bloque.\n`;
+   const input=[{role:'system',content:system},...messages.map(m=>({role:m.role,content:m.content}))];
+
+   try{
+    upstream=await fetcher('https://api.x.ai/v1/chat/completions',{
+     method:'POST',
+     headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'},
+     body:JSON.stringify({model,messages:input,stream:true,temperature:0.3,max_tokens:2500}),
+     signal
+    });
+   }catch{
+    console.error(JSON.stringify({event:'xai_connect_failed'}));
+    // Grok caído → corpus local en el mismo stream (ya pudo emitirse el estado de Reforma Digital).
+    for await(const event of simulateChat({messages,signal}))emit(event);
+    emit({type:'done'});
+    controller.close();
+    return;
+   }
+
+   if(!upstream.ok||!upstream.body){
+    let detail={};try{detail=await upstream.json()}catch{}
+    const msg=typeof detail.error==='string'?detail.error:(detail.error?.message||'');
+    console.error(JSON.stringify({event:'xai_request_rejected',status:upstream.status,message:String(msg).replace(/xai-[A-Za-z0-9_-]+/gi,'[REDACTED]').slice(0,300)}));
+    for await(const event of simulateChat({messages,signal}))emit(event);
+    emit({type:'done'});
+    controller.close();
+    return;
+   }
+
    if(proposal){
     const g=globalThis.EspanaPropuestas?.groups?.[proposal.group];
     if(g)emit({type:'identity',name:g.title+' · Propuesta',logo:g.logo});
-   }else emit({type:'status',text:'Consultando con Grok…'});
+   }else if(reforma){
+    emit({type:'identity',name:'Reforma Digital',logo:REFORMA_LOGO});
+   }else{
+    emit({type:'status',text:'Consultando con Grok…'});
+   }
+   if(reforma)emit({type:'reforma',name:'Reforma Digital',logo:REFORMA_LOGO});
+
+   const reader=upstream.body.getReader();
+   const decoder=new TextDecoder();
+   let pending='';
    while(true){
     const {done,value}=await reader.read();
     if(done)break;
@@ -97,8 +117,8 @@ async function streamGrok({messages,env,fetcher,signal,proposal,reforma}){
   }catch(error){
    console.error(JSON.stringify({event:'xai_stream_exception',name:error.name,message:String(error.message||'').slice(0,200)}));
    try{emit({type:'error',text:error.message?.startsWith('Grok')?error.message:'Se ha perdido la conexión con Grok. Vuelve a intentarlo.'});controller.close()}catch{}
-  }finally{await reader.cancel().catch(()=>{})}
- },cancel(){return upstream.body.cancel?.()}});
+  }finally{await upstream?.body?.cancel?.().catch(()=>{})}
+ },cancel(){return upstream?.body?.cancel?.()}});
  return new Response(stream,{headers:ndjsonHeaders()});
 }
 
@@ -125,10 +145,5 @@ export async function handleChat(request,env,fetcher=fetch){
  }
 
  const proposal=globalThis.EspanaPropuestas?.retrieve?.(messages)||null;
- let reforma=null;
- try{reforma=await gatherReformaContext(text,fetcher,request.signal)}catch{}
- const grok=await streamGrok({messages,env,fetcher,signal:request.signal,proposal,reforma});
- if(grok)return grok;
- // Grok caído o clave inválida → corpus local, sin romper el chat.
- return new Response(demoStream(messages,request.signal),{headers:ndjsonHeaders()});
+ return streamGrok({messages,env,fetcher,signal:request.signal,proposal,question:text});
 }
