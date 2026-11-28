@@ -26,7 +26,7 @@
   return `<a class="chat-link chat-link-internal" href="${escapeHtml(safe)}">${text}</a>`;
  }
  function inlineFormat(text){
-  let s=escapeHtml(text);
+  let s=escapeHtml(String(text).replace(/\[\[(\d+)\]\]\(/g,'[$1]('));
   s=s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+|\/?[^)\s]+)\)/g,(_,label,href)=>linkHtml(href,label));
   s=s.replace(/(^|[\s(])(https:\/\/[^\s<]+)(?=$|[\s).,;!?])/g,(_,pre,url)=>pre+linkHtml(url,url.replace(/^https:\/\//,'').slice(0,48)+(url.length>48?'…':'')));
   s=s.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');

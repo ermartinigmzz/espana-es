@@ -154,7 +154,8 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
    if(!receivedText)throw Error('Grok no ha devuelto una respuesta. Inténtalo de nuevo.');
    if(needsSearch&&!completed)throw Error('La búsqueda se ha interrumpido antes de terminar.');
    const sources=[...(proposal?.sources||[]),...(sedes?.sources||[]),...(reforma?.sources||[]),...webSources];
-   if(sources.length)emit({type:'sources',sources});
+   const uniqueSources=[...new Map(sources.map(s=>[s.url,{...s,title:/^\d+$/.test(s.title||'')?new URL(s.url,'https://example.test').hostname:s.title}])).values()];
+   if(uniqueSources.length)emit({type:'sources',sources:uniqueSources});
    emit({type:'done'});
    controller.close();
   }catch(error){
