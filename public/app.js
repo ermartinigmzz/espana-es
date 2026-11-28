@@ -86,7 +86,7 @@ function positionAsk(){
 function queueAsk(){if(!askTick){askTick=true;requestAnimationFrame(positionAsk)}}
 addEventListener('scroll',queueAsk,{passive:true});addEventListener('resize',queueAsk);addEventListener('load',queueAsk);positionAsk();
 const revealObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('in-view');revealObserver.unobserve(entry.target)}}),{threshold:.12});
-if(!reducedMotion.matches)document.querySelectorAll('.split,.future-head,.float,.link-cloud nav').forEach(element=>{element.classList.add('reveal');revealObserver.observe(element)});
+if(!reducedMotion.matches)document.querySelectorAll('.split,.future-head,.float,.link-cloud nav,.dark-band h2,.dark-band .lead,.privacy-card,.early-preview').forEach(element=>{element.classList.add('reveal');revealObserver.observe(element)});
 reducedMotion.addEventListener('change',event=>{if(event.matches)document.querySelectorAll('.reveal').forEach(element=>element.classList.add('in-view'))});
 
 if(!reducedMotion.matches){

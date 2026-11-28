@@ -22,7 +22,7 @@ const stop=new Set('que como para por una unos unas del las los con desde esta e
 function retrieve(messages){
  const query=normalize(messages.at(-1)?.content||'').replace(/^[^a-z0-9]+/,'');
  const ministry=/ministerio|reto digital|transformacion nacional/.test(query);
- if(ministry)return {text:'El nombre del ministerio propuesto es «Ministerio de Transformación Nacional, Reto Digital, Juvenil y de la Vivienda». Esta denominación pertenece al proyecto de España.es.',sources:[{url:'#propuestas',title:'Marco del proyecto'}],group:'carpeta'};
+ if(ministry)return {text:'El proyecto España.es se presenta bajo Transformación Nacional, Reto Digital, Juvenil y de la Vivienda. Esta denominación pertenece al prototipo conceptual.',sources:[{url:'#propuestas',title:'Marco del proyecto'}],group:'carpeta'};
  const tokens=query.match(/[a-z0-9]+/g)?.filter(t=>t.length>2&&!stop.has(t))||[];
  const broad=/todas las propuestas|todo el programa|resumen del programa/.test(query);
  let explicit=/epadron|padron|mudanza|mudarm|domicilio|empadron/.test(query)?'epadron':/carpeta|enacion/.test(query)?'carpeta':/casa\s?47|vpo|vivienda/.test(query)?'casa47':null;

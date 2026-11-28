@@ -6,9 +6,11 @@
 <meta name="theme-color" content="#ffffff">
 <title>España.es</title>
 <meta name="description" content="Prototipo conceptual de España.es, una puerta única para relacionarse con las administraciones públicas.">
-<link rel="stylesheet" href="style.css?v=20261128c">
+<link rel="stylesheet" href="style.css?v=20261128d">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="renewal.css?v=20261128c"><script src="theme.js?v=20261128c" defer></script></head>
+<link rel="stylesheet" href="renewal.css?v=20261128d">
+<link rel="stylesheet" href="glass.css?v=20261128d">
+<script src="theme.js?v=20261128d" defer></script></head>
 <body>
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-hidden="true" inert>
@@ -16,19 +18,19 @@
     <div class="brand"><span class="flag" aria-hidden="true"><i></i><i></i><i></i></span><span class="brand-name">España.es</span></div>
     <button class="close" id="closeMenu" aria-label="Cerrar">×</button>
   </div>
-  <nav><a href="index.html#propuestas">Las propuestas</a><a href="index.html#casa47">CASA47</a><a href="index.html#carpeta-ciudadana">Mi Carpeta Ciudadana</a><a href="index.html#epadron">ePadrón</a>
+  <nav class="drawer-nav-primary" aria-label="Principal">
+    <a href="#">Inicio</a>
     <a href="#como">Cómo funciona</a>
     <a href="#privacidad">Privacidad</a>
     <a href="#acerca">Acerca de</a>
     <a href="#proximamente">Próximamente</a>
+  </nav>
+  <nav class="drawer-nav-secondary" aria-label="Secundario">
+    <a href="estado.html">Estado</a>
     <a href="#faq" data-dialog="faq">Preguntas frecuentes</a>
     <a data-dialog="feedback" href="#opinion">Enviar opinión</a>
+    <a href="#propuestas">Las propuestas</a>
   </nav>
-  <div class="drawer-login">
-    <strong>Nueva Cl@ve</strong>
-    <p>Identifícate mediante DNIe, certificado digital, Cl@ve Móvil o Cl@ve Permanente para completar trámites y consultar tu actividad.</p>
-    <a class="loginbtn" href="#proximamente" data-dialog="identity">Identificarme</a>
-  </div>
 </aside>
 
 <main id="main">
@@ -71,7 +73,7 @@
 <section class="policy folder-policy" id="carpeta-ciudadana" aria-labelledby="folder-title"><div class="policy-heading"><div><p class="eyebrow">SERVICIOS PÚBLICOS · PROPUESTA</p><h2 id="folder-title">Tu vida administrativa.<br>En tu carpeta.</h2><p>Mi Carpeta Ciudadana como entorno único, seguro y accesible para relacionarte con todas las administraciones.</p></div><div class="logo-plaque folder-logo"><img src="assets/mi-carpeta-ciudadana.png" alt="Mi Carpeta Ciudadana · administracion.gob.es" loading="lazy"></div></div><div class="folder-demo"><div class="folder-sidebar"><span class="preview-label">VISTA CONCEPTUAL</span><h3>Todo lo tuyo,<br>más a mano.</h3><div role="tablist" aria-label="Explorar Mi Carpeta Ciudadana"><button id="tab-gestiones" role="tab" aria-selected="true" aria-controls="folder-panel" data-folder="gestiones">Mis gestiones</button><button id="tab-servicios" role="tab" aria-selected="false" aria-controls="folder-panel" tabindex="-1" data-folder="servicios">Servicios conectados</button><button id="tab-transparencia" role="tab" aria-selected="false" aria-controls="folder-panel" tabindex="-1" data-folder="transparencia">Transparencia</button></div></div><div id="folder-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-gestiones"></div></div><div class="policy-measures" data-measures="carpeta"></div><button class="policy-ask" data-ask="¿Qué servicios integraría Mi Carpeta Ciudadana?">Explorar Mi Carpeta Ciudadana</button></section>
 <section class="policy padron-policy" id="epadron" aria-labelledby="padron-title"><p class="eyebrow">AYUNTAMIENTOS + ADMINISTRACIONES + INE</p><div class="padron-heading"><h2 id="padron-title">Te mudas tú.<br>Tus datos, contigo.</h2><div class="epadron-wordmark" aria-label="ePadrón">e<span>Padrón</span><small>Un padrón. Todas las administraciones.</small></div></div><p class="policy-lead">ePadrón propone un registro unificado para coordinar el padrón municipal y los cambios de domicilio, sin repetir la misma gestión.</p><ol class="padron-flow"><li><span>Nuevo domicilio</span><p>Solicitas el alta en el municipio de destino.</p></li><li><span>Un solo registro</span><p>El ayuntamiento, las administraciones y el INE coordinan la información.</p></li><li><span>Todo conectado</span><p>Baja automática anterior y comunicación del domicilio a los servicios correspondientes.</p></li></ol><div class="policy-measures" data-measures="epadron"></div><button class="policy-ask" data-ask="¿Cómo funcionaría un cambio de domicilio con ePadrón?">Preguntar sobre ePadrón</button></section>
 <div class="features">
-<section class="split" id="acerca">
+<section class="split" id="sedes">
   <div class="visual-box">
     <div class="site-wall" aria-hidden="true"><div class="site-column"><div class="site-track"><div class="site-group"><div class="site"><header><img src="assets/logos-gub/carpeta-ciudadana.png" alt="">Mi Carpeta Ciudadana</header><section><h3>Tus gestiones, en un mismo lugar</h3><p>Expedientes · Documentos · Notificaciones</p></section><footer>Servicios electrónicos</footer></div><div class="site"><header><img src="assets/logos-gub/AEAT.webp" alt="">Agencia Tributaria</header><section><h3>Sede electrónica</h3><p>Renta · Certificados · Citas</p></section><footer>Servicios electrónicos</footer></div><div class="site"><header><img src="assets/logos-gub/DGT.png" alt="">Dirección General de Tráfico</header><section><h3>Todos tus trámites</h3><p>Permisos · Vehículos · Multas</p></section><footer>Servicios electrónicos</footer></div><div class="site"><header><img src="assets/logos-gub/TGSS.png" alt="">Seguridad Social</header><section><h3>Tu Seguridad Social</h3><p>Prestaciones · Afiliación · Pensiones</p></section><footer>Servicios electrónicos</footer></div></div><div class="site-group"><div class="site"><header><img src="assets/logos-gub/carpeta-ciudadana.png" alt="">Mi Carpeta Ciudadana</header><section><h3>Tus gestiones, en un mismo lugar</h3><p>Expedientes · Documentos · Notificaciones</p></section><footer>Servicios electrónicos</footer></div><div class="site"><header><img src="assets/logos-gub/AEAT.webp" alt="">Agencia Tributaria</header><section><h3>Sede electrónica</h3><p>Renta · Certificados · Citas</p></section><footer>Servicios electrónicos</footer></div><div class="site"><header><img src="assets/logos-gub/DGT.png" alt="">Dirección General de Tráfico</header><section><h3>Todos tus trámites</h3><p>Permisos · Vehículos · Multas</p></section><footer>Servicios electrónicos</footer></div><div class="site"><header><img src="assets/logos-gub/TGSS.png" alt="">Seguridad Social</header><section><h3>Tu Seguridad Social</h3><p>Prestaciones · Afiliación · Pensiones</p></section><footer>Servicios electrónicos</footer></div></div></div></div><div class="site-column"><div class="site-track"><div class="site-group"><div class="site"><header><img src="assets/logos-gub/TGSS.png" alt="">Seguridad Social</header><section><h3>Tu Seguridad Social</h3><p>Prestaciones · Afiliación · Pensiones</p></section><footer>Servicios electrónicos</footer></div><div class="site"><header><img src="assets/logos-gub/CATASTRO.png" alt="">Catastro</header><section><h3>Consulta de inmuebles</h3><p>Información · Cartografía · Certificados</p></section><footer>Servicios electrónicos</footer></div><div class="site"><header><img src="assets/logos-gub/icon-SEPE.jpg" alt="">SEPE</header><section><h3>Empleo y prestaciones</h3><p>Solicitud · Consulta · Cita previa</p></section><footer>Servicios electrónicos</footer></div><div class="site"><header><img src="assets/logos-gub/clave.png" alt="">Cl@ve</header><section><h3>Identificación electrónica</h3><p>Acceso a las administraciones</p></section><footer>Servicios electrónicos</footer></div></div><div class="site-group"><div class="site"><header><img src="assets/logos-gub/TGSS.png" alt="">Seguridad Social</header><section><h3>Tu Seguridad Social</h3><p>Prestaciones · Afiliación · Pensiones</p></section><footer>Servicios electrónicos</footer></div><div class="site"><header><img src="assets/logos-gub/CATASTRO.png" alt="">Catastro</header><section><h3>Consulta de inmuebles</h3><p>Información · Cartografía · Certificados</p></section><footer>Servicios electrónicos</footer></div><div class="site"><header><img src="assets/logos-gub/icon-SEPE.jpg" alt="">SEPE</header><section><h3>Empleo y prestaciones</h3><p>Solicitud · Consulta · Cita previa</p></section><footer>Servicios electrónicos</footer></div><div class="site"><header><img src="assets/logos-gub/clave.png" alt="">Cl@ve</header><section><h3>Identificación electrónica</h3><p>Acceso a las administraciones</p></section><footer>Servicios electrónicos</footer></div></div></div></div><div class="site-column"><div class="site-track"><div class="site-group"><div class="site"><header><img src="assets/logos-gub/clave.png" alt="">Cl@ve</header><section><h3>Identificación electrónica</h3><p>Acceso a las administraciones</p></section><footer>Servicios electrónicos</footer></div><div class="site"><header><img src="assets/logos-gub/icon-age.png" alt="">Administración General del Estado</header><section><h3>Punto de Acceso General</h3><p>Servicios · Ayudas · Trámites</p></section><footer>Servicios electrónicos</footer></div><div class="site"><header><img src="assets/logos-gub/carpeta-ciudadana.png" alt="">Mi Carpeta Ciudadana</header><section><h3>Tus gestiones, en un mismo lugar</h3><p>Expedientes · Documentos · Notificaciones</p></section><footer>Servicios electrónicos</footer></div><div class="site"><header><img src="assets/logos-gub/AEAT.webp" alt="">Agencia Tributaria</header><section><h3>Sede electrónica</h3><p>Renta · Certificados · Citas</p></section><footer>Servicios electrónicos</footer></div></div><div class="site-group"><div class="site"><header><img src="assets/logos-gub/clave.png" alt="">Cl@ve</header><section><h3>Identificación electrónica</h3><p>Acceso a las administraciones</p></section><footer>Servicios electrónicos</footer></div><div class="site"><header><img src="assets/logos-gub/icon-age.png" alt="">Administración General del Estado</header><section><h3>Punto de Acceso General</h3><p>Servicios · Ayudas · Trámites</p></section><footer>Servicios electrónicos</footer></div><div class="site"><header><img src="assets/logos-gub/carpeta-ciudadana.png" alt="">Mi Carpeta Ciudadana</header><section><h3>Tus gestiones, en un mismo lugar</h3><p>Expedientes · Documentos · Notificaciones</p></section><footer>Servicios electrónicos</footer></div><div class="site"><header><img src="assets/logos-gub/AEAT.webp" alt="">Agencia Tributaria</header><section><h3>Sede electrónica</h3><p>Renta · Certificados · Citas</p></section><footer>Servicios electrónicos</footer></div></div></div></div></div><button class="pause" type="button" aria-label="Pausar animación de sedes" aria-pressed="false">Ⅱ</button>
   </div>
@@ -101,36 +103,118 @@
   <div class="copy"><h2>No necesitas una app.</h2><p>Solo abre España.es en el navegador de tu teléfono, tableta u ordenador. Más adelante, la app España reunirá identificación, documentos, avisos y trámites en el móvil.</p><a href="#como">Haz una pregunta</a></div>
 </section>
 
-<section class="split" id="privacidad">
+<section class="split" id="privacidad-resumen">
   <div class="visual-box privacy-visual"><div class="privacy-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="10" width="12" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/></svg></div></div>
-  <div class="copy"><h2>España.es protege tu privacidad.</h2><p>El buscador de propuestas funciona en tu navegador. Las preguntas no se envían a un servicio de IA y el historial desaparece al recargar. No necesitas aportar datos personales para explorar el proyecto.</p><a href="privacidad.html">Conoce nuestra privacidad</a></div>
+  <div class="copy"><h2>España.es protege tu privacidad.</h2><p>El buscador de propuestas funciona en tu navegador. Las preguntas no se envían a un servicio de IA y el historial desaparece al recargar. No necesitas aportar datos personales para explorar el proyecto.</p><a href="#privacidad">Privacidad por diseño</a></div>
 </section>
 </div>
-<section class="future" id="proximamente">
-  <div class="future-head"><h2>Una sola gestión. Todo conectado.</h2><p>Así se plantea la siguiente etapa: Mi Carpeta Ciudadana, ePadrón y los servicios públicos coordinados alrededor de cada momento de tu vida. Vistas conceptuales, sin conexión con expedientes reales.</p><a class="black-pill" href="#proximamente" data-dialog="upcoming">Ver lo que viene</a></div>
+
+<section class="dark-band privacy-design" id="privacidad">
+  <h2>Privacidad por diseño.</h2>
+  <p class="lead">Sin datos personales innecesarios, sin seguimiento invasivo y sin cuenta obligatoria para explorar el proyecto.</p>
+  <div class="privacy-grid">
+    <article class="privacy-card">
+      <div class="privacy-visual-tile" aria-hidden="true"><div class="lock-orb"></div><button class="tile-pause" tabindex="-1" aria-hidden="true">Ⅱ</button></div>
+      <h3>Sin información personal.</h3>
+      <p>España.es te ayuda a no compartir datos personales antes de enviar una consulta. Explora las propuestas sin identificarte.</p>
+    </article>
+    <article class="privacy-card">
+      <div class="privacy-visual-tile no-track-tile" aria-hidden="true"><div class="daisy"></div><button class="tile-pause" tabindex="-1" aria-hidden="true">Ⅱ</button></div>
+      <h3>Sin seguimiento.</h3>
+      <p>Este prototipo no usa analítica invasiva ni conserva un historial de búsquedas entre sesiones.</p>
+    </article>
+    <article class="privacy-card">
+      <div class="privacy-visual-tile" aria-hidden="true"><div class="account-orb"><span></span></div><button class="tile-pause" tabindex="-1" aria-hidden="true">Ⅱ</button></div>
+      <h3>Sin cuenta obligatoria.</h3>
+      <p>Usa España.es sin crear una cuenta. Tus preguntas no se vinculan a un perfil.</p>
+    </article>
+  </div>
+  <div class="privacy-more">
+    <article class="privacy-card">
+      <div class="privacy-visual-tile chat-bubbles" aria-hidden="true">
+        <span>Soy joven. ¿Cómo puedo acceder a una VPO?</span>
+        <span>No encuentro el DNI de mi hijo.</span>
+        <button class="tile-pause" tabindex="-1" aria-hidden="true">Ⅱ</button>
+      </div>
+      <h3>Sin conversaciones guardadas.</h3>
+      <p>Tus mensajes no se guardan en España.es y el chat desaparece al salir. Algunas respuestas pueden cachearse hasta dos horas en demostración.</p>
+    </article>
+    <article class="privacy-card">
+      <div class="privacy-visual-tile map-soft" aria-hidden="true"><div class="map-label">Zona aproximada</div><button class="tile-pause" tabindex="-1" aria-hidden="true">Ⅱ</button></div>
+      <h3>Sin ubicación precisa.</h3>
+      <p>Si en el futuro se usan datos de zona, solo será aproximada para orientar a servicios cercanos. Nunca se usará tu GPS exacto en este prototipo.</p>
+    </article>
+    <article class="privacy-card">
+      <div class="privacy-visual-tile feedback-tile" aria-hidden="true"><div class="glass-toggle" aria-hidden="true"><i>👍</i><i>👎</i></div><button class="tile-pause" tabindex="-1" aria-hidden="true">Ⅱ</button></div>
+      <h3>Opiniones anónimas.</h3>
+      <p>Cuando compartas opinión, permanece anónima. No se guarda tu nombre ni tu dirección IP en este canal de demostración.</p>
+    </article>
+  </div>
+  <div class="cta-row" style="display:flex;justify-content:center;margin-top:48px"><a class="glass-pill" href="privacidad.html">Leer la política de privacidad</a></div>
+</section>
+
+<section class="dark-band" id="acerca">
+  <h2>Una solución para cada <span class="inline-flag" aria-hidden="true"><i></i><i></i><i></i></span> español.</h2>
+  <p class="lead">España.es es una propuesta de puerta única para relacionarse con las administraciones públicas: entender, preguntar y, más adelante, tramitar sin saltar de sede en sede.</p>
+  <p class="lead">El proyecto reúne CASA47, Mi Carpeta Ciudadana y ePadrón bajo un mismo diseño, con respuestas basadas en fuentes oficiales y una experiencia pensada para respetar tu tiempo.</p>
+  <p class="lead">La fase actual es un prototipo conceptual. La siguiente etapa, prevista a partir de 2027, plantea solicitar, aportar documentación y seguir el progreso directamente en la conversación.</p>
+</section>
+
+<section class="dark-band coming-2027" id="proximamente">
+  <h2>Más llega<br>en 2027</h2>
+  <p class="lead">Más allá de las respuestas, podrás completar formularios, seguir el progreso y organizar todo en un solo lugar.</p>
+  <div class="cta-row"><a class="glass-pill" href="#early-2027">Ver lo que viene</a></div>
+</section>
+
+<section class="future dark-future" id="vista-previa">
+  <div class="future-head"><h2>Una sola gestión. Todo conectado.</h2><p>Mi Carpeta Ciudadana, ePadrón y los servicios públicos coordinados alrededor de cada momento de tu vida. Vistas conceptuales, sin conexión con expedientes reales.</p><a class="black-pill" href="#early-2027" data-dialog="upcoming">Ver detalles</a></div>
   <div class="future-stage"><div class="future-canvas" aria-label="Vista previa de futuros trámites">
     <div class="float upload"><span>Arrastra cualquier documento aquí<br><small>España.es lo adjunta al trámite correspondiente</small></span></div>
     <article class="float marriage"><h3>Preparar expediente matrimonial</h3><div class="row"><span>Identidad de ambos</span><span class="tick">✓</span></div><div class="row"><span>Documentación aportada</span><span class="tick">✓</span></div><div class="row"><span>Datos ya disponibles</span><span class="tick">✓</span></div><div class="row"><span>Comparecencia posterior</span><span class="tick">✓</span></div></article>
     <article class="float baby"><h3>Dar de alta a tu hijo</h3><div class="row"><span>Registro Civil</span><span class="tick">✓</span></div><div class="row"><span>Padrón</span><span class="tick">✓</span></div><div class="row"><span>Seguridad Social</span><span class="tick">✓</span></div><div class="row"><span>Asistencia sanitaria</span><span class="tick">✓</span></div><div class="row"><span>Prestaciones aplicables</span><span class="tick">✓</span></div></article>
-    <article class="float idcard"><div class="idtop"><span>ESPAÑA</span>Identidad digital</div><img src="escudo-dorado.svg" alt="Escudo de España"><div class="idbody">ESPAÑA.ES<br><small>Nueva Cl@ve</small></div></article>
+    <article class="float passport" aria-label="Pasaporte español">
+      <div class="passport-cover">
+        <span class="passport-country">REINO DE ESPAÑA</span>
+        <img src="escudo-blanco.svg" alt="">
+        <span class="passport-title">PASAPORTE</span>
+        <span class="passport-en">PASSPORT · PASSEPORT</span>
+      </div>
+    </article>
     <article class="float move"><h3>Cambiar domicilio en todas las Administraciones</h3><div class="row"><span>Nuevo padrón</span><span class="tick">✓</span></div><div class="row"><span>Baja automática anterior</span><span class="tick">✓</span></div><div class="row"><span>AEAT</span><span class="tick">✓</span></div><div class="row"><span>Seguridad Social</span><span class="tick">✓</span></div><div class="row"><span>DGT</span><span class="tick">✓</span></div></article>
     <article class="float status"><h3>Declaración responsable de obra</h3><small>Presentada hoy</small><br><span class="status-badge">En tramitación</span><div class="progress"><i></i></div><small>Comprobando documentación · 2 de 4 pasos</small></article>
-  </div>
-    
+  </div></div>
+</section>
+
+<section class="dark-band early-2027" id="early-2027">
+  <h2>Próximamente<br>en 2027.</h2>
+  <p class="lead">Por primera vez podrás completar formularios, solicitudes y renovaciones en un solo lugar. España.es integrará administraciones para que puedas hacerlo con seguridad y volver a lo que importa.</p>
+  <div class="early-preview" aria-label="Vista conceptual de un trámite">
+    <span class="early-badge">Sanidad</span>
+    <div class="share-panel">
+      <h3>Comparte tu información</h3>
+      <p>Elige qué quieres compartir o introduce los datos manualmente.</p>
+      <div class="share-row"><img src="assets/logos-gub/TGSS.png" alt=""><div><strong>Seguridad Social</strong><span>Información recuperada</span></div><div class="share-state ok"><span class="dot">✓</span> Listo</div></div>
+      <div class="share-row"><img src="assets/logos-gub/INSS.png" alt=""><div><strong>INSS</strong><span>Comprobando registros</span></div><div class="share-state pending"><span class="dot"></span> En curso</div></div>
+      <div class="share-row"><img src="assets/logos-gub/AEAT.webp" alt=""><div><strong>Agencia Tributaria</strong><span>Comprobando registros</span></div><div class="share-state pending"><span class="dot"></span> En curso</div></div>
+    </div>
   </div>
 </section>
 
-<section class="link-cloud" id="faq"><nav><a href="#como">Cómo funciona</a><a href="#privacidad">Privacidad</a><a href="#acerca">Acerca de</a><a href="#proximamente">Próximamente</a><a href="#faq" data-dialog="faq">Preguntas frecuentes</a><a data-dialog="feedback" href="#opinion" id="opinion">Enviar opinión</a></nav></section>
+<section class="link-cloud" id="faq"><nav><a href="#como">Cómo funciona</a><a href="#privacidad">Privacidad</a><a href="#acerca">Acerca de</a><a href="#proximamente">Próximamente</a><a href="estado.html">Estado</a><a href="#faq" data-dialog="faq">Preguntas frecuentes</a><a data-dialog="feedback" href="#opinion" id="opinion">Enviar opinión</a></nav></section>
 
 </main>
 <footer class="footer">
   <div class="wordmark">España.es</div>
   <div class="meta">
-    <div class="govblock"><img class="ministry-crest" src="escudo-dorado.svg" alt=""><span class="ministry-name"><small>Ministerio propuesto</small>Transformación Nacional,<br>Reto Digital, Juvenil<br>y de la Vivienda</span></div>
+    <div class="govblock">
+      <img class="ministry-crest ministry-crest-light" src="escudo-dorado.svg" alt="">
+      <img class="ministry-crest ministry-crest-dark" src="escudo-blanco.svg" alt="">
+      <span class="ministry-name">Transformación Nacional,<br>Reto Digital, Juvenil<br>y de la Vivienda</span>
+    </div>
     <div class="together"><span class="laurel">❧</span><span>Todas las administraciones,<br>trabajando juntas</span><span class="laurel">❧</span></div>
     <div class="welfare"><span>Diseñado y desarrollado en Salamanca por</span><img src="wel.png" alt="Welfare"></div>
   </div>
-  <div class="bottom-links"><a href="privacidad.html">Política de privacidad</a><a href="terminos.html">Términos de uso</a><span aria-label="Idioma actual: Español">Español</span></div>
+  <div class="bottom-links"><a href="privacidad.html">Política de privacidad</a><a href="terminos.html">Términos de uso</a><a class="status-link" href="estado.html">Estado</a><span aria-label="Idioma actual: Español">Español</span></div>
   <div class="disclaimer">Prototipo conceptual de España.es. No es un portal oficial de la Administración.</div>
 </footer>
 
@@ -144,20 +228,19 @@
     <div class="brand"><span class="flag" aria-hidden="true"><i></i><i></i><i></i></span><span class="brand-name">España.es</span></div>
     <button class="close" id="chatCloseMenu" aria-label="Cerrar">×</button>
   </div>
-  <nav><a href="index.html#propuestas">Las propuestas</a><a href="index.html#casa47">CASA47</a><a href="index.html#carpeta-ciudadana">Mi Carpeta Ciudadana</a><a href="index.html#epadron">ePadrón</a>
+  <nav class="drawer-nav-primary" aria-label="Principal">
+    <a href="index.html">Inicio</a>
     <a href="index.html#como">Cómo funciona</a>
     <a href="index.html#privacidad">Privacidad</a>
     <a href="index.html#acerca">Acerca de</a>
     <a href="index.html#proximamente">Próximamente</a>
+  </nav>
+  <nav class="drawer-nav-secondary" aria-label="Secundario">
+    <a href="estado.html">Estado</a>
     <a href="index.html#faq">Preguntas frecuentes</a>
     <a href="index.html#opinion">Enviar opinión</a>
   </nav>
-  <div class="drawer-login">
-    <strong>Nueva Cl@ve</strong>
-    <p>Identifícate mediante DNIe, certificado digital, Cl@ve Móvil o Cl@ve Permanente para completar trámites y consultar tu actividad.</p>
-    <a class="loginbtn" href="index.html#proximamente">Identificarme</a>
-  </div>
-</aside><div class="chat-scroll"><div class="chat-welcome"><h1>¿Por dónde empezamos?</h1><p>Pregunta por CASA47, Mi Carpeta Ciudadana o ePadrón. También puedes escribir «simulador» para explorar la guía de Salamanca.</p></div><div class="chat-messages" role="log" aria-label="Conversación" aria-live="polite" aria-relevant="additions text"></div></div><div class="chat-compose-wrap"><form class="chat-composer"><textarea rows="1" aria-label="Pregunta a España.es" placeholder="Pregunta por vivienda, tu carpeta o ePadrón…" maxlength="6000"></textarea><button class="ask-send" type="submit" aria-label="Enviar pregunta">→</button></form><small>Buscador de propuestas · Respuestas preparadas, sin IA conectada ni trámites reales.</small><p class="sr-only chat-status" role="status"></p></div></dialog>
-<script src="proposals.js?v=20261128c" defer></script><script src="proposals-ui.js?v=20261128c" defer></script><script src="app.js?v=20261128c" defer></script><script src="chat.js?v=20261128c" defer></script><script src="transport.js?v=20261128c" defer></script>
+</aside><div class="chat-scroll"><div class="chat-welcome"><h1>¿Por dónde empezamos?</h1><p>Pregunta por CASA47, Mi Carpeta Ciudadana o ePadrón. También puedes escribir «simulador» para explorar la guía de Salamanca.</p></div><div class="chat-messages" role="log" aria-label="Conversación" aria-live="polite" aria-relevant="additions text"></div></div><div class="chat-compose-wrap"><form class="chat-composer glass"><textarea rows="1" aria-label="Pregunta a España.es" placeholder="Pregunta por vivienda, tu carpeta o ePadrón…" maxlength="6000"></textarea><button class="ask-send" type="submit" aria-label="Enviar pregunta">→</button></form><small>Buscador de propuestas · Respuestas preparadas, sin IA conectada ni trámites reales.</small><p class="sr-only chat-status" role="status"></p></div></dialog>
+<script src="proposals.js?v=20261128d" defer></script><script src="proposals-ui.js?v=20261128d" defer></script><script src="app.js?v=20261128d" defer></script><script src="chat.js?v=20261128d" defer></script><script src="transport.js?v=20261128d" defer></script>
 </body>
 </html>

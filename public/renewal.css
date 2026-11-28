@@ -248,10 +248,11 @@ html[data-theme=dark] .black-pill,html[data-theme=dark] .loginbtn{background:var
 .footer{background:var(--page);padding-bottom:120px;color:var(--ink)}
 .meta,.bottom-links,.disclaimer{color:var(--muted)}
 .wordmark{color:var(--ink);font:400 clamp(76px,19vw,280px)/.95 var(--serif);letter-spacing:-.05em;line-height:1}
-.govblock{display:flex;gap:14px;align-items:center;text-align:left;max-width:340px}
-.govblock .ministry-crest{width:40px;height:58px;object-fit:contain;flex:none}
-.ministry-name{font-size:14px;line-height:1.5;color:var(--ink);font-weight:500}
-.ministry-name small{display:block;color:var(--muted);font-size:12px;font-weight:400;margin-bottom:4px}
+.govblock{display:flex;gap:14px;align-items:center;text-align:left;max-width:360px}
+.govblock .ministry-crest{width:40px;height:58px;object-fit:contain;flex:none;filter:drop-shadow(0 0 0 transparent)}
+html[data-theme=dark] .govblock .ministry-crest-dark{filter:drop-shadow(0 0 10px rgba(255,255,255,.18))}
+.ministry-name{font-size:14px;line-height:1.45;color:var(--ink);font-weight:500}
+.ministry-name small{display:none}
 
 /* Menú lateral */
 .drawer{background:#fafafa;width:min(520px,calc(100% - 24px));border:0;padding:30px 36px;border-radius:36px;box-shadow:-18px 0 55px #0002}

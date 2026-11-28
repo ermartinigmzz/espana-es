@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050505">
+<title>Estado · España.es</title>
+<meta name="description" content="Estado de los servicios del prototipo España.es.">
+<link rel="stylesheet" href="style.css?v=20261128d">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="renewal.css?v=20261128d">
+<link rel="stylesheet" href="glass.css?v=20261128d">
+</head>
+<body class="status-page">
+  <div class="status-top">
+    <a class="brand" href="index.html" aria-label="España.es, inicio"><span class="flag" aria-hidden="true"><i></i><i></i><i></i></span><span class="brand-name">España.es</span></a>
+    <a class="back" href="index.html">Volver</a>
+  </div>
+  <main class="status-wrap">
+    <h1>Estado</h1>
+    <div class="status-banner" role="status">
+      <strong><span aria-hidden="true">✓</span> Todos los servicios funcionan con normalidad</strong>
+      <span id="checkedAt">Última comprobación · ahora</span>
+    </div>
+    <section class="status-list" aria-labelledby="services-title">
+      <h2 id="services-title">Servicios</h2>
+      <article class="status-item">
+        <div class="ok" aria-label="Operativo">✓</div>
+        <div>
+          <strong>Preguntar a España.es</strong>
+          <p>Respuestas sobre las propuestas con fuentes preparadas del programa.</p>
+        </div>
+      </article>
+      <article class="status-item">
+        <div class="ok" aria-label="Operativo">✓</div>
+        <div>
+          <strong>CASA47</strong>
+          <p>Medidas de vivienda protegida, avales y oferta pública en el buscador de propuestas.</p>
+        </div>
+      </article>
+      <article class="status-item">
+        <div class="ok" aria-label="Operativo">✓</div>
+        <div>
+          <strong>Mi Carpeta Ciudadana</strong>
+          <p>Vista conceptual de gestiones, servicios conectados y transparencia.</p>
+        </div>
+      </article>
+      <article class="status-item">
+        <div class="ok" aria-label="Operativo">✓</div>
+        <div>
+          <strong>ePadrón</strong>
+          <p>Guía de demostración del cambio de domicilio y padrón unificado.</p>
+        </div>
+      </article>
+      <article class="status-item">
+        <div class="bad" aria-label="No disponible">×</div>
+        <div>
+          <strong>Trámites reales</strong>
+          <p>Identificación, presentación de solicitudes y expedientes oficiales: no disponibles en este prototipo.</p>
+        </div>
+      </article>
+      <article class="status-item">
+        <div class="bad" aria-label="No disponible">×</div>
+        <div>
+          <strong>Consulta general con IA</strong>
+          <p>La integración con un asistente general permanece desactivada hasta una fase posterior.</p>
+        </div>
+      </article>
+    </section>
+  </main>
+  <script>
+    const el=document.getElementById('checkedAt');
+    const now=new Date();
+    el.textContent='Última comprobación · '+now.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+  </script>
+</body>
+</html>
