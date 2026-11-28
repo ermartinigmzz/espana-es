@@ -34,4 +34,12 @@ assert.match(text,/CASA47 · Propuesta/);
 assert.match(text,/Según el programa/);
 assert.match(text,/VPO/);
 assert.match(text,/"type":"done"/);
-console.log('Grok stream con propuestas verificado.');
+
+const fallback=await handleChat(new Request('https://example.test/api/chat',{
+ method:'POST',
+ headers:{'Content-Type':'application/json',Origin:'https://example.test'},
+ body:JSON.stringify({messages:[{role:'user',content:'¿Qué propone CASA47?'}]})
+}),{XAI_API_KEY:'test-key'},async()=>{throw new Error('net')});
+assert.equal(fallback.status,200);
+assert.match(await fallback.text(),/1 millón/);
+console.log('Grok stream con propuestas y fallback verificados.');

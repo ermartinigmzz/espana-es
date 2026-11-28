@@ -50,16 +50,16 @@ async function streamGrok({messages,env,fetcher,signal,proposal,reforma}){
    body:JSON.stringify({model,messages:input,stream:true,temperature:0.3,max_tokens:2500}),
    signal
   });
- }catch{return json({error:'No se pudo conectar con Grok.'},502)}
+ }catch{
+  console.error(JSON.stringify({event:'xai_connect_failed'}));
+  return null;
+ }
 
  if(!upstream.ok||!upstream.body){
   let detail={};try{detail=await upstream.json()}catch{}
   const msg=typeof detail.error==='string'?detail.error:(detail.error?.message||'');
   console.error(JSON.stringify({event:'xai_request_rejected',status:upstream.status,message:String(msg).replace(/xai-[A-Za-z0-9_-]+/gi,'[REDACTED]').slice(0,300)}));
-  let text='No se ha podido obtener una respuesta de Grok.';
-  if(upstream.status===401||upstream.status===403)text='Grok no acepta la clave configurada. Revisa XAI_API_KEY en los secretos.';
-  else if(upstream.status===429)text='Grok ha alcanzado el límite de peticiones. Espera un momento y vuelve a intentarlo.';
-  return json({error:text},upstream.status===429?429:502);
+  return null;
  }
 
  const stream=new ReadableStream({async start(controller){
@@ -104,7 +104,15 @@ async function streamGrok({messages,env,fetcher,signal,proposal,reforma}){
 
 export async function handleChat(request,env,fetcher=fetch){
  if(request.method!=='POST')return json({error:'Método no permitido.'},405);
- if(request.headers.get('origin')&&request.headers.get('origin')!==new URL(request.url).origin)return json({error:'Origen no permitido.'},403);
+ // Same host is enough: some previews send an Origin that differs only by trailing slash or port mapping.
+ const origin=request.headers.get('origin');
+ if(origin){
+  try{
+   const reqHost=new URL(request.url).host;
+   const originHost=new URL(origin).host;
+   if(originHost!==reqHost)return json({error:'Origen no permitido.'},403);
+  }catch{return json({error:'Origen no permitido.'},403)}
+ }
  if(!request.headers.get('content-type')?.startsWith('application/json'))return json({error:'Se requiere JSON.'},415);
  const raw=await request.text();if(raw.length>40000)return json({error:'Conversación demasiado larga.'},413);
  let payload;try{payload=JSON.parse(raw)}catch{return json({error:'Solicitud inválida.'},400)}
@@ -112,7 +120,6 @@ export async function handleChat(request,env,fetcher=fetch){
  if(!Array.isArray(messages)||messages.length<1||messages.length>20||messages.some(m=>!['user','assistant'].includes(m.role)||typeof m.content!=='string'||!m.content.trim()||m.content.length>6000)||messages.at(-1).role!=='user')return json({error:'Mensajes inválidos.'},400);
 
  const text=messages.at(-1).content||'';
- // Guía Salamanca: siempre determinista.
  if(/\bsimulador\b/i.test(text)||!env.XAI_API_KEY?.trim()){
   return new Response(demoStream(messages,request.signal),{headers:ndjsonHeaders()});
  }
@@ -120,5 +127,8 @@ export async function handleChat(request,env,fetcher=fetch){
  const proposal=globalThis.EspanaPropuestas?.retrieve?.(messages)||null;
  let reforma=null;
  try{reforma=await gatherReformaContext(text,fetcher,request.signal)}catch{}
- return streamGrok({messages,env,fetcher,signal:request.signal,proposal,reforma});
+ const grok=await streamGrok({messages,env,fetcher,signal:request.signal,proposal,reforma});
+ if(grok)return grok;
+ // Grok caído o clave inválida → corpus local, sin romper el chat.
+ return new Response(demoStream(messages,request.signal),{headers:ndjsonHeaders()});
 }

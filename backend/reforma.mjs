@@ -27,7 +27,7 @@ function clip(value,max=3500){const s=typeof value==='string'?value:JSON.stringi
 
 /** Selecciona hasta 2 consultas públicas relevantes al mensaje. */
 export async function gatherReformaContext(question,fetcher=fetch,signal){
- const q=(question||'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+ const q=(question||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  const city=pickCity(question);
  const jobs=[];
  const push=(label,path,params,source)=>(jobs.length<3)&&jobs.push({label,path,params,source});
