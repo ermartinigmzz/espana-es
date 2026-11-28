@@ -5,8 +5,19 @@ export const CACHE_TTL_DAYS_DEFAULT=180;
 export const CACHE_TTL_MS=CACHE_TTL_DAYS_DEFAULT*24*60*60*1000;
 const TABLE='espana_chat_cache';
 const memoryStore=new Map();
+const UPSERT_ATTEMPTS=3;
+const UPSERT_TIMEOUT_MS=8000;
+const MIN_QUERY_LEN=8;
+const MIN_ANSWER_LEN=60;
 
-const VOLATILE=/\b(hoy|ahora|esta\s+noche|esta\s+tarde|esta\s+semana|en\s+directo|tiempo\s+real|retrasos?|pvpc|precio\s+de\s+la\s+luz|cotizacion|ibex|euro|dolar)\b/i;
+/**
+ * Solo señales claramente volátiles (retrasos, PVPC, bolsa, directo).
+ * No saltar por «hoy/ahora/euro» sueltos: bloqueaban trámites estables.
+ */
+const VOLATILE_EXPLICIT=/\b(en\s+directo|tiempo\s+real|retrasos?|pvpc|precio\s+de\s+la\s+luz|cotizaci[oó]n(?:es)?|ibex|alertas?\s+meteorol|previsi[oó]n\s+del?\s+tiempo|el\s+tiempo\s+en)\b/i;
+const VOLATILE_TRANSPORT_NOW=/\b(hoy|ahora|esta\s+noche|esta\s+tarde)\b[\s\S]{0,48}\b(retraso|tren|ave|cercan[ií]as|vuelo|llegad|salid|incidencia)/i;
+const VOLATILE_TRANSPORT_NOW_REV=/\b(retraso|tren|ave|cercan[ií]as|vuelo|llegad|salid|incidencia)[\s\S]{0,48}\b(hoy|ahora|esta\s+noche|esta\s+tarde)\b/i;
+const VOLATILE_FX_NOW=/\b(precio|cambio|cotiza)\b[\s\S]{0,24}\b(euro|d[oó]lar|usd|eur)\b|\b(euro|d[oó]lar|usd|eur)\b[\s\S]{0,24}\b(hoy|ahora|cambio|cotiza)/i;
 
 const URL_ALIASES=['SUPABASE_URL','SUPABASE_PROJECT_URL','PUBLIC_SUPABASE_URL'];
 const KEY_ALIASES=['SUPABASE_SERVICE_ROLE_KEY','SUPABASE_SECRET_KEY','SUPABASE_SERVICE_KEY'];
@@ -38,12 +49,23 @@ export function queryHash(normalized,sedeContext){
 }
 
 export function isVolatileQuery(text){
- return VOLATILE.test(String(text||''));
+ const q=String(text||'');
+ return VOLATILE_EXPLICIT.test(q)||VOLATILE_TRANSPORT_NOW.test(q)||VOLATILE_TRANSPORT_NOW_REV.test(q)||VOLATILE_FX_NOW.test(q);
 }
 
-export function isCacheableAnswer(text,sources){
- if(typeof text!=='string'||text.trim().length<80)return false;
- if(/no he podido (completar|conectar)|vuelve a (preguntar|intentarlo)/i.test(text))return false;
+/** Motivo de no cachear la respuesta (null = cacheable). */
+export function cacheSkipReason(question,response,sources){
+ if(isVolatileQuery(question))return 'volatile';
+ const normalized=normalizeQuery(question);
+ if(normalized.length<MIN_QUERY_LEN)return 'short_query';
+ if(typeof response!=='string'||response.trim().length<MIN_ANSWER_LEN)return 'short_answer';
+ if(/no he podido (completar|conectar)|vuelve a (preguntar|intentarlo)|la b[uú]squeda en vivo no ha podido/i.test(response))return 'error_answer';
+ return null;
+}
+
+export function isCacheableAnswer(text,_sources){
+ if(typeof text!=='string'||text.trim().length<MIN_ANSWER_LEN)return false;
+ if(/no he podido (completar|conectar)|vuelve a (preguntar|intentarlo)|la b[uú]squeda en vivo no ha podido/i.test(text))return false;
  return true;
 }
 
@@ -170,6 +192,10 @@ async function readErrorBody(res){
  }catch{return ''}
 }
 
+function sleep(ms){
+ return new Promise(resolve=>setTimeout(resolve,ms));
+}
+
 async function bumpHit(cfg,hash,fetcher){
  try{
   const get=await fetcher(`${cfg.url}/rest/v1/${TABLE}?query_hash=eq.${encodeURIComponent(hash)}&select=hit_count`,{
@@ -229,9 +255,15 @@ export function decideCacheRow(row,{ttlMs=CACHE_TTL_MS,hash=null}={}){
  * Producción/Vercel sin secretos → null (no finge persistencia en memoria).
  */
 export async function lookupCachedResponse(env,question,{fetcher=fetch,signal,ttlMs}={}){
- if(isVolatileQuery(question))return null;
+ if(isVolatileQuery(question)){
+  console.error(JSON.stringify({event:'chat_cache_lookup_skip',reason:'volatile'}));
+  return null;
+ }
  const normalized=normalizeQuery(question);
- if(normalized.length<12)return null;
+ if(normalized.length<MIN_QUERY_LEN){
+  console.error(JSON.stringify({event:'chat_cache_lookup_skip',reason:'short_query',len:normalized.length}));
+  return null;
+ }
  const sede=extractSedeContext(question);
  const hash=queryHash(normalized,sede);
  const effectiveTtl=resolveCacheTtlMs(env,ttlMs);
@@ -274,15 +306,47 @@ export async function lookupCachedResponse(env,question,{fetcher=fetch,signal,tt
  }
 }
 
+async function postUpsert(cfg,record,fetcher,attempt){
+ const res=await fetcher(`${cfg.url}/rest/v1/${TABLE}?on_conflict=query_hash`,{
+  method:'POST',
+  headers:restHeaders(cfg.key,'resolution=merge-duplicates,return=minimal'),
+  body:JSON.stringify(record),
+  signal:AbortSignal.timeout(UPSERT_TIMEOUT_MS)
+ });
+ if(!res.ok){
+  const body=await readErrorBody(res);
+  console.error(JSON.stringify({
+   event:'chat_cache_upsert_attempt_failed',
+   attempt,
+   status:res.status,
+   body,
+   query_hash:record.query_hash,
+   urlEnv:cfg.urlEnv,
+   keyEnv:cfg.keyEnv
+  }));
+  return {ok:false,reason:'http',status:res.status,body};
+ }
+ return {ok:true,from:'supabase',query_hash:record.query_hash,attempt};
+}
+
 /**
- * Guarda o actualiza una respuesta live completa.
- * No enlaza el AbortSignal del cliente: un cierre del stream no debe cancelar el write.
+ * Guarda o actualiza una respuesta live usable.
+ * Siempre intentar tras texto usable; skips solo volátil / corto / error genérico.
+ * No enlaza el AbortSignal del cliente. Reintentos en fallos HTTP/red.
  * Omite hit_count/created_at en el body para no resetearlos en merge-duplicates.
  */
-export async function upsertCachedResponse(env,{question,response,sources=[],intent=null},{fetcher=fetch}={}){
- if(isVolatileQuery(question)||!isCacheableAnswer(response,sources))return {ok:false,reason:'skipped'};
+export async function upsertCachedResponse(env,{question,response,sources=[],intent=null},{fetcher=fetch,attempts=UPSERT_ATTEMPTS}={}){
+ const skip=cacheSkipReason(question,response,sources);
+ if(skip){
+  console.error(JSON.stringify({
+   event:'chat_cache_upsert_skip',
+   reason:skip,
+   answer_len:typeof response==='string'?response.trim().length:0,
+   sources:Array.isArray(sources)?sources.length:0
+  }));
+  return {ok:false,reason:skip};
+ }
  const normalized=normalizeQuery(question);
- if(normalized.length<12)return {ok:false,reason:'short'};
  const sede=extractSedeContext(question);
  const hash=queryHash(normalized,sede);
  const now=new Date().toISOString();
@@ -304,26 +368,48 @@ export async function upsertCachedResponse(env,{question,response,sources=[],int
   }
   const prev=memoryStore.get(hash);
   memoryStore.set(hash,{...record,created_at:prev?.created_at||now,hit_count:prev?.hit_count||0});
+  console.error(JSON.stringify({event:'chat_cache_upsert_ok',from:'memory',query_hash:hash,answer_len:record.response.length,sources:record.sources.length}));
   return {ok:true,from:'memory',query_hash:hash};
  }
 
- try{
-  const res=await fetcher(`${cfg.url}/rest/v1/${TABLE}?on_conflict=query_hash`,{
-   method:'POST',
-   headers:restHeaders(cfg.key,'resolution=merge-duplicates,return=minimal'),
-   body:JSON.stringify(record),
-   signal:AbortSignal.timeout(8000)
-  });
-  if(!res.ok){
-   const body=await readErrorBody(res);
-   console.error(JSON.stringify({event:'chat_cache_upsert_failed',status:res.status,body,urlEnv:cfg.urlEnv,keyEnv:cfg.keyEnv}));
-   return {ok:false,reason:'http',status:res.status,body};
+ const maxAttempts=Math.max(1,Number(attempts)||UPSERT_ATTEMPTS);
+ let last={ok:false,reason:'error'};
+ for(let attempt=1;attempt<=maxAttempts;attempt++){
+  try{
+   last=await postUpsert(cfg,record,fetcher,attempt);
+   if(last.ok){
+    console.error(JSON.stringify({
+     event:'chat_cache_upsert_ok',
+     from:'supabase',
+     query_hash:hash,
+     attempt,
+     answer_len:record.response.length,
+     sources:record.sources.length,
+     urlEnv:cfg.urlEnv,
+     keyEnv:cfg.keyEnv
+    }));
+    return last;
+   }
+  }catch(err){
+   last={ok:false,reason:err?.name==='AbortError'?'timeout':'error',name:err?.name};
+   console.error(JSON.stringify({
+    event:'chat_cache_upsert_attempt_error',
+    attempt,
+    query_hash:hash,
+    name:err?.name,
+    message:String(err?.message||'').slice(0,160)
+   }));
   }
-  return {ok:true,from:'supabase',query_hash:hash};
- }catch(err){
-  console.error(JSON.stringify({event:'chat_cache_upsert_error',name:err?.name,message:String(err?.message||'').slice(0,160)}));
-  return {ok:false,reason:err?.name==='AbortError'?'timeout':'error'};
+  if(attempt<maxAttempts)await sleep(150*attempt);
  }
+ console.error(JSON.stringify({
+  event:'chat_cache_upsert_failed',
+  query_hash:hash,
+  reason:last.reason||'error',
+  status:last.status||null,
+  attempts:maxAttempts
+ }));
+ return last;
 }
 
 /** Solo tests: vacía el mock en memoria. */
@@ -341,5 +427,9 @@ export function cacheAgeLabel(updatedAt){
  if(hours<1)return 'hace menos de una hora';
  if(hours===1)return 'hace 1 hora';
  if(hours<48)return `hace ${hours} horas`;
- return `hace ${Math.round(hours/24)} días`;
+ const days=Math.round(hours/24);
+ if(days<30)return `hace ${days} días`;
+ const months=Math.max(1,Math.round(days/30));
+ if(months===1)return 'hace 1 mes';
+ return `hace ${months} meses`;
 }
