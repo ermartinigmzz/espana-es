@@ -1,11 +1,15 @@
 import {createHash} from 'node:crypto';
 
-/** TTL por defecto: 48 h. Consultas volátiles no se cachean. */
-export const CACHE_TTL_MS=48*60*60*1000;
+/** TTL por defecto: ~6 meses. Hits más viejos → live + update (no servir solo caché). */
+export const CACHE_TTL_DAYS_DEFAULT=180;
+export const CACHE_TTL_MS=CACHE_TTL_DAYS_DEFAULT*24*60*60*1000;
 const TABLE='espana_chat_cache';
 const memoryStore=new Map();
 
 const VOLATILE=/\b(hoy|ahora|esta\s+noche|esta\s+tarde|esta\s+semana|en\s+directo|tiempo\s+real|retrasos?|pvpc|precio\s+de\s+la\s+luz|cotizacion|ibex|euro|dolar)\b/i;
+
+const URL_ALIASES=['SUPABASE_URL','SUPABASE_PROJECT_URL','PUBLIC_SUPABASE_URL'];
+const KEY_ALIASES=['SUPABASE_SERVICE_ROLE_KEY','SUPABASE_SECRET_KEY','SUPABASE_SERVICE_KEY'];
 
 export function normalizeQuery(text){
  return String(text||'')
@@ -50,18 +54,69 @@ export function requiresSupabaseCache(env){
  return Boolean(String(env?.VERCEL||'').trim())||String(env?.NODE_ENV||'').toLowerCase()==='production';
 }
 
+/** TTL efectivo. `ESPANA_CACHE_TTL_DAYS` (número) o `ESPANA_CACHE_TTL_MS`. */
+export function resolveCacheTtlMs(env,overrideMs){
+ if(Number.isFinite(overrideMs)&&overrideMs>0)return overrideMs;
+ const ms=Number(env?.ESPANA_CACHE_TTL_MS);
+ if(Number.isFinite(ms)&&ms>0)return ms;
+ const days=Number(env?.ESPANA_CACHE_TTL_DAYS);
+ if(Number.isFinite(days)&&days>0)return days*24*60*60*1000;
+ return CACHE_TTL_MS;
+}
+
+function firstEnv(env,names){
+ for(const name of names){
+  const value=String(env?.[name]||'').trim();
+  if(value)return {name,value};
+ }
+ return null;
+}
+
+/** Acepta JWT service_role o JSON `SUPABASE_SECRET_KEYS` ({default|service_role|serviceRole}). */
+export function resolveServiceRoleKey(env){
+ const direct=firstEnv(env,KEY_ALIASES);
+ if(direct)return direct;
+ const raw=String(env?.SUPABASE_SECRET_KEYS||'').trim();
+ if(!raw)return null;
+ try{
+  const parsed=JSON.parse(raw);
+  const value=String(parsed?.default||parsed?.service_role||parsed?.serviceRole||'').trim();
+  if(value)return {name:'SUPABASE_SECRET_KEYS',value};
+ }catch{}
+ return null;
+}
+
+export function resolveSupabaseUrl(env){
+ const hit=firstEnv(env,URL_ALIASES);
+ if(!hit)return null;
+ return {name:hit.name,value:hit.value.replace(/\/$/,'')};
+}
+
 export function cacheConfigured(env){
- const url=String(env?.SUPABASE_URL||'').trim().replace(/\/$/,'');
- const key=String(env?.SUPABASE_SERVICE_ROLE_KEY||'').trim();
- return url&&key?{url,key}:null;
+ const url=resolveSupabaseUrl(env);
+ const key=resolveServiceRoleKey(env);
+ if(!url||!key)return null;
+ return {url:url.value,key:key.value,urlEnv:url.name,keyEnv:key.name};
 }
 
 /** Estado público (sin secretos) para /api/status y diagnósticos. */
 export function cacheStatus(env){
+ const ttlMs=resolveCacheTtlMs(env);
  const cfg=cacheConfigured(env);
- if(cfg)return {configured:true,backend:'supabase',table:TABLE};
- if(requiresSupabaseCache(env))return {configured:false,backend:'unconfigured',table:TABLE};
- return {configured:false,backend:'memory',table:TABLE};
+ const base={table:TABLE,ttlMs,ttlDays:Math.round(ttlMs/(24*60*60*1000))};
+ if(cfg)return {configured:true,backend:'supabase',...base,urlEnv:cfg.urlEnv,keyEnv:cfg.keyEnv};
+ if(requiresSupabaseCache(env)){
+  return {
+   configured:false,
+   backend:'unconfigured',
+   ...base,
+   sawUrl:Boolean(resolveSupabaseUrl(env)),
+   sawServiceRole:Boolean(resolveServiceRoleKey(env)),
+   checkedUrlEnvs:URL_ALIASES,
+   checkedKeyEnvs:[...KEY_ALIASES,'SUPABASE_SECRET_KEYS']
+  };
+ }
+ return {configured:false,backend:'memory',...base};
 }
 
 function restHeaders(key,prefer='return=representation'){
@@ -73,11 +128,17 @@ function restHeaders(key,prefer='return=representation'){
  };
 }
 
-function rowFresh(row,ttlMs=CACHE_TTL_MS){
- if(!row?.updated_at&&!row?.created_at)return false;
+export function rowAgeMs(row){
+ if(!row?.updated_at&&!row?.created_at)return null;
  const ts=Date.parse(row.updated_at||row.created_at);
- if(!Number.isFinite(ts))return false;
- return Date.now()-ts<=ttlMs;
+ if(!Number.isFinite(ts))return null;
+ return Date.now()-ts;
+}
+
+export function rowFresh(row,ttlMs=CACHE_TTL_MS){
+ const age=rowAgeMs(row);
+ if(age==null)return false;
+ return age<=ttlMs;
 }
 
 function parseSources(value){
@@ -133,26 +194,47 @@ async function bumpHit(cfg,hash,fetcher){
 }
 
 function warnUnconfigured(env,op){
+ const status=cacheStatus(env);
  console.error(JSON.stringify({
   event:'chat_cache_unconfigured',
   op,
   vercel:Boolean(String(env?.VERCEL||'').trim()),
-  hasUrl:Boolean(String(env?.SUPABASE_URL||'').trim()),
-  hasServiceRole:Boolean(String(env?.SUPABASE_SERVICE_ROLE_KEY||'').trim())
+  sawUrl:status.sawUrl,
+  sawServiceRole:status.sawServiceRole,
+  checkedUrlEnvs:status.checkedUrlEnvs,
+  checkedKeyEnvs:status.checkedKeyEnvs
  }));
 }
 
 /**
- * Busca una respuesta fresca.
- * Producción/Vercel sin secretos → null (no finge persistencia en memoria).
- * Local sin secretos → Map en memoria (tests / npm run dev).
+ * Decide si una fila se sirve o fuerza live refresh.
+ * Fresca (< TTL) → hit. Stale (≥ TTL) → null + log (el flujo live actualizará la fila).
  */
-export async function lookupCachedResponse(env,question,{fetcher=fetch,signal,ttlMs=CACHE_TTL_MS}={}){
+export function decideCacheRow(row,{ttlMs=CACHE_TTL_MS,hash=null}={}){
+ if(!row||!isCacheableAnswer(row.response))return {action:'miss'};
+ if(rowFresh(row,ttlMs))return {action:'hit',row};
+ const ageMs=rowAgeMs(row);
+ console.error(JSON.stringify({
+  event:'chat_cache_stale_refresh',
+  query_hash:hash||row.query_hash||null,
+  ageDays:ageMs==null?null:Math.round(ageMs/(24*60*60*1000)),
+  ttlDays:Math.round(ttlMs/(24*60*60*1000))
+ }));
+ return {action:'stale',row,ageMs};
+}
+
+/**
+ * Busca una respuesta fresca (< TTL).
+ * Stale (≥ TTL, p. ej. >6 meses) → null: el chat hace búsqueda live y upsert.
+ * Producción/Vercel sin secretos → null (no finge persistencia en memoria).
+ */
+export async function lookupCachedResponse(env,question,{fetcher=fetch,signal,ttlMs}={}){
  if(isVolatileQuery(question))return null;
  const normalized=normalizeQuery(question);
  if(normalized.length<12)return null;
  const sede=extractSedeContext(question);
  const hash=queryHash(normalized,sede);
+ const effectiveTtl=resolveCacheTtlMs(env,ttlMs);
  const cfg=cacheConfigured(env);
 
  if(!cfg){
@@ -161,7 +243,8 @@ export async function lookupCachedResponse(env,question,{fetcher=fetch,signal,tt
    return null;
   }
   const row=memoryStore.get(hash);
-  if(!row||!rowFresh(row,ttlMs))return null;
+  const decision=decideCacheRow(row,{ttlMs:effectiveTtl,hash});
+  if(decision.action!=='hit')return null;
   row.hit_count=(row.hit_count||0)+1;
   return {...toHit(row),from:'memory'};
  }
@@ -176,14 +259,14 @@ export async function lookupCachedResponse(env,question,{fetcher=fetch,signal,tt
    signal:lookupSignal
   });
   if(!res.ok){
-   console.error(JSON.stringify({event:'chat_cache_lookup_failed',status:res.status,body:await readErrorBody(res)}));
+   console.error(JSON.stringify({event:'chat_cache_lookup_failed',status:res.status,body:await readErrorBody(res),urlEnv:cfg.urlEnv,keyEnv:cfg.keyEnv}));
    return null;
   }
   const rows=await res.json();
-  const row=rows?.[0];
-  if(!row||!rowFresh(row,ttlMs)||!isCacheableAnswer(row.response))return null;
+  const decision=decideCacheRow(rows?.[0],{ttlMs:effectiveTtl,hash});
+  if(decision.action!=='hit')return null;
   bumpHit(cfg,hash,fetcher).catch(()=>{});
-  return toHit(row);
+  return toHit(decision.row);
  }catch(err){
   if(err?.name==='AbortError')throw err;
   console.error(JSON.stringify({event:'chat_cache_lookup_error',name:err?.name,message:String(err?.message||'').slice(0,160)}));
@@ -233,7 +316,7 @@ export async function upsertCachedResponse(env,{question,response,sources=[],int
   });
   if(!res.ok){
    const body=await readErrorBody(res);
-   console.error(JSON.stringify({event:'chat_cache_upsert_failed',status:res.status,body}));
+   console.error(JSON.stringify({event:'chat_cache_upsert_failed',status:res.status,body,urlEnv:cfg.urlEnv,keyEnv:cfg.keyEnv}));
    return {ok:false,reason:'http',status:res.status,body};
   }
   return {ok:true,from:'supabase',query_hash:hash};
@@ -245,6 +328,11 @@ export async function upsertCachedResponse(env,{question,response,sources=[],int
 
 /** Solo tests: vacía el mock en memoria. */
 export function clearMemoryCache(){memoryStore.clear()}
+
+/** Solo tests: escribe una fila en el mock con timestamps custom. */
+export function seedMemoryCache(row){
+ memoryStore.set(row.query_hash,row);
+}
 
 export function cacheAgeLabel(updatedAt){
  const ts=Date.parse(updatedAt);
