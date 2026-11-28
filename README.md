@@ -98,3 +98,11 @@ En `public/proposals.js`, añade el grupo a `groups` con `title`, `url`, `logo`,
 
 ## Buzón Supabase
 La función `espana-feedback` del proyecto mgzsocial guarda opiniones con RLS y sin lectura pública. Sites usa FEEDBACK_STORAGE=supabase; los adaptadores Vercel lo seleccionan automáticamente. La clave de acceso se guarda únicamente en el entorno con SUPABASE_FEEDBACK_ANON_KEY. En Vercel debe añadirse esta variable desde el panel y volver a desplegar. La clave administrativa solo existe en el entorno de la Edge Function. Las notificaciones pendientes se procesan mediante la automatización Gmail autorizada.
+
+
+## Fuentes municipales y búsqueda de procedimientos
+El índice territorial incorpora los 8.132 municipios del nomenclátor INE a 1 de enero de 2026, con provincia y código INE. No implica que se hayan verificado 8.132 sedes ni sus requisitos. Se conserva la URL de procedencia, fecha y SHA-256 del XLSX. Para actualizarlo: `python scripts/refresh-municipalities.py [URL_XLSX_OFICIAL_INE]`. La actualización valida las 52 provincias, el tamaño y códigos únicos antes de sustituir los datos. No deriva códigos DIR3 ni fabrica dominios municipales.
+
+Las consultas de trámites usan búsqueda web con Grok aunque se haya encontrado un catálogo o un dato de Reforma Digital: un listado de títulos no acredita requisitos, documentos ni plazos. Se separan de las propuestas del proyecto. Las fuentes municipales desconocidas se localizan mediante los directorios oficiales y búsqueda del procedimiento concreto; se deben verificar titularidad, municipio y vigencia. Los bloqueos 403 no se eluden y nunca se presentan como lecturas correctas. Sin clave de xAI o ante un fallo del proveedor solo se ofrece la información local, indicando esa limitación.
+
+Bilbao dispone de rutas explícitas al catálogo, padrón y PDF de inventario. Su lector admite únicamente enlaces de procedimientos del mismo dominio y rechaza redirecciones externas. Para Seguridad Social hay entradas a las guías TGSS de Régimen General, obligaciones empresariales y Sistema RED; el asistente distingue estos casos de RETA y empleo del hogar sin fijar plazos legales en código.
