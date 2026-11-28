@@ -1,0 +1,172 @@
+/* España.es · motion aligned with america.gov (transitions only) */
+:root{
+  --ease:cubic-bezier(.22,1,.36,1); /* ease-out-quint · america.gov */
+  --motion-ease:cubic-bezier(.22,1,.36,1);
+  --motion-standard:cubic-bezier(.4,0,.2,1);
+  --motion-blur:1;
+}
+
+/* Hero load: soft fades, staggered like america.gov */
+.home-hero>h1{animation:site-hero-fade .85s ease both}
+.home-hero>p{animation:site-hero-fade .85s .22s ease both}
+.home-hero .hero-controls{animation:site-hero-fade .85s .32s ease both}
+.home-hero .askbar:not(.floating){animation:site-hero-fade .85s .4s ease both}
+.home-hero .hero-card{animation:site-hero-fade .85s .56s ease both}
+.home-hero .hero-questions{animation:site-hero-fade .85s .62s ease both}
+.home-hero .photo-caption{animation:site-hero-fade .85s .7s ease both}
+@keyframes site-hero-fade{from{opacity:0}to{opacity:1}}
+
+/* Carousel photo change: settle with ease-out-quint feel */
+.hero-card.changing>img{animation:photo-change .7s var(--motion-ease)}
+@keyframes photo-change{
+  from{opacity:.55;transform:scale(1.02)}
+  to{opacity:1;transform:none}
+}
+
+/* Floating ask bar enter/exit */
+.askbar,.global-search{
+  transition:
+    opacity .48s var(--motion-standard),
+    filter .48s var(--motion-standard),
+    transform .48s var(--motion-standard),
+    box-shadow .7s var(--motion-ease),
+    background .2s ease,
+    border-color .2s ease;
+}
+.askbar.floating-enter{
+  opacity:0;
+  filter:blur(calc(24px * var(--motion-blur)));
+  transform:translateX(-50%) translateY(18px) scale(.86);
+}
+.askbar.floating.floating-ready{
+  opacity:1;
+  filter:none;
+  transform:translateX(-50%) translateY(0) scale(1);
+}
+
+/* Statement word entrance (timer-based, once in view) */
+.statement.enhanced .word{
+  display:inline-block;
+  opacity:0;
+  filter:blur(calc(6px * var(--motion-blur)));
+  transform:translateY(8px) scale(.95);
+  transition:
+    opacity .55s var(--motion-ease),
+    filter .55s var(--motion-ease),
+    transform .55s var(--motion-ease);
+  transition-delay:var(--word-delay,0ms);
+  color:var(--ink);
+}
+.statement.enhanced .word.chip{
+  display:inline-grid;
+  vertical-align:-.08em;
+}
+.statement.visible .word{
+  opacity:1;
+  filter:none;
+  transform:none;
+}
+.statement.enhanced .seals-inline span{
+  opacity:0;
+  transform:translateX(calc(var(--seal-x,0) * .35)) scale(.9);
+  transition:opacity .7s var(--motion-ease),transform .9s var(--motion-ease);
+  transition-delay:calc(.28s + var(--seal-order,0) * .08s);
+}
+.statement.visible .seals-inline span{
+  opacity:1;
+  transform:translateX(var(--seal-x,0)) scale(1);
+}
+.statement .seals-inline span:nth-child(1){--seal-order:0;--seal-x:6px}
+.statement .seals-inline span:nth-child(2){--seal-order:1;--seal-x:0}
+.statement .seals-inline span:nth-child(3){--seal-order:2;--seal-x:-6px}
+
+/* Fingerprint scan → check (click) */
+.fingerprint{overflow:hidden;isolation:isolate}
+.fingerprint .scan-beam{
+  position:absolute;
+  left:8%;right:8%;
+  height:18%;
+  top:-24%;
+  border-radius:40%;
+  background:linear-gradient(180deg,transparent,rgba(210,53,137,.55),transparent);
+  opacity:0;
+  pointer-events:none;
+  z-index:2;
+}
+.fingerprint.is-scanning .scan-beam{
+  opacity:1;
+  animation:fingerprint-scan .55s var(--motion-standard) forwards;
+}
+.fingerprint.is-checked svg{opacity:0;filter:blur(4px);transition:opacity .28s ease,filter .28s ease}
+.fingerprint .check-mark{
+  position:absolute;inset:18%;
+  opacity:0;transform:scale(.7);
+  color:currentColor;
+}
+.fingerprint.is-checked .check-mark{
+  opacity:1;transform:scale(1);
+  transition:opacity .42s var(--motion-ease),transform .42s var(--motion-ease);
+}
+@keyframes fingerprint-scan{
+  0%{transform:translateY(0);opacity:0}
+  15%{opacity:1}
+  85%{opacity:1}
+  100%{transform:translateY(170%);opacity:0}
+}
+
+/* Menu content stagger */
+.site-menu[open] .menu-top{animation:menu-fade .35s var(--motion-ease) both}
+.site-menu[open] .menu-primary a{
+  animation:menu-link .45s var(--motion-ease) both;
+}
+.site-menu[open] .menu-primary a:nth-child(1){animation-delay:.18s}
+.site-menu[open] .menu-primary a:nth-child(2){animation-delay:.22s}
+.site-menu[open] .menu-primary a:nth-child(3){animation-delay:.26s}
+.site-menu[open] .menu-primary a:nth-child(4){animation-delay:.3s}
+.site-menu[open] .menu-primary a:nth-child(5){animation-delay:.34s}
+.site-menu[open] .menu-primary a:nth-child(6){animation-delay:.38s}
+.site-menu[open] .menu-secondary{
+  animation:menu-fade .4s .42s var(--motion-ease) both;
+}
+@keyframes menu-fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes menu-link{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* Dialog enter: slightly longer settle */
+.site-menu[open],.feedback-dialog[open]{animation:dialog-enter .52s var(--motion-ease)}
+@keyframes dialog-enter{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+
+/* Micro interactions */
+.menu-btn,.primary-button,.policy-ask,.outline-button,.icon-button,.ask-send{
+  transition:background .2s ease,transform .2s ease,box-shadow .2s ease,color .2s ease,border-color .2s ease;
+}
+.menu-btn:active,.primary-button:active,.ask-send:active{transform:scale(.96)}
+.inline-link{transition:color .2s ease,border-color .2s ease}
+.privacy-art>.ui-icon,.privacy-art .art-spark{transition:transform .4s var(--motion-ease)}
+.sources>div{transition:transform .35s var(--motion-ease),box-shadow .35s ease}
+.sources>div:hover{transform:translateY(-3px);box-shadow:0 12px 28px #24385b14}
+.faq-list summary .ui-icon{transition:transform .2s var(--motion-ease)}
+.chat-message{animation:message-in .45s var(--motion-ease) both}
+@keyframes message-in{from{opacity:0;filter:blur(calc(3px * var(--motion-blur)));transform:translateY(8px)}to{opacity:1;filter:none;transform:none}}
+
+/* Ambient visuals only while in view (already gated by .motion-active) */
+.universe-star{animation-duration:12s}
+.glass-lock{transition:transform .7s var(--motion-ease)}
+.privacy-universe.motion-active .glass-lock{animation:lock-settle .88s var(--motion-ease) both}
+@keyframes lock-settle{
+  0%{transform:scale(.92)}
+  70%{transform:scale(1.03)}
+  100%{transform:none}
+}
+
+@media(prefers-reduced-motion:reduce){
+  :root{--motion-blur:0}
+  .home-hero>h1,.home-hero>p,.home-hero .hero-controls,.home-hero .askbar,
+  .home-hero .hero-card,.home-hero .hero-questions,.home-hero .photo-caption,
+  .site-menu[open] .menu-top,.site-menu[open] .menu-primary a,.site-menu[open] .menu-secondary,
+  .chat-message,.privacy-universe.motion-active .glass-lock{animation:none!important}
+  .statement.enhanced .word,.statement.enhanced .seals-inline span{
+    opacity:1!important;filter:none!important;transform:none!important;transition:none!important
+  }
+  .askbar.floating-enter,.askbar.floating.floating-ready{opacity:1;filter:none;transform:translateX(-50%)}
+  .fingerprint .scan-beam,.fingerprint .check-mark{display:none}
+}
