@@ -21,5 +21,11 @@
  function setMural(){if(!mural)return;mural.classList.toggle('paused',muralPaused);mural.style.animationPlayState=muralPaused?'paused':'running';mural.querySelectorAll('.site-track').forEach(c=>c.style.animationPlayState=muralPaused?'paused':'running');if(muralButton){muralButton.innerHTML=icon(muralPaused?'play':'pause');muralButton.setAttribute('aria-label',muralPaused?'Reanudar animación':'Pausar animación');muralButton.setAttribute('aria-pressed',String(muralPaused))}}
  if(muralButton)muralButton.onclick=()=>{muralPaused=!muralPaused;setMural()};setMural();
  document.querySelector('.fingerprint')?.addEventListener('click',()=>location.href='privacidad.html');const seals=document.querySelector('.seals-inline');if(seals){seals.setAttribute('aria-label','Conocer las fuentes');seals.addEventListener('click',()=>location.href='como-funciona.html#fuentes')}
+ const sealButton=document.querySelector('.seals-inline'),sealImages=sealButton?[...sealButton.querySelectorAll('img')]:[];
+ const sealSources=['assets/logos-gub/AEAT.webp','assets/logos-gub/TGSS.png','assets/logos-gub/DGT.png','assets/logos-gub/INSS.png','assets/logos-gub/clave.png','assets/logos-gub/CATASTRO.png','assets/logos-gub/carpeta-ciudadana.png','assets/logos-gub/icon-SEPE.jpg','assets/logos-gub/icon-age.png'];
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');let sealIndex=0,sealTimer;
+ sealSources.forEach(src=>{const image=new Image();image.src=src});
+ function cycleSeals(){if(document.hidden||reduced.matches||!sealButton)return;const rect=sealButton.getBoundingClientRect();if(rect.bottom<0||rect.top>innerHeight)return;sealButton.classList.add('changing');setTimeout(()=>{sealIndex=(sealIndex+3)%sealSources.length;sealImages.forEach((img,i)=>img.src=sealSources[(sealIndex+i)%sealSources.length]);sealButton.classList.remove('changing')},230)}
+ function startSeals(){clearInterval(sealTimer);if(!reduced.matches)sealTimer=setInterval(cycleSeals,3200)}startSeals();reduced.addEventListener('change',startSeals);
  const statement=document.querySelector('.statement');if(statement){const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){statement.classList.add('visible');observer.disconnect()}},{threshold:.15});observer.observe(statement)}
 })();
