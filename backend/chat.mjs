@@ -58,9 +58,47 @@ function buildIntent({willFetch,proposalTitle,sedes,officialSedes}){
 }
 
 function finishSources(emit,{proposal,sedes,reforma,webSources}){
- const sources=[...(proposal?.sources||[]),...(sedes?.sources||[]),...(reforma?.sources||[]),...webSources.values()];
+ const sources=[...(proposal?.sources||[]),...(sedes?.sources||[]),...(reforma?.sources||[]),...(webSources?webSources.values():[])];
  const uniqueSources=[...new Map(sources.map(s=>[s.url,{...s,title:/^\d+$/.test(s.title||'')?new URL(s.url,'https://example.test').hostname:s.title}])).values()];
  if(uniqueSources.length)emit({type:'sources',sources:uniqueSources});
+}
+
+/** Nunca cerrar sin texto útil: usa contexto ya reunido o amplía sedes / corpus local. */
+async function emitGuaranteedAnswer(emit,{messages,signal,fetcher,proposal,sedes,reforma,prefix,question}){
+ if(prefix)emit({type:'delta',text:prefix});
+ emit({type:'thinking',step:'fallback',text:'Preparando una respuesta con lo ya disponible…'});
+ let localSedes=sedes;
+ if(!localSedes?.text||(!localSedes.knownService&&!localSedes.liveRead&&(localSedes.sources?.length||0)<2)){
+  emit({type:'status',text:'Esto puede tardar un poco: amplío fichas y sedes locales…'});
+  try{
+   const focus=question||conversationFocus(messages)||messages.at(-1)?.content||'';
+   const expanded=await gatherSedesContext(focus,fetcher,AbortSignal.timeout(14000));
+   if(expanded?.text&&(expanded.text.length>(localSedes?.text?.length||0)||expanded.knownService||expanded.liveRead))localSedes=expanded;
+  }catch{}
+ }
+ if(localSedes?.text){
+  const intro=localSedes.knownService
+   ?'## Dato del inventario local\n\nLa búsqueda en vivo no ha terminado a tiempo. Esto es lo que ya tenemos contrastado en fichas locales (puede no incluir el detalle más reciente):\n\n'
+   :'## Sedes y portales (inventario local)\n\nLa búsqueda en vivo no ha terminado a tiempo. Enlaces y notas del inventario:\n\n';
+  emit({type:'delta',text:intro+localSedes.text+'\n\n'});
+  finishSources(emit,{proposal,sedes:localSedes,reforma,webSources:null});
+  emit({type:'done'});
+  return;
+ }
+ if(reforma?.text){
+  emit({type:'delta',text:'## Datos públicos ya obtenidos\n\n'+reforma.text+'\n\n'});
+  finishSources(emit,{proposal,sedes:null,reforma,webSources:null});
+  emit({type:'done'});
+  return;
+ }
+ if(proposal?.text){
+  emit({type:'delta',text:proposal.text+'\n\n'});
+  finishSources(emit,{proposal,sedes:null,reforma:null,webSources:null});
+  emit({type:'done'});
+  return;
+ }
+ for await(const event of simulateChat({messages,signal,fetcher}))emit(event);
+ emit({type:'done'});
 }
 
 async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,officialSedes}){
@@ -75,14 +113,14 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
   let receivedText=false,answerText='';
   const webSources=new Map();
   try{
-   // Presupuesto corto solo para contexto previo; el stream de Grok usa otro reloj.
-   const gatherBudget=AbortSignal.timeout(7000);
+   const proceduralEarly=isAdministrativeProcedure(question);
+   // Más tiempo para trámites/sedes; stream de Grok usa otro reloj.
+   const gatherBudget=AbortSignal.timeout(proceduralEarly?14000:9000);
    const gatherSignal=signal?AbortSignal.any([signal,gatherBudget]):gatherBudget;
    let reforma=null;
-   emit({type:'status',text:'Pensando…'});
    emit({type:'thinking',step:'context',text:'Revisando el hilo y fuentes locales…'});
    if(!sedes){try{sedes=await gatherSedesContext(question,fetcher,gatherSignal)}catch{}}
-   officialSedes=!!(sedes&&prefersOfficialSedes(question))||(isAdministrativeProcedure(question)&&!/(casa\s?47|epadron|e-padr[oó]n|mi carpeta ciudadana|propuestas?|programa de espa[nñ]a)/i.test(question));if(officialSedes)proposal=null;
+   officialSedes=!!(sedes&&prefersOfficialSedes(question))||(proceduralEarly&&!/(casa\s?47|epadron|e-padr[oó]n|mi carpeta ciudadana|propuestas?|programa de espa[nñ]a)/i.test(question));if(officialSedes)proposal=null;
    const willFetch=reformaLikely(question);
    const proposalTitle=proposal?globalThis.EspanaPropuestas?.groups?.[proposal.group]?.title:null;
    emit({type:'intent',text:buildIntent({willFetch,proposalTitle,sedes,officialSedes})});
@@ -93,27 +131,30 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
     try{reforma=await gatherReformaContext(question,fetcher,gatherSignal)}catch{}
    }else if(sedes){
     const sedeLogos=(sedes.logos?.length?sedes.logos:sedes.sources?.map(s=>s.url).filter(Boolean)||[]).slice(0,5);
-    emit({type:'status',text:'Consultando inventario de sedes…',logos:sedeLogos.length?sedeLogos:undefined});
-   }else{
-    const logos=proposal
-     ?[globalThis.EspanaPropuestas?.groups?.[proposal.group]?.logo].filter(Boolean)
-     :[];
-    emit({type:'status',text:'Preparando tu respuesta…',logos:logos.length?logos:undefined});
+    emit({type:'thinking',step:'sedes',text:'Consultando inventario de sedes…'});
+    if(sedeLogos.length)emit({type:'status',text:'Consultando inventario de sedes…',logos:sedeLogos});
+   }else if(proposal){
+    const logos=[globalThis.EspanaPropuestas?.groups?.[proposal.group]?.logo].filter(Boolean);
+    emit({type:'thinking',step:'draft',text:'Redactando con el programa propuesto…'});
+    if(logos.length)emit({type:'status',text:'Redactando con el programa propuesto…',logos});
    }
 
    let system=instructions;
    if(proposal)system+=`\n\n## Programa propuesto de España.es (atribución obligatoria)\n${proposal.text}\n`;
    if(sedes)system+=`\n\n## Sedes electrónicas / portales (inventario + lecturas públicas activadas)\n${sedes.text}\nCita estas sedes cuando las uses. No inventes trámites ni digas haber leído hosts no activados.\n`;
    if(reforma)system+=`\n\n## Datos públicos consultados (Reforma Digital / fuentes oficiales)\n${reforma.text}\nCita estas fuentes cuando uses los datos. No inventes cifras fuera de este bloque.\n`;
-   const procedural=isAdministrativeProcedure(question);
+   const procedural=proceduralEarly;
    // Si ya hay ficha/servicio conocido (p. ej. volante Salamanca), evita web_search lento.
    const needsSearch=!proposal&&!sedes?.knownService&&(procedural||(!reforma&&!sedes?.liveRead))&&!/^(hola[!,. ¿?]*|gracias[!. ]*|buenos dias[!. ]*|buenas tardes[!. ]*)$/i.test(question.normalize('NFD').replace(/[\u0300-\u036f]/g,''));
-   if(needsSearch){emit({type:'status',text:'Buscando con Grok en la web…'});emit({type:'thinking',step:'search',text:'Comprobando fichas oficiales…'});system+='\nPara esta pregunta necesitas verificar el procedimiento concreto, no basta con identificar el organismo o leer un catálogo. Consulta los enlaces oficiales indexados y busca la ficha con requisitos, pasos, canales y plazos aplicables. No delegues la investigación al usuario ni te limites a enlazar una portada. Si un dominio devuelve 403, CAPTCHA o error, no intentes eludirlo: busca una fuente oficial alternativa o resultados indexados, identificándolos como tales. No presentes fragmentos indexados como lectura en vivo. Contrasta contradicciones con normativa vigente; si no se resuelven, explica la discrepancia sin elegir un plazo arbitrario. Usa web_search para abrir los enlaces indexados proporcionados y, si fallan o no bastan, buscar fuentes primarias alternativas relevantes. Cita solo lo que hayas comprobado. No confundas un enlace del directorio con una página leída.';}
-   else emit({type:'thinking',step:'draft',text:'Redactando la respuesta…'});
+   if(needsSearch){
+    emit({type:'status',text:'Esto puede tardar un poco: estoy contrastando fichas oficiales…'});
+    emit({type:'thinking',step:'search',text:'Esto puede tardar un poco…'});
+    system+='\nPara esta pregunta necesitas verificar el procedimiento concreto, no basta con identificar el organismo o leer un catálogo. Consulta los enlaces oficiales indexados y busca la ficha con requisitos, pasos, canales y plazos aplicables. No delegues la investigación al usuario ni te limites a enlazar una portada. Si un dominio devuelve 403, CAPTCHA o error, no intentes eludirlo: busca una fuente oficial alternativa o resultados indexados, identificándolos como tales. No presentes fragmentos indexados como lectura en vivo. Contrasta contradicciones con normativa vigente; si no se resuelven, explica la discrepancia sin elegir un plazo arbitrario. Usa web_search para abrir los enlaces indexados proporcionados y, si fallan o no bastan, buscar fuentes primarias alternativas relevantes. Cita solo lo que hayas comprobado. No confundas un enlace del directorio con una página leída.';
+   }else emit({type:'thinking',step:'draft',text:'Redactando la respuesta…'});
    const input=[{role:'system',content:system},...messages.map(m=>({role:m.role,content:m.content}))];
 
    // Reloj fresco para Grok (no compartido con el gather); Vercel maxDuration=60.
-   const streamBudget=AbortSignal.timeout(50000);
+   const streamBudget=AbortSignal.timeout(48000);
    timedSignal=signal?AbortSignal.any([signal,streamBudget]):streamBudget;
    try{
     upstream=await fetcher(needsSearch?'https://api.x.ai/v1/responses':'https://api.x.ai/v1/chat/completions',{
@@ -125,9 +166,7 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
    }catch{
     console.error(JSON.stringify({event:'xai_connect_failed'}));
     if(signal?.aborted)throw new DOMException('Cancelado','AbortError');
-    emit({type:'delta',text:'No he podido conectar con Grok. Te muestro la información local disponible; no es una búsqueda actualizada.\n\n'});
-    for await(const event of simulateChat({messages,signal,fetcher}))emit(event);
-    emit({type:'done'});
+    await emitGuaranteedAnswer(emit,{messages,signal,fetcher,proposal,sedes,reforma,question,prefix:'No he podido conectar con Grok ahora mismo. Te dejo lo disponible en el inventario local:\n\n'});
     controller.close();
     return;
    }
@@ -137,9 +176,7 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
     const msg=typeof detail.error==='string'?detail.error:(detail.error?.message||'');
     console.error(JSON.stringify({event:'xai_request_rejected',status:upstream.status,message:String(msg).replace(/xai-[A-Za-z0-9_-]+/gi,'[REDACTED]').slice(0,300)}));
     if(signal?.aborted)throw new DOMException('Cancelado','AbortError');
-    emit({type:'delta',text:'No he podido conectar con Grok. Te muestro la información local disponible; no es una búsqueda actualizada.\n\n'});
-    for await(const event of simulateChat({messages,signal,fetcher}))emit(event);
-    emit({type:'done'});
+    await emitGuaranteedAnswer(emit,{messages,signal,fetcher,proposal,sedes,reforma,question,prefix:'Grok no ha respondido a tiempo. Te dejo lo disponible en el inventario local:\n\n'});
     controller.close();
     return;
    }
@@ -149,7 +186,7 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
     if(g)emit({type:'identity',name:g.title+' · Propuesta',logo:g.logo});
    }
    if(reforma)emit({type:'reforma',name:'Reforma Digital',logo:REFORMA_LOGO});
-   if(!willFetch&&!sedes)emit({type:'status',text:'Preparando tu respuesta…'});
+   if(!willFetch&&!sedes&&!needsSearch)emit({type:'thinking',step:'draft',text:'Redactando la respuesta…'});
 
    const reader=upstream.body.getReader();
    const decoder=new TextDecoder();
@@ -197,31 +234,41 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
    const aborted=error?.name==='AbortError'||error?.name==='TimeoutError'||signal?.aborted;
    console.error(JSON.stringify({event:'xai_stream_exception',name:error.name,message:String(error.message||'').slice(0,200),receivedText,aborted:!!aborted}));
    try{
+    if(signal?.aborted&&!receivedText){controller.close();return}
     if(receivedText){
      finishSources(emit,{proposal,sedes,reforma:null,webSources});
      const trimmed=answerText.trim();
      const endsClean=/[.!?…»"'”’)\]:]\s*$/u.test(trimmed);
      const hasLinks=webSources.size>0||!!(proposal?.sources?.length||sedes?.sources?.length);
-     // Solo avisar si el corte es real (timeout/abort a mitad de frase sin cierre limpio).
-     if(aborted&&!signal?.aborted&&(!endsClean||trimmed.length<48)&&!hasLinks){
-      emit({type:'notice',text:'La respuesta se ha cortado antes de terminar. Puedes volver a preguntar para completar el detalle.'});
-     }else if(aborted&&!signal?.aborted&&!endsClean&&trimmed.length>=48){
+     if(aborted&&!endsClean&&trimmed.length<120&&!hasLinks){
+      emit({type:'notice',text:'Completo con el inventario local lo que faltaba…'});
+      await emitGuaranteedAnswer(emit,{messages,signal,fetcher,proposal,sedes,reforma,question,prefix:''});
+      controller.close();
+      return;
+     }
+     if(aborted&&!endsClean&&trimmed.length>=48){
       emit({type:'notice',text:'La respuesta puede haberse cortado al final. Revisa los enlaces oficiales si falta algún detalle.'});
      }
      emit({type:'done'});
      controller.close();
      return;
     }
-    if(aborted&&!signal?.aborted){
-     emit({type:'delta',text:'La búsqueda ha tardado demasiado. Te muestro la información local disponible; no es una búsqueda actualizada.\n\n'});
-     for await(const event of simulateChat({messages,signal,fetcher}))emit(event);
+    // Sin texto aún: nunca error vacío — ampliar sedes y responder con lo local.
+    emit({type:'thinking',step:'slow',text:'Esto está tardando: preparo una respuesta con fichas locales…'});
+    await emitGuaranteedAnswer(emit,{
+     messages,signal,fetcher,proposal,sedes,reforma,question,
+     prefix:aborted
+      ?'La búsqueda en vivo está tardando más de lo habitual. Mientras tanto, esto es lo que puedo ofrecerte con el inventario local:\n\n'
+      :'No he podido completar la consulta en vivo. Te dejo la información local disponible:\n\n'
+    });
+    controller.close();
+   }catch{
+    try{
+     emit({type:'delta',text:'No he podido completar la consulta en vivo. Prueba de nuevo en unos segundos o consulta la sede competente en el inventario de administraciones.\n\n'});
      emit({type:'done'});
      controller.close();
-     return;
-    }
-    emit({type:'error',text:error.message?.startsWith('Grok')?error.message:'No he podido completar la respuesta de Grok. Vuelve a intentarlo.'});
-    controller.close();
-   }catch{}
+    }catch{}
+   }
   }finally{await upstream?.body?.cancel?.().catch(()=>{})}
  },cancel(){return upstream?.body?.cancel?.()}});
  return new Response(stream,{headers:ndjsonHeaders()});

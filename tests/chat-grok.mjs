@@ -103,7 +103,7 @@ const webFetcher=async(url,{body}={})=>{
  return new Response(events.map(e=>'data: '+JSON.stringify(e)+'\n\n').join(''));
 };
 const result=await handleChat(new Request('https://example.test/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'user',content:'¿Cómo puedo pedir cita en la sede AEAT?'}]})}),{XAI_API_KEY:'test-key'},webFetcher);
-const output=await result.text();assert.ok(searched);assert.match(output,/Buscando con Grok/);assert.match(output,/sede.agenciatributaria.gob.es/);assert.match(output,/"type":"done"/);
+const output=await result.text();assert.ok(searched);assert.match(output,/Esto puede tardar un poco|Buscando con Grok|contrastando fichas/);assert.match(output,/sede.agenciatributaria.gob.es/);assert.match(output,/"type":"done"/);
 
 // Búsqueda web sin response.completed: debe cerrar con done, no con «conexión perdida».
 const incompleteFetcher=async(url,{body}={})=>{
@@ -120,6 +120,18 @@ assert.doesNotMatch(incompleteOut,/perdido la conexión con Grok/);
 assert.doesNotMatch(incompleteOut,/cerrado antes de confirmar todas las fuentes/);
 assert.doesNotMatch(incompleteOut,/"type":"error"/);
 assert.doesNotMatch(incompleteOut,/"type":"notice"/);
+
+// Timeout sin texto: nunca error vacío; debe devolver inventario/local + done.
+const hangFetcher=async(url)=>{
+ if(!String(url).includes('api.x.ai'))return new Response('unavailable',{status:503});
+ const err=new Error('timeout');err.name='TimeoutError';throw err;
+};
+const hung=await handleChat(new Request('https://example.test/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'user',content:'Volante de padrón en Salamanca'}]})}),{XAI_API_KEY:'test-key'},hangFetcher);
+const hungOut=await hung.text();
+assert.match(hungOut,/"type":"delta"/);
+assert.match(hungOut,/"type":"done"/);
+assert.doesNotMatch(hungOut,/"type":"error"/);
+assert.match(hungOut,/Salamanca|padr[oó]n|volante|inventario|local/i);
 
 const {callReformaMcp,REFORMA_SERVERS}=await import('../backend/reforma.mjs');
 assert.equal(REFORMA_SERVERS.length,17);

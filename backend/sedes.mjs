@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url';
 import {dirname,join} from 'node:path';
 
 const ROOT=dirname(fileURLToPath(import.meta.url));
-const FETCH_MS=12000;
+const FETCH_MS=15000;
 const MAX_BODY=900_000;
 const MAX_MATCHES=5;
 const MAX_CATALOG_HITS=6;

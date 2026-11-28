@@ -158,14 +158,11 @@
   intentEl.textContent=intent;
   const think=document.createElement('div');
   think.className='chat-thinking';
-  think.innerHTML='<span class="chat-thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span><p class="chat-thinking-label">Pensando</p>';
+  think.innerHTML='<span class="chat-thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span><p class="chat-thinking-label">Pensando…</p>';
   const row=document.createElement('div');
   row.className='chat-preparing';
   row.append(faviconStack(logos&&logos.length?logos:['favicon.svg']));
-  const label=document.createElement('p');
-  label.className='chat-preparing-label';
-  label.textContent='Preparando tu respuesta…';
-  row.append(label);
+  // Una sola línea de estado (thinking). Los favicons van sin texto duplicado.
   article.append(intentEl,think,row);
   list.append(article);
   bottom();
@@ -173,15 +170,15 @@
  }
  function setWaiting(article,{intent,text,logos,thinking}={}){
   if(intent){const el=article.querySelector('.chat-intent');if(el)el.textContent=intent}
-  if(text){const el=article.querySelector('.chat-preparing-label');if(el)el.textContent=text}
-  if(thinking){
+  const label=thinking||text;
+  if(label){
    const el=article.querySelector('.chat-thinking-label');
-   if(el)el.textContent=thinking;
+   if(el)el.textContent=label;
   }
   if(logos?.length){
    const row=article.querySelector('.chat-preparing');
    const old=row?.querySelector('.chat-favicons');
-   if(row&&old){const next=faviconStack(logos);row.replaceChild(next,old)}
+   if(row&&old){const next=faviconStack(logos);next.querySelector('.chat-favicon-pulse')||next;row.replaceChild(next,old)}
   }
  }
  function message(role,text){
@@ -315,23 +312,26 @@
    provisionalIntent(focusText),
    provisionalLogos.length?provisionalLogos:['favicon.svg']
   );
+  const slowTimer=setTimeout(()=>{
+   if(waiting.isConnected)setWaiting(waiting,{thinking:'Esto puede tardar un poco…'});
+  },2800);
   let answer=null,identity=null,reforma=null,buffer='',pendingSources=null;
   try{
    if(!transport)throw Error('El buscador no está disponible en este momento. Vuelve a intentarlo.');
    for await(const event of transport({messages:history.map(x=>({...x})),signal})){
     if(signal.aborted)throw new DOMException('Cancelado','AbortError');
     if(event.type==='intent'){
-     setWaiting(waiting,{intent:String(event.text||''),thinking:'Orientando la consulta'});
+     setWaiting(waiting,{intent:String(event.text||''),thinking:'Orientando la consulta…'});
     }else if(event.type==='thinking'){
-     setWaiting(waiting,{thinking:String(event.text||'Pensando'),text:event.text});
+     setWaiting(waiting,{thinking:String(event.text||'Pensando…')});
     }else if(event.type==='identity'){
      const logo=safeLogo(event.logo);
      if(logo){identity={name:String(event.name),logo};setWaiting(waiting,{logos:[logo]})}
     }else if(event.type==='reforma'){
      const logo=safeLogo(event.logo);
-     if(logo){reforma={name:String(event.name||'Reforma Digital'),logo};setWaiting(waiting,{logos:[logo],text:event.status||'Obteniendo datos de Reforma Digital…',thinking:'Consultando fuentes'})}
+     if(logo){reforma={name:String(event.name||'Reforma Digital'),logo};setWaiting(waiting,{logos:[logo],thinking:event.status||'Consultando datos públicos…'})}
     }else if(event.type==='status'){
-     setWaiting(waiting,{text:event.text,logos:event.logos,thinking:event.text});
+     setWaiting(waiting,{thinking:event.text,logos:event.logos});
     }else if(event.type==='delta'){
      if(!answer){
       waiting.remove();
@@ -375,6 +375,7 @@
     fail.classList.add('chat-message-error');
    }
   }finally{
+   clearTimeout(slowTimer);
    waiting.remove();
    if(ownRun===run){controller=null;busy(false);if(view.open)input.focus();bottom()}
   }
