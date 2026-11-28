@@ -1,0 +1,9 @@
+{
+  "name": "espana-es",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node backend/server.mjs"
+  }
+}

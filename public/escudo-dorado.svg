@@ -1,0 +1,778 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:ns1="http://www.w3.org/1999/xlink" viewBox="119.71513176578871 388.344 77.78884440383408 82.10299999999998" width="777" height="788"><g fill="#C8A45A">
+					<g>
+						<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" d="        M189.102,416.654c0,0-0.3,0.335-0.52,0.381c-0.22,0.046-0.497-0.208-0.497-0.208s-0.197,0.22-0.439,0.277        s-0.578-0.289-0.578-0.289s-0.23,0.347-0.439,0.428c-0.207,0.081-0.462-0.104-0.462-0.104s-0.093,0.173-0.266,0.266        c-0.073,0.039-0.196-0.023-0.196-0.023l-0.243-0.162l-0.277-0.312l-0.254-0.104c0,0-0.116-0.393-0.127-0.462        c-0.012-0.069-0.035-0.243-0.035-0.243c-0.053-0.281,0.357-0.607,0.941-0.747c0.336-0.081,0.628-0.077,0.844-0.005        c0.232-0.211,0.727-0.358,1.307-0.358c0.526,0,0.987,0.121,1.241,0.302c0.255-0.181,0.714-0.302,1.241-0.302        c0.579,0,1.073,0.146,1.306,0.358c0.216-0.071,0.508-0.076,0.845,0.005c0.583,0.14,0.994,0.465,0.94,0.747        c0,0-0.022,0.173-0.034,0.243s-0.127,0.462-0.127,0.462l-0.255,0.104l-0.277,0.312l-0.242,0.162c0,0-0.123,0.063-0.197,0.023        c-0.173-0.093-0.266-0.266-0.266-0.266s-0.254,0.185-0.462,0.104s-0.439-0.428-0.439-0.428s-0.335,0.347-0.577,0.289        c-0.243-0.058-0.439-0.277-0.439-0.277s-0.277,0.254-0.497,0.208C189.4,416.989,189.102,416.654,189.102,416.654z" />
+						
+							<ellipse fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.2319" stroke-miterlimit="3.8637" cx="189.093" cy="414.832" rx="0.563" ry="0.847" />
+						
+							<ellipse fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.2319" stroke-miterlimit="3.8637" cx="189.104" cy="414.831" rx="0.259" ry="0.779" />
+						
+							<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.2319" stroke-miterlimit="3.8637" d="        M186.2,418.307c-0.082-0.247-0.236-0.466-0.236-0.466c0.795-0.249,1.903-0.403,3.136-0.405        c1.231,0.002,2.348,0.157,3.143,0.405c0,0-0.088,0.166-0.212,0.395c-0.069,0.127-0.159,0.351-0.152,0.351        c-0.72-0.234-1.646-0.354-2.784-0.357c-1.138,0.002-2.232,0.15-2.802,0.37c0.007,0-0.04-0.139-0.098-0.293H186.2z" />
+						
+							<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.2319" stroke-miterlimit="3.8637" d="        M189.099,419.375c0.994-0.002,2.09-0.161,2.493-0.27c0.271-0.084,0.429-0.211,0.399-0.364        c-0.014-0.069-0.072-0.131-0.15-0.166c-0.594-0.202-1.663-0.344-2.742-0.346c-1.078,0.002-2.152,0.145-2.746,0.346        c-0.078,0.035-0.137,0.097-0.15,0.166c-0.029,0.153,0.128,0.28,0.398,0.364C187.005,419.214,188.106,419.373,189.099,419.375z        " />
+						
+							<path fill-rule="evenodd" clip-rule="evenodd" fill="none" stroke="#C8A45A" stroke-width="0.2319" stroke-miterlimit="3.8637" d="        M193.338,416.468c0.054-0.144,0.09-0.302,0.09-0.467c0-0.687-0.518-1.243-1.155-1.243c-0.204,0-0.396,0.057-0.563,0.157" />
+						
+							<path fill-rule="evenodd" clip-rule="evenodd" fill="none" stroke="#C8A45A" stroke-width="0.2319" stroke-miterlimit="3.8637" d="        M191.281,415.592c0.06-0.111,0.102-0.248,0.102-0.377c0-0.495-0.483-0.896-1.08-0.896c-0.254,0-0.486,0.072-0.671,0.193" />
+						<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" d="        M192.292,417.37l-0.243-0.231c0,0-0.231,0.15-0.521,0.104c-0.288-0.046-0.381-0.416-0.381-0.416s-0.324,0.289-0.59,0.266        c-0.266-0.023-0.438-0.266-0.438-0.266s-0.289,0.22-0.544,0.196c-0.254-0.023-0.496-0.358-0.496-0.358        s-0.255,0.347-0.509,0.37c-0.255,0.023-0.463-0.231-0.463-0.231s-0.115,0.254-0.438,0.312        c-0.324,0.058-0.602-0.266-0.602-0.266s-0.185,0.312-0.404,0.393s-0.509-0.115-0.509-0.115s-0.046,0.115-0.081,0.185        c-0.034,0.069-0.127,0.081-0.127,0.081l0.072,0.206c0.793-0.242,1.866-0.392,3.08-0.394c1.216,0.002,2.318,0.153,3.112,0.396        L192.292,417.37z" />
+						
+							<circle fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.0748" stroke-miterlimit="3.8637" cx="186.479" cy="415.209" r="0.185" />
+						
+							<circle fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.0748" stroke-miterlimit="3.8637" cx="186.583" cy="414.562" r="0.185" />
+						
+							<circle fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.0748" stroke-miterlimit="3.8637" cx="187.045" cy="414.157" r="0.185" />
+						
+							<circle fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.0748" stroke-miterlimit="3.8637" cx="187.623" cy="413.961" r="0.185" />
+						
+							<circle fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.0748" stroke-miterlimit="3.8637" cx="188.212" cy="413.984" r="0.185" />
+						
+							<path fill-rule="evenodd" clip-rule="evenodd" fill="none" stroke="#C8A45A" stroke-width="0.2319" stroke-miterlimit="3.8637" d="        M184.835,416.468c-0.055-0.144-0.09-0.302-0.09-0.467c0-0.687,0.517-1.243,1.155-1.243c0.204,0,0.396,0.057,0.563,0.157" />
+						
+							<path fill-rule="evenodd" clip-rule="evenodd" fill="none" stroke="#C8A45A" stroke-width="0.2319" stroke-miterlimit="3.8637" d="        M186.907,415.578c-0.06-0.111-0.116-0.234-0.116-0.363c0-0.495,0.484-0.896,1.081-0.896c0.253,0,0.486,0.072,0.671,0.193" />
+						
+							<circle fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.0748" stroke-miterlimit="3.8637" cx="184.491" cy="415.902" r="0.185" />
+						
+							<circle fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.0748" stroke-miterlimit="3.8637" cx="184.561" cy="415.221" r="0.185" />
+						
+							<circle fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.0748" stroke-miterlimit="3.8637" cx="184.977" cy="414.701" r="0.185" />
+						
+							<circle fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.0748" stroke-miterlimit="3.8637" cx="185.531" cy="414.423" r="0.185" />
+						
+							<circle fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.0748" stroke-miterlimit="3.8637" cx="186.12" cy="414.446" r="0.185" />
+						
+							<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" d="        M189.105,416.254l0.115,0.022c-0.019,0.049-0.022,0.103-0.022,0.159c0,0.252,0.204,0.456,0.456,0.456        c0.202,0,0.374-0.132,0.434-0.314c0.006,0.005,0.043-0.165,0.062-0.163c0.017,0.001,0.015,0.176,0.021,0.173        c0.029,0.229,0.229,0.385,0.452,0.385c0.251,0,0.454-0.204,0.454-0.455c0-0.019-0.001-0.037-0.003-0.056l0.143-0.149        l0.077,0.19c-0.031,0.06-0.043,0.127-0.043,0.199c0,0.24,0.194,0.435,0.435,0.435c0.151,0,0.284-0.077,0.362-0.194        l0.091-0.122l-0.001,0.15c0,0.151,0.061,0.287,0.2,0.311c0,0,0.16,0.011,0.373-0.166c0.212-0.177,0.329-0.322,0.329-0.322        l0.015,0.178c0,0-0.21,0.363-0.399,0.479c-0.104,0.064-0.263,0.131-0.388,0.109c-0.133-0.023-0.228-0.135-0.276-0.265        c-0.095,0.059-0.206,0.093-0.326,0.093c-0.258,0-0.488-0.148-0.58-0.373c-0.118,0.134-0.283,0.217-0.477,0.217        c-0.205,0-0.394-0.098-0.512-0.248c-0.116,0.111-0.273,0.18-0.447,0.18c-0.227,0-0.431-0.118-0.545-0.295        c-0.115,0.178-0.317,0.295-0.545,0.295c-0.174,0-0.331-0.069-0.447-0.18c-0.118,0.15-0.307,0.248-0.512,0.248        c-0.193,0-0.358-0.083-0.477-0.217c-0.092,0.224-0.322,0.373-0.58,0.373c-0.119,0-0.231-0.034-0.326-0.093        c-0.049,0.13-0.144,0.242-0.275,0.265c-0.126,0.022-0.284-0.045-0.389-0.109c-0.189-0.116-0.414-0.479-0.414-0.479        l0.029-0.178c0,0,0.117,0.146,0.33,0.322c0.212,0.176,0.372,0.166,0.372,0.166c0.14-0.024,0.2-0.159,0.2-0.311l-0.001-0.15        l0.092,0.122c0.078,0.117,0.211,0.194,0.361,0.194c0.24,0,0.435-0.195,0.435-0.435c0-0.072-0.012-0.139-0.042-0.199        l0.076-0.19l0.144,0.149c-0.003,0.019-0.004,0.037-0.004,0.056c0,0.251,0.203,0.455,0.455,0.455        c0.224,0,0.422-0.156,0.451-0.385c0.006,0.003,0.005-0.171,0.021-0.173c0.019-0.002,0.056,0.167,0.063,0.163        c0.06,0.182,0.23,0.314,0.434,0.314c0.251,0,0.455-0.204,0.455-0.456c0-0.056-0.003-0.109-0.021-0.159L189.105,416.254z" />
+						
+							<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" d="        M189.099,417.436c-1.232,0.002-2.34,0.157-3.135,0.405c-0.054,0.018-0.119-0.022-0.136-0.076        c-0.018-0.053,0.021-0.119,0.073-0.136c0.799-0.259,1.935-0.421,3.197-0.423c1.262,0.002,2.402,0.165,3.201,0.423        c0.053,0.018,0.092,0.083,0.075,0.136c-0.018,0.053-0.084,0.093-0.138,0.076C191.443,417.593,190.331,417.438,189.099,417.436        z" />
+						
+							<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" cx="188.085" cy="417.898" r="0.179" />
+						<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" d="        M189.114,417.973h-0.396c-0.073,0-0.135-0.059-0.135-0.132s0.06-0.132,0.133-0.132h0.398h0.404        c0.073,0,0.132,0.059,0.132,0.132s-0.061,0.132-0.134,0.132H189.114z" />
+						<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" d="        M187.128,418.117l-0.284,0.045c-0.072,0.012-0.142-0.038-0.153-0.11s0.038-0.14,0.11-0.151l0.286-0.045l0.29-0.046        c0.072-0.011,0.141,0.038,0.151,0.11c0.012,0.072-0.039,0.141-0.111,0.152L187.128,418.117z" />
+						
+							<polygon fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" points="        185.983,418.33 186.108,418.113 186.378,418.167 186.221,418.408       " />
+						
+							<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" cx="190.116" cy="417.898" r="0.179" />
+						<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" d="        M191.073,418.117l0.284,0.045c0.072,0.012,0.142-0.038,0.152-0.11c0.012-0.072-0.037-0.14-0.109-0.151l-0.286-0.045        l-0.291-0.046c-0.072-0.011-0.14,0.038-0.151,0.11s0.04,0.141,0.112,0.152L191.073,418.117z" />
+						
+							<polygon fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" points="        192.194,418.341 192.092,418.111 191.818,418.137 191.949,418.393       " />
+						<path fill-rule="evenodd" clip-rule="evenodd" d="M189.097,419.132c-0.995-0.002-1.895-0.094-2.579-0.281        c0.685-0.187,1.584-0.301,2.579-0.303c0.995,0.002,1.899,0.116,2.584,0.303C190.997,419.038,190.092,419.13,189.097,419.132z" />
+						
+							<ellipse transform="matrix(0.951 0.3093 -0.3093 0.951 138.3417 -38.9875)" fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0.1095" stroke-miterlimit="3.8637" cx="192.133" cy="416.821" rx="0.106" ry="0.155" />
+						
+							<ellipse transform="matrix(0.9926 0.1218 -0.1218 0.9926 52.1254 -20.0556)" fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0.1095" stroke-miterlimit="3.8637" cx="190.148" cy="416.436" rx="0.106" ry="0.155" />
+						
+							<ellipse transform="matrix(-0.9925 0.1223 -0.1223 -0.9925 425.6474 806.7397)" fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0.1095" stroke-miterlimit="3.8637" cx="188.059" cy="416.436" rx="0.106" ry="0.155" />
+						
+							<ellipse transform="matrix(-0.951 0.3093 -0.3093 -0.951 491.9442 755.6526)" fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0.1095" stroke-miterlimit="3.8637" cx="186.074" cy="416.821" rx="0.106" ry="0.155" />
+						<g>
+							
+								<polygon fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" points="         186.815,415.508 186.54,415.78 186.892,416.271 186.986,416.312 187.054,416.236 187.178,415.645        " />
+							
+								<polygon fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" points="         186.238,416.49 186.445,416.696 186.945,416.411 186.984,416.318 186.91,416.25 186.338,416.197        " />
+							
+								<polygon fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" points="         187.746,416.17 187.64,416.442 187.067,416.385 186.993,416.316 187.034,416.224 187.534,415.943        " />
+						</g>
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" cx="189.102" cy="413.862" r="0.377" />
+						
+							<polygon fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1739" stroke-miterlimit="3.8637" points="        189.368,413.73 189.368,413.979 188.785,413.979 188.785,413.73 188.974,413.73 188.974,413.163 188.722,413.163         188.722,412.914 188.974,412.914 188.974,412.666 189.224,412.666 189.224,412.914 189.474,412.914 189.474,413.163         189.224,413.163 189.224,413.73       " />
+						<g>
+							<defs>
+								<circle id="SVGID_17_" cx="189.102" cy="413.862" r="0.377" />
+							</defs>
+							<clipPath id="SVGID_18_">
+								<use ns1:href="#SVGID_17_" overflow="visible" />
+							</clipPath>
+							
+								<polygon clip-path="url(#SVGID_18_)" fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1739" stroke-miterlimit="3.8637" points="         189.627,413.73 189.627,413.979 188.591,413.979 188.591,413.73 188.974,413.73 188.974,413.163 188.722,413.163          188.722,412.914 188.974,412.914 188.974,412.666 189.224,412.666 189.224,412.914 189.474,412.914 189.474,413.163          189.224,413.163 189.224,413.73        " />
+						</g>
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="none" cx="189.102" cy="413.862" r="0.377" />
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="none" cx="189.102" cy="413.862" r="0.377" />
+						
+							<path fill-rule="evenodd" clip-rule="evenodd" fill="none" stroke="#C8A45A" stroke-width="0.1739" stroke-miterlimit="3.8637" d="        M189.208,413.5c0.157,0.046,0.271,0.191,0.271,0.362c0,0.208-0.169,0.377-0.378,0.377s-0.377-0.169-0.377-0.377        c0-0.174,0.118-0.321,0.278-0.365" />
+						<g>
+							
+								<polygon fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" points="         189.097,415.241 188.746,415.465 189.006,416.061 189.097,416.124 189.186,416.061 189.448,415.465        " />
+							
+								<polygon fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" points="         188.328,416.142 188.488,416.387 189.036,416.212 189.094,416.129 189.036,416.047 188.488,415.876        " />
+							
+								<polygon fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" points="         189.87,416.142 189.709,416.387 189.162,416.212 189.103,416.129 189.162,416.047 189.709,415.876        " />
+						</g>
+						
+							<polygon fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" points="        185.686,416.566 185.639,416.854 185.067,416.918 184.98,416.865 185,416.767 185.432,416.389       " />
+						<g>
+							
+								<polygon fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" points="         191.387,415.508 191.664,415.78 191.311,416.271 191.216,416.312 191.148,416.236 191.025,415.645        " />
+							
+								<polygon fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" points="         191.965,416.49 191.758,416.696 191.258,416.411 191.218,416.318 191.292,416.25 191.865,416.197        " />
+							
+								<polygon fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" points="         190.458,416.17 190.563,416.442 191.135,416.385 191.209,416.316 191.169,416.224 190.669,415.943        " />
+						</g>
+						
+							<polygon fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" points="        192.439,416.566 192.486,416.854 193.057,416.918 193.144,416.865 193.124,416.767 192.693,416.389       " />
+						
+							<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" cx="189.1" cy="416.129" r="0.201" />
+						<path fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" d="M184.913,416.901        c-0.005,0.006-0.155-0.208-0.269-0.314c-0.08-0.075-0.275-0.141-0.275-0.141c0-0.037,0.114-0.124,0.238-0.124        c0.073,0,0.142,0.032,0.183,0.086l0.017-0.083c0,0,0.1,0.021,0.146,0.141s0.016,0.306,0.016,0.306        S184.95,416.86,184.913,416.901z" />
+						<path fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" d="M193.212,416.901        c0.005,0.006,0.154-0.208,0.269-0.314c0.079-0.075,0.275-0.141,0.275-0.141c0-0.037-0.114-0.124-0.238-0.124        c-0.073,0-0.142,0.032-0.183,0.086l-0.017-0.083c0,0-0.101,0.021-0.146,0.141c-0.046,0.121-0.017,0.306-0.017,0.306        S193.174,416.86,193.212,416.901z" />
+						
+							<circle fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.0748" stroke-miterlimit="3.8637" cx="191.694" cy="415.209" r="0.185" />
+						
+							<circle fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.0748" stroke-miterlimit="3.8637" cx="191.591" cy="414.562" r="0.185" />
+						
+							<circle fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.0748" stroke-miterlimit="3.8637" cx="191.128" cy="414.157" r="0.185" />
+						
+							<circle fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.0748" stroke-miterlimit="3.8637" cx="190.551" cy="413.961" r="0.185" />
+						
+							<circle fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.0748" stroke-miterlimit="3.8637" cx="189.961" cy="413.984" r="0.185" />
+						
+							<circle fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.0748" stroke-miterlimit="3.8637" cx="193.683" cy="415.902" r="0.185" />
+						
+							<circle fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.0748" stroke-miterlimit="3.8637" cx="193.613" cy="415.221" r="0.185" />
+						
+							<circle fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.0748" stroke-miterlimit="3.8637" cx="193.197" cy="414.701" r="0.185" />
+						
+							<circle fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.0748" stroke-miterlimit="3.8637" cx="192.643" cy="414.423" r="0.185" />
+						
+							<circle fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.0748" stroke-miterlimit="3.8637" cx="192.053" cy="414.446" r="0.185" />
+						
+							<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" cx="191.216" cy="416.319" r="0.201" />
+						
+							<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" cx="186.99" cy="416.319" r="0.201" />
+						
+							<ellipse transform="matrix(-0.743 -0.6693 0.6693 -0.743 43.523 850.5464)" fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" cx="185.053" cy="416.917" rx="0.179" ry="0.128" />
+						
+							<ellipse transform="matrix(0.743 -0.6693 0.6693 0.743 -229.4108 236.3628)" fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" cx="193.083" cy="416.917" rx="0.179" ry="0.128" />
+					</g>
+					<g>
+						<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.2319" stroke-miterlimit="3.8637" d="        M124.962,417.439c0,0-0.208,0-0.323-0.069c-0.116-0.069-0.463-0.416-0.463-0.416l-0.277-0.208l-0.254-0.37        c0,0-0.301-0.508-0.162-0.901s0.37-0.532,0.578-0.647s0.629-0.284,0.629-0.284s0.365-0.132,0.48-0.155        c0.115-0.023,0.531-0.139,0.531-0.139s0.116-0.069,0.231-0.116s0.277-0.046,0.37-0.069s0.323-0.104,0.462-0.11        c0.214-0.01,0.555,0.041,0.671,0.041c0.115,0,0.508,0.023,0.67,0.023s0.739-0.046,0.901-0.046s0.277-0.023,0.463,0        c0.185,0.023,0.508,0.139,0.601,0.185c0.093,0.046,1.095,0.247,1.303,0.316s0.269,0.169,0.5,0.285s0.372,0.311,0.487,0.473        s0.137,0.336,0.184,0.452c0.046,0.116,0.048,0.365,0.001,0.481c-0.046,0.115-0.21,0.351-0.21,0.351l-0.254,0.439l-0.323,0.277        c0,0-0.231,0.231-0.416,0.208c-0.186-0.023-2.058-0.37-3.26-0.37S124.962,417.439,124.962,417.439z" />
+						
+							<ellipse fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.2319" stroke-miterlimit="3.8637" cx="128.097" cy="414.607" rx="0.563" ry="1.077" />
+						
+							<ellipse fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1739" stroke-miterlimit="3.8637" cx="128.108" cy="414.607" rx="0.259" ry="0.991" />
+						<g>
+							<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" cx="128.104" cy="413.469" r="0.377" />
+							
+								<polygon fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1739" stroke-miterlimit="3.8637" points="         128.372,413.337 128.372,413.586 127.789,413.586 127.789,413.337 127.978,413.337 127.978,412.771 127.726,412.771          127.726,412.521 127.978,412.521 127.978,412.273 128.228,412.273 128.228,412.521 128.478,412.521 128.478,412.771          128.228,412.771 128.228,413.337        " />
+							<g>
+								<defs>
+									<circle id="SVGID_19_" cx="128.104" cy="413.469" r="0.377" />
+								</defs>
+								<clipPath id="SVGID_20_">
+									<use ns1:href="#SVGID_19_" overflow="visible" />
+								</clipPath>
+								
+									<polygon clip-path="url(#SVGID_20_)" fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1739" stroke-miterlimit="3.8637" points="          128.631,413.337 128.631,413.586 127.595,413.586 127.595,413.337 127.978,413.337 127.978,412.771 127.726,412.771           127.726,412.521 127.978,412.521 127.978,412.273 128.228,412.273 128.228,412.521 128.478,412.521 128.478,412.771           128.228,412.771 128.228,413.337         " />
+							</g>
+							<circle fill-rule="evenodd" clip-rule="evenodd" fill="none" cx="128.104" cy="413.469" r="0.377" />
+							<circle fill-rule="evenodd" clip-rule="evenodd" fill="none" cx="128.104" cy="413.469" r="0.377" />
+							
+								<path fill-rule="evenodd" clip-rule="evenodd" fill="none" stroke="#C8A45A" stroke-width="0.1739" stroke-miterlimit="3.8637" d="         M128.212,413.106c0.157,0.046,0.27,0.191,0.27,0.362c0,0.209-0.168,0.378-0.377,0.378s-0.378-0.169-0.378-0.378         c0-0.174,0.118-0.321,0.279-0.364" />
+						</g>
+						
+							<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.2319" stroke-miterlimit="3.8637" d="        M128.106,417.37h-1.965l-0.046-0.508l-0.093-0.532l-0.097-0.66c-0.543-0.755-1.04-1.251-1.209-1.146        c0.041-0.139,0.09-0.245,0.192-0.309c0.48-0.3,1.476,0.424,2.221,1.617c0.067,0.108,0.131,0.217,0.19,0.325h0.806h0.817        c0.059-0.108,0.122-0.216,0.189-0.325c0.746-1.193,1.74-1.917,2.221-1.617c0.104,0.064,0.151,0.17,0.191,0.309        c-0.168-0.105-0.665,0.391-1.208,1.146l-0.097,0.66l-0.093,0.532l-0.046,0.508H128.106z" />
+						
+							<path fill-rule="evenodd" clip-rule="evenodd" fill="none" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" d="        M124.785,414.506c0.369-0.23,1.231,0.492,1.933,1.614" />
+						
+							<path fill-rule="evenodd" clip-rule="evenodd" fill="none" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" d="        M131.438,414.506c-0.369-0.23-1.231,0.492-1.933,1.614" />
+						
+							<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.2319" stroke-miterlimit="3.8637" d="        M125.203,418.307c-0.082-0.247-0.235-0.466-0.235-0.466c0.795-0.249,1.903-0.403,3.135-0.405        c1.232,0.002,2.349,0.157,3.144,0.405c0,0-0.088,0.166-0.212,0.395c-0.069,0.127-0.159,0.351-0.152,0.351        c-0.72-0.234-1.646-0.354-2.784-0.357c-1.139,0.002-2.232,0.15-2.803,0.37c0.007,0-0.039-0.139-0.097-0.293H125.203z" />
+						
+							<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.2319" stroke-miterlimit="3.8637" d="        M128.103,419.375c0.994-0.002,2.09-0.161,2.493-0.27c0.271-0.084,0.429-0.211,0.398-0.364        c-0.013-0.069-0.071-0.131-0.149-0.166c-0.594-0.202-1.663-0.344-2.742-0.346c-1.078,0.002-2.153,0.145-2.747,0.346        c-0.077,0.035-0.136,0.097-0.149,0.166c-0.029,0.153,0.128,0.28,0.398,0.364C126.009,419.214,127.11,419.373,128.103,419.375z        " />
+						<path fill-rule="evenodd" clip-rule="evenodd" d="M131.295,417.37l-0.242-0.231c0,0-0.231,0.15-0.521,0.104        c-0.289-0.046-0.381-0.416-0.381-0.416s-0.324,0.289-0.59,0.266c-0.266-0.023-0.439-0.266-0.439-0.266        s-0.288,0.22-0.543,0.196c-0.254-0.023-0.497-0.358-0.497-0.358s-0.254,0.347-0.508,0.37        c-0.255,0.023-0.463-0.231-0.463-0.231s-0.115,0.254-0.438,0.312c-0.324,0.058-0.602-0.266-0.602-0.266        s-0.185,0.312-0.404,0.393s-0.509-0.115-0.509-0.115s-0.046,0.115-0.081,0.185c-0.034,0.069-0.127,0.081-0.127,0.081        l0.072,0.206c0.793-0.242,1.866-0.392,3.079-0.394c1.217,0.002,2.319,0.153,3.113,0.396L131.295,417.37z" />
+						
+							<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" d="        M128.109,416.254l0.115,0.022c-0.019,0.049-0.022,0.103-0.022,0.159c0,0.252,0.204,0.456,0.456,0.456        c0.202,0,0.373-0.132,0.433-0.314c0.007,0.005,0.044-0.165,0.063-0.163c0.017,0.001,0.015,0.176,0.021,0.173        c0.029,0.229,0.228,0.385,0.452,0.385c0.251,0,0.454-0.204,0.454-0.455c0-0.019-0.001-0.037-0.003-0.056l0.143-0.149        l0.077,0.19c-0.031,0.06-0.043,0.127-0.043,0.199c0,0.24,0.194,0.435,0.435,0.435c0.151,0,0.284-0.077,0.361-0.194        l0.092-0.122l-0.001,0.15c0,0.151,0.061,0.287,0.2,0.311c0,0,0.16,0.011,0.373-0.166c0.212-0.177,0.329-0.322,0.329-0.322        l0.015,0.178c0,0-0.21,0.363-0.399,0.479c-0.104,0.064-0.263,0.131-0.388,0.109c-0.133-0.023-0.228-0.135-0.276-0.265        c-0.095,0.059-0.207,0.093-0.326,0.093c-0.258,0-0.488-0.148-0.58-0.373c-0.118,0.134-0.283,0.217-0.477,0.217        c-0.205,0-0.394-0.098-0.512-0.248c-0.116,0.111-0.273,0.18-0.447,0.18c-0.228,0-0.431-0.118-0.545-0.295        c-0.115,0.178-0.317,0.295-0.545,0.295c-0.174,0-0.331-0.069-0.447-0.18c-0.118,0.15-0.307,0.248-0.512,0.248        c-0.193,0-0.358-0.083-0.477-0.217c-0.092,0.224-0.322,0.373-0.58,0.373c-0.119,0-0.231-0.034-0.326-0.093        c-0.049,0.13-0.144,0.242-0.276,0.265c-0.125,0.022-0.283-0.045-0.388-0.109c-0.189-0.116-0.414-0.479-0.414-0.479        l0.029-0.178c0,0,0.117,0.146,0.329,0.322c0.213,0.176,0.373,0.166,0.373,0.166c0.14-0.024,0.2-0.159,0.2-0.311l-0.001-0.15        l0.092,0.122c0.077,0.117,0.211,0.194,0.361,0.194c0.24,0,0.435-0.195,0.435-0.435c0-0.072-0.012-0.139-0.043-0.199        l0.077-0.19l0.143,0.149c-0.002,0.019-0.003,0.037-0.003,0.056c0,0.251,0.203,0.455,0.455,0.455        c0.224,0,0.422-0.156,0.451-0.385c0.006,0.003,0.004-0.171,0.021-0.173c0.019-0.002,0.056,0.167,0.063,0.163        c0.06,0.182,0.23,0.314,0.433,0.314c0.252,0,0.456-0.204,0.456-0.456c0-0.056-0.004-0.109-0.021-0.159L128.109,416.254z" />
+						
+							<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" d="        M128.102,417.436c-1.231,0.002-2.339,0.157-3.135,0.405c-0.053,0.018-0.118-0.022-0.135-0.076        c-0.018-0.053,0.021-0.119,0.073-0.136c0.799-0.259,1.935-0.421,3.196-0.423c1.263,0.002,2.403,0.165,3.202,0.423        c0.053,0.018,0.092,0.083,0.074,0.136c-0.017,0.053-0.084,0.093-0.137,0.076C130.447,417.593,129.334,417.438,128.102,417.436        z" />
+						
+							<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" cx="127.089" cy="417.898" r="0.179" />
+						<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" d="        M128.118,417.973h-0.396c-0.073,0-0.135-0.059-0.135-0.132s0.06-0.132,0.133-0.132h0.398h0.403        c0.073,0,0.133,0.059,0.133,0.132s-0.061,0.132-0.134,0.132H128.118z" />
+						<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" d="        M126.132,418.117l-0.284,0.045c-0.072,0.012-0.142-0.038-0.153-0.11s0.038-0.14,0.11-0.151l0.285-0.045l0.291-0.046        c0.072-0.011,0.141,0.038,0.151,0.11c0.012,0.072-0.039,0.141-0.111,0.152L126.132,418.117z" />
+						
+							<polygon fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" points="        124.987,418.33 125.112,418.113 125.382,418.167 125.225,418.408       " />
+						
+							<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" cx="129.12" cy="417.898" r="0.179" />
+						<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" d="        M130.077,418.117l0.284,0.045c0.072,0.012,0.142-0.038,0.152-0.11c0.012-0.072-0.037-0.14-0.109-0.151l-0.286-0.045        l-0.291-0.046c-0.072-0.011-0.14,0.038-0.151,0.11s0.039,0.141,0.111,0.152L130.077,418.117z" />
+						
+							<polygon fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" points="        131.198,418.341 131.096,418.111 130.822,418.137 130.953,418.393       " />
+						<path fill-rule="evenodd" clip-rule="evenodd" d="M128.101,419.132c-0.995-0.002-1.895-0.094-2.579-0.281        c0.685-0.187,1.584-0.301,2.579-0.303c0.994,0.002,1.898,0.116,2.583,0.303C130,419.038,129.095,419.13,128.101,419.132z" />
+						
+							<ellipse transform="matrix(0.9514 0.3079 -0.3079 0.9514 134.7297 -20.1271)" fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" cx="131.137" cy="416.821" rx="0.106" ry="0.155" />
+						
+							<ellipse transform="matrix(0.9925 0.1223 -0.1223 0.9925 51.9127 -12.6714)" fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" cx="129.151" cy="416.436" rx="0.106" ry="0.155" />
+						
+							<ellipse transform="matrix(-0.9925 0.1223 -0.1223 -0.9925 304.1133 814.2013)" fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" cx="127.063" cy="416.436" rx="0.106" ry="0.155" />
+						
+							<ellipse transform="matrix(-0.9514 0.3079 -0.3079 -0.9514 372.4332 774.8705)" fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" cx="125.077" cy="416.821" rx="0.106" ry="0.155" />
+						<g>
+							
+								<polygon fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" points="         128.101,415.241 127.75,415.465 128.01,416.061 128.101,416.124 128.189,416.061 128.452,415.465        " />
+							
+								<polygon fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" points="         127.332,416.142 127.492,416.387 128.04,416.212 128.098,416.129 128.04,416.047 127.492,415.876        " />
+							
+								<polygon fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" points="         128.874,416.142 128.713,416.387 128.166,416.212 128.107,416.129 128.166,416.047 128.713,415.876        " />
+						</g>
+						<g>
+							
+								<polygon fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" points="         125.819,415.508 125.542,415.78 125.895,416.271 125.99,416.312 126.058,416.236 126.181,415.645        " />
+							
+								<polygon fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" points="         125.242,416.49 125.449,416.696 125.949,416.411 125.988,416.318 125.914,416.25 125.342,416.197        " />
+							
+								<polygon fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" points="         126.75,416.17 126.644,416.442 126.071,416.385 125.997,416.316 126.037,416.224 126.538,415.943        " />
+						</g>
+						
+							<polygon fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" points="        124.69,416.566 124.643,416.854 124.071,416.918 123.984,416.865 124.004,416.767 124.435,416.389       " />
+						
+							<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" cx="125.994" cy="416.319" r="0.201" />
+						<g>
+							
+								<polygon fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" points="         130.391,415.508 130.667,415.78 130.315,416.271 130.22,416.312 130.152,416.236 130.029,415.645        " />
+							
+								<polygon fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" points="         130.969,416.49 130.762,416.696 130.262,416.411 130.222,416.318 130.296,416.25 130.868,416.197        " />
+							
+								<polygon fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" points="         129.461,416.17 129.567,416.442 130.139,416.385 130.213,416.316 130.173,416.224 129.673,415.943        " />
+						</g>
+						
+							<polygon fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" points="        131.443,416.566 131.489,416.854 132.061,416.918 132.148,416.865 132.127,416.767 131.697,416.389       " />
+						
+							<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" cx="128.104" cy="416.129" r="0.201" />
+						
+							<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" cx="130.22" cy="416.319" r="0.201" />
+						<path fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" d="M123.917,416.901        c-0.006,0.006-0.155-0.208-0.269-0.314c-0.08-0.075-0.275-0.141-0.275-0.141c0-0.037,0.114-0.124,0.238-0.124        c0.073,0,0.142,0.032,0.183,0.086l0.017-0.083c0,0,0.1,0.021,0.146,0.141s0.016,0.306,0.016,0.306        S123.954,416.86,123.917,416.901z" />
+						
+							<ellipse transform="matrix(-0.743 -0.6693 0.6693 -0.743 -62.7946 809.7238)" fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" cx="124.057" cy="416.917" rx="0.179" ry="0.128" />
+						<path fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" d="M132.216,416.901        c0.005,0.006,0.154-0.208,0.269-0.314c0.079-0.075,0.275-0.141,0.275-0.141c0-0.037-0.114-0.124-0.239-0.124        c-0.072,0-0.141,0.032-0.182,0.086l-0.017-0.083c0,0-0.101,0.021-0.146,0.141c-0.046,0.121-0.017,0.306-0.017,0.306        S132.178,416.86,132.216,416.901z" />
+						
+							<ellipse transform="matrix(0.743 -0.6693 0.6693 0.743 -245.0854 195.5401)" fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" cx="132.087" cy="416.917" rx="0.179" ry="0.128" />
+					</g>
+					<path fill-rule="evenodd" clip-rule="evenodd" stroke="#FFFFFF" stroke-width="0.451" stroke-miterlimit="3.8637" d="       M185.933,439.091c-1.151,0.184-2.167,0.48-2.599,0.853l-0.038,0.075c-0.207,0.444,0.947,1.472,2.637,2.528V439.091z" />
+					<path fill-rule="evenodd" clip-rule="evenodd" stroke="#FFFFFF" stroke-width="0.451" stroke-miterlimit="3.8637" d="       M192.45,441.714c1.843-0.139,3.102-0.659,3.245-1.473c0.114-0.648-0.51-1.367-1.621-2.018       c-0.498,0.057-1.058,0.127-1.636,0.129L192.45,441.714z" />
+					<path fill-rule="evenodd" clip-rule="evenodd" stroke="#FFFFFF" stroke-width="0.451" stroke-miterlimit="3.8637" d="       M131.439,439.087c1.151,0.184,2.015,0.484,2.447,0.856l0.037,0.075c0.208,0.444-0.806,1.39-2.494,2.446L131.439,439.087z" />
+					<path fill-rule="evenodd" clip-rule="evenodd" stroke="#FFFFFF" stroke-width="0.451" stroke-miterlimit="3.8637" d="       M124.771,441.714c-1.844-0.139-3.102-0.659-3.245-1.473c-0.114-0.648,0.509-1.367,1.621-2.018       c0.497,0.057,1.057,0.127,1.635,0.129L124.771,441.714z" />
+					
+						<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" d="       M124.525,423.491c0.057-0.025,0.1-0.029,0.169-0.029h6.823c0.067,0,0.131,0.013,0.188,0.035       c-0.234-0.084-0.402-0.306-0.402-0.568c0-0.265,0.183-0.495,0.419-0.578c-0.056,0.019-0.134,0.033-0.2,0.033h-6.827       c-0.069,0-0.135-0.002-0.192-0.022l0.038,0.008c0.244,0.079,0.384,0.309,0.384,0.56       C124.923,423.171,124.768,423.411,124.525,423.491z" />
+					
+						<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" d="       M124.276,423.8c0-0.187,0.187-0.338,0.418-0.338h6.823c0.23,0,0.418,0.151,0.418,0.338l0,0c0,0.188-0.188,0.338-0.418,0.338       h-6.823C124.462,424.138,124.276,423.987,124.276,423.8L124.276,423.8z" />
+					
+						<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" d="       M124.276,422.098c0-0.157,0.187-0.286,0.418-0.286h6.827c0.231,0,0.418,0.129,0.418,0.286l0,0c0,0.158-0.187,0.286-0.418,0.286       h-6.827C124.462,422.384,124.276,422.256,124.276,422.098L124.276,422.098z" />
+					<g>
+						<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1739" stroke-miterlimit="3.8637" d="        M134.485,464.253c-0.631,0-1.191-0.141-1.605-0.373c-0.41-0.223-0.968-0.358-1.58-0.358c-0.616,0-1.187,0.138-1.598,0.36        c-0.413,0.228-0.982,0.371-1.605,0.371c-0.629,0-1.192-0.156-1.605-0.389c-0.408-0.213-0.953-0.343-1.552-0.343        c-0.618,0-1.166,0.127-1.578,0.351c-0.413,0.231-0.987,0.381-1.615,0.381v1.04c0.628,0,1.202-0.149,1.615-0.38        c0.412-0.225,0.96-0.352,1.578-0.352c0.599,0,1.144,0.131,1.552,0.343c0.413,0.231,0.977,0.389,1.605,0.389        c0.623,0,1.192-0.144,1.605-0.371c0.411-0.224,0.981-0.36,1.598-0.36c0.612,0,1.17,0.137,1.58,0.357        c0.414,0.233,0.967,0.374,1.598,0.374L134.485,464.253z" />
+						
+							<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1739" stroke-miterlimit="3.8637" d="        M134.485,465.293c-0.631,0-1.191-0.141-1.605-0.374c-0.41-0.221-0.968-0.357-1.58-0.357c-0.616,0-1.187,0.137-1.598,0.36        c-0.413,0.228-0.982,0.371-1.605,0.371c-0.629,0-1.192-0.157-1.605-0.389c-0.408-0.212-0.953-0.343-1.552-0.343        c-0.618,0-1.166,0.127-1.578,0.352c-0.413,0.23-0.987,0.38-1.615,0.38v1.04c0.628,0,1.202-0.149,1.615-0.38        c0.412-0.225,0.96-0.351,1.578-0.351c0.599,0,1.144,0.129,1.552,0.342c0.413,0.232,0.977,0.389,1.605,0.389        c0.623,0,1.192-0.144,1.605-0.371c0.411-0.223,0.981-0.359,1.598-0.359c0.612,0,1.17,0.136,1.58,0.357        c0.414,0.232,0.967,0.373,1.598,0.373L134.485,465.293z" />
+						<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1739" stroke-miterlimit="3.8637" d="        M134.485,466.333c-0.631,0-1.191-0.141-1.605-0.373c-0.41-0.222-0.968-0.357-1.58-0.357c-0.616,0-1.187,0.137-1.598,0.359        c-0.413,0.228-0.982,0.371-1.605,0.371c-0.629,0-1.192-0.156-1.605-0.389c-0.408-0.213-0.953-0.342-1.552-0.342        c-0.618,0-1.166,0.126-1.578,0.351c-0.413,0.23-0.987,0.38-1.615,0.38v1.041c0.628,0,1.202-0.15,1.615-0.381        c0.412-0.225,0.96-0.351,1.578-0.351c0.599,0,1.144,0.13,1.552,0.342c0.413,0.232,0.977,0.39,1.605,0.39        c0.623,0,1.192-0.145,1.605-0.371c0.411-0.224,0.981-0.36,1.598-0.36c0.612,0,1.17,0.136,1.58,0.357        c0.414,0.233,0.967,0.374,1.598,0.374L134.485,466.333z" />
+						
+							<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1739" stroke-miterlimit="3.8637" d="        M134.477,468.413c-0.631,0-1.184-0.141-1.598-0.373c-0.41-0.222-0.968-0.357-1.58-0.357c-0.616,0-1.187,0.137-1.598,0.359        c-0.413,0.229-0.982,0.371-1.605,0.371c-0.629,0-1.192-0.156-1.605-0.389c-0.408-0.212-0.953-0.342-1.552-0.342        c-0.618,0-1.166,0.126-1.578,0.351c-0.413,0.231-0.987,0.38-1.615,0.38v-1.035c0.628,0,1.202-0.154,1.615-0.385        c0.412-0.225,0.96-0.351,1.578-0.351c0.599,0,1.144,0.13,1.552,0.342c0.413,0.232,0.977,0.39,1.605,0.39        c0.623,0,1.192-0.145,1.605-0.371c0.411-0.224,0.981-0.36,1.598-0.36c0.612,0,1.17,0.136,1.58,0.357        c0.414,0.233,0.975,0.374,1.605,0.374L134.477,468.413z" />
+						<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1739" stroke-miterlimit="3.8637" d="        M134.477,469.454c-0.631,0-1.184-0.141-1.598-0.374c-0.41-0.222-0.968-0.357-1.58-0.357c-0.616,0-1.187,0.137-1.598,0.36        c-0.413,0.227-0.982,0.371-1.605,0.371c-0.629,0-1.192-0.157-1.605-0.389c-0.408-0.213-0.953-0.343-1.552-0.343        c-0.618,0-1.166,0.126-1.578,0.351c-0.413,0.231-0.987,0.381-1.615,0.381v-1.031c0.628,0,1.202-0.158,1.615-0.39        c0.412-0.225,0.96-0.351,1.578-0.351c0.599,0,1.144,0.13,1.552,0.342c0.413,0.232,0.977,0.389,1.605,0.389        c0.623,0,1.192-0.143,1.605-0.371c0.411-0.223,0.981-0.359,1.598-0.359c0.612,0,1.17,0.136,1.58,0.357        c0.414,0.232,0.973,0.373,1.604,0.373L134.477,469.454z" />
+					</g>
+					<g>
+						
+							<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" d="        M124.526,459.981c0.021,0.086,0.052,0.173,0.052,0.267c0,0.63-0.518,1.136-1.148,1.136h9.377        c-0.631,0-1.147-0.506-1.147-1.136c0-0.093,0.017-0.181,0.037-0.267c-0.053,0.02-0.117,0.021-0.179,0.021h-6.823        C124.638,460.003,124.574,459.997,124.526,459.981z" />
+						<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1739" stroke-miterlimit="3.8637" d="        M124.276,459.665c0-0.186,0.187-0.338,0.418-0.338h6.823c0.23,0,0.418,0.152,0.418,0.338l0,0c0,0.188-0.188,0.338-0.418,0.338        h-6.823C124.462,460.003,124.276,459.853,124.276,459.665L124.276,459.665z" />
+						
+							<rect x="123.441" y="461.384" fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" width="9.354" height="2.516" />
+					</g>
+					<path fill-rule="evenodd" clip-rule="evenodd" stroke="#FFFFFF" stroke-width="0.451" stroke-miterlimit="3.8637" d="       M122.71,450.412c-0.926,0.565-1.554,1.144-1.452,1.43c0.05,0.267,0.345,0.465,0.765,0.757c0.661,0.486,1.063,1.354,0.749,1.756       c0.547-0.468,0.894-1.162,0.894-1.938C123.666,451.607,123.3,450.878,122.71,450.412z" />
+					<g>
+						<defs>
+							<rect id="SVGID_21_" x="124.782" y="424.538" width="6.646" height="34.379" />
+						</defs>
+						<use ns1:href="#SVGID_21_" overflow="visible" fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" />
+						<clipPath id="SVGID_22_">
+							<use ns1:href="#SVGID_21_" overflow="visible" />
+						</clipPath>
+						
+							<line clip-path="url(#SVGID_22_)" fill-rule="evenodd" clip-rule="evenodd" fill="none" stroke="#C8A45A" stroke-width="0.1739" stroke-miterlimit="3.8637" x1="129.579" y1="423.688" x2="129.579" y2="459.911" />
+						
+							<line clip-path="url(#SVGID_22_)" fill-rule="evenodd" clip-rule="evenodd" fill="none" stroke="#C8A45A" stroke-width="0.1739" stroke-miterlimit="3.8637" x1="130.324" y1="423.688" x2="130.324" y2="459.911" />
+						
+							<use ns1:href="#SVGID_21_" overflow="visible" fill-rule="evenodd" clip-rule="evenodd" fill="none" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" />
+					</g>
+					<path fill-rule="evenodd" clip-rule="evenodd" stroke="#FFFFFF" stroke-width="0.2319" stroke-miterlimit="3.8637" d="       M138.215,437.398c-1.452-0.634-3.916-1.103-6.744-1.201c-0.975,0.009-2.062,0.104-3.185,0.303       c-3.975,0.7-7.002,2.376-6.761,3.741c0.005,0.027,0.013,0.088,0.02,0.115c0,0-1.49-3.547-1.515-3.682       c-0.267-1.516,3.094-3.375,7.506-4.152c1.384-0.244,2.734-0.338,3.907-0.325c2.822,0,5.275,0.38,6.753,0.96L138.215,437.398z" />
+					<path fill-rule="evenodd" clip-rule="evenodd" stroke="#FFFFFF" stroke-width="0.451" stroke-miterlimit="3.8637" d="       M120.643,448.346c-0.175-0.556,1.622-1.666,4.162-2.649c1.16-0.439,2.118-0.897,3.306-1.451       c3.529-1.646,6.134-3.537,5.813-4.227l-0.034-0.071c0.188,0.161,0.479,3.558,0.479,3.558c0.323,0.633-2.063,2.494-5.311,4.139       c-1.039,0.525-3.235,1.381-4.271,1.764c-1.854,0.681-3.695,1.96-3.527,2.435L120.643,448.346z" />
+					<g>
+						<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" d="M124.273,435.772c0.813-0.312,1.344-0.681,1.084-1.356        c-0.165-0.43-0.585-0.512-1.212-0.271l-1.11,0.427l1,2.604c0.11-0.052,0.219-0.106,0.332-0.149        c0.112-0.043,0.23-0.075,0.346-0.111L124.273,435.772z M123.791,434.516l0.28-0.107c0.234-0.09,0.497,0.04,0.613,0.344        c0.089,0.232,0.063,0.49-0.203,0.671c-0.088,0.056-0.19,0.1-0.288,0.141L123.791,434.516z" />
+						<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" d="M126.869,433.427c-0.116,0.032-0.232,0.069-0.35,0.095        s-0.239,0.038-0.359,0.056l0.576,2.709l1.792-0.381c-0.021-0.054-0.048-0.11-0.06-0.166c-0.012-0.056-0.011-0.119-0.013-0.177        c-0.316,0.097-0.66,0.199-1.071,0.286L126.869,433.427z" />
+						<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" d="M130.458,435.762c0.338-0.981,0.748-1.923,1.151-2.877        c-0.072,0.014-0.149,0.023-0.221,0.028s-0.15,0.006-0.223,0.003c-0.213,0.691-0.48,1.383-0.761,2.071        c-0.336-0.653-0.71-1.291-0.994-1.948c-0.139,0.018-0.283,0.04-0.423,0.05c-0.14,0.01-0.286,0.008-0.426,0.01        c0.518,0.889,1.016,1.775,1.488,2.692c0.066-0.013,0.133-0.03,0.206-0.035C130.322,435.751,130.39,435.759,130.458,435.762z" />
+						<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" d="M134.205,433.679c0.063-0.133,0.125-0.261,0.195-0.385        c-0.097-0.096-0.393-0.237-0.739-0.273c-0.731-0.077-1.151,0.267-1.2,0.732c-0.102,0.975,1.355,0.891,1.287,1.537        c-0.029,0.279-0.309,0.394-0.607,0.362c-0.332-0.035-0.574-0.229-0.617-0.515l-0.091-0.01        c-0.047,0.171-0.118,0.335-0.193,0.499c0.213,0.145,0.491,0.228,0.755,0.255c0.746,0.078,1.313-0.238,1.368-0.756        c0.097-0.926-1.375-0.979-1.318-1.524c0.024-0.23,0.191-0.381,0.571-0.341c0.274,0.029,0.442,0.186,0.516,0.41        L134.205,433.679z" />
+					</g>
+					<g>
+						
+							<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" d="        M192.696,423.491c-0.058-0.025-0.101-0.029-0.169-0.029h-6.824c-0.067,0-0.131,0.013-0.187,0.035        c0.233-0.084,0.401-0.306,0.401-0.568c0-0.265-0.183-0.495-0.419-0.578c0.056,0.019,0.134,0.033,0.2,0.033h6.828        c0.068,0,0.134-0.002,0.191-0.022l-0.038,0.008c-0.243,0.079-0.383,0.309-0.383,0.56        C192.297,423.171,192.453,423.411,192.696,423.491z" />
+						
+							<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" d="        M185.285,423.8c0-0.187,0.188-0.338,0.418-0.338h6.824c0.23,0,0.418,0.151,0.418,0.338l0,0c0,0.188-0.188,0.338-0.418,0.338        h-6.824C185.472,424.138,185.285,423.987,185.285,423.8L185.285,423.8z" />
+						
+							<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" d="        M185.281,422.098c0-0.157,0.188-0.286,0.418-0.286h6.828c0.23,0,0.418,0.129,0.418,0.286l0,0c0,0.158-0.188,0.286-0.418,0.286        h-6.828C185.468,422.384,185.281,422.256,185.281,422.098L185.281,422.098z" />
+						
+							<rect x="184.54" y="419.291" fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" width="9.112" height="2.521" />
+					</g>
+					<g>
+						<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1739" stroke-miterlimit="3.8637" d="        M182.735,464.253c0.631,0,1.191-0.141,1.605-0.373c0.411-0.223,0.968-0.358,1.581-0.358c0.615,0,1.186,0.138,1.597,0.36        c0.413,0.228,0.983,0.371,1.605,0.371c0.629,0,1.192-0.156,1.606-0.389c0.407-0.213,0.953-0.343,1.552-0.343        c0.617,0,1.165,0.127,1.577,0.351c0.413,0.231,0.987,0.381,1.615,0.381v1.04c-0.628,0-1.202-0.149-1.615-0.38        c-0.412-0.225-0.96-0.352-1.577-0.352c-0.599,0-1.145,0.131-1.552,0.343c-0.414,0.231-0.978,0.389-1.606,0.389        c-0.622,0-1.192-0.144-1.605-0.371c-0.411-0.224-0.981-0.36-1.597-0.36c-0.613,0-1.17,0.137-1.581,0.357        c-0.414,0.233-0.967,0.374-1.598,0.374L182.735,464.253z" />
+						
+							<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1739" stroke-miterlimit="3.8637" d="        M182.735,465.293c0.631,0,1.191-0.141,1.605-0.374c0.411-0.221,0.968-0.357,1.581-0.357c0.615,0,1.186,0.137,1.597,0.36        c0.413,0.228,0.983,0.371,1.605,0.371c0.629,0,1.192-0.157,1.606-0.389c0.407-0.212,0.953-0.343,1.552-0.343        c0.617,0,1.165,0.127,1.577,0.352c0.413,0.23,0.987,0.38,1.615,0.38v1.04c-0.628,0-1.202-0.149-1.615-0.38        c-0.412-0.225-0.96-0.351-1.577-0.351c-0.599,0-1.145,0.129-1.552,0.342c-0.414,0.232-0.978,0.389-1.606,0.389        c-0.622,0-1.192-0.144-1.605-0.371c-0.411-0.223-0.981-0.359-1.597-0.359c-0.613,0-1.17,0.136-1.581,0.357        c-0.414,0.232-0.967,0.373-1.598,0.373L182.735,465.293z" />
+						<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1739" stroke-miterlimit="3.8637" d="        M182.735,466.333c0.631,0,1.191-0.141,1.605-0.373c0.411-0.222,0.968-0.357,1.581-0.357c0.615,0,1.186,0.137,1.597,0.359        c0.413,0.228,0.983,0.371,1.605,0.371c0.629,0,1.192-0.156,1.606-0.389c0.407-0.213,0.953-0.342,1.552-0.342        c0.617,0,1.165,0.126,1.577,0.351c0.413,0.23,0.987,0.38,1.615,0.38v1.041c-0.628,0-1.202-0.15-1.615-0.381        c-0.412-0.225-0.96-0.351-1.577-0.351c-0.599,0-1.145,0.13-1.552,0.342c-0.414,0.232-0.978,0.39-1.606,0.39        c-0.622,0-1.192-0.145-1.605-0.371c-0.411-0.224-0.981-0.36-1.597-0.36c-0.613,0-1.17,0.136-1.581,0.357        c-0.414,0.233-0.967,0.374-1.598,0.374L182.735,466.333z" />
+						
+							<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.1739" stroke-miterlimit="3.8637" d="        M182.743,468.413c0.631,0,1.184-0.141,1.598-0.373c0.411-0.222,0.968-0.357,1.581-0.357c0.615,0,1.186,0.137,1.597,0.359        c0.413,0.229,0.983,0.371,1.605,0.371c0.629,0,1.192-0.156,1.606-0.389c0.407-0.212,0.953-0.342,1.552-0.342        c0.617,0,1.165,0.126,1.577,0.351c0.413,0.231,0.987,0.38,1.615,0.38v-1.035c-0.628,0-1.202-0.154-1.615-0.385        c-0.412-0.225-0.96-0.351-1.577-0.351c-0.599,0-1.145,0.13-1.552,0.342c-0.414,0.232-0.978,0.39-1.606,0.39        c-0.622,0-1.192-0.145-1.605-0.371c-0.411-0.224-0.981-0.36-1.597-0.36c-0.613,0-1.17,0.136-1.581,0.357        c-0.414,0.233-0.975,0.374-1.605,0.374L182.743,468.413z" />
+						<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1739" stroke-miterlimit="3.8637" d="        M182.743,469.454c0.631,0,1.184-0.141,1.598-0.374c0.411-0.222,0.968-0.357,1.581-0.357c0.615,0,1.186,0.137,1.597,0.36        c0.413,0.227,0.983,0.371,1.605,0.371c0.629,0,1.192-0.157,1.606-0.389c0.407-0.213,0.953-0.343,1.552-0.343        c0.617,0,1.165,0.126,1.577,0.351c0.413,0.231,0.987,0.381,1.615,0.381v-1.031c-0.628,0-1.202-0.158-1.615-0.39        c-0.412-0.225-0.96-0.351-1.577-0.351c-0.599,0-1.145,0.13-1.552,0.342c-0.414,0.232-0.978,0.389-1.606,0.389        c-0.622,0-1.192-0.143-1.605-0.371c-0.411-0.223-0.981-0.359-1.597-0.359c-0.613,0-1.17,0.136-1.581,0.357        c-0.414,0.232-0.973,0.373-1.604,0.373L182.743,469.454z" />
+					</g>
+					
+						<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" d="       M192.695,459.981c-0.021,0.086-0.052,0.173-0.052,0.267c0,0.63,0.517,1.136,1.147,1.136h-9.377       c0.631,0,1.148-0.506,1.148-1.136c0-0.093-0.018-0.181-0.037-0.267c0.052,0.02,0.116,0.021,0.178,0.021h6.824       C192.582,460.003,192.646,459.997,192.695,459.981z" />
+					<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1739" stroke-miterlimit="3.8637" d="       M185.285,459.665c0-0.186,0.188-0.338,0.418-0.338h6.824c0.23,0,0.418,0.152,0.418,0.338l0,0c0,0.188-0.188,0.338-0.418,0.338       h-6.824C185.472,460.003,185.285,459.853,185.285,459.665L185.285,459.665z" />
+					
+						<rect x="184.425" y="461.384" fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" width="9.354" height="2.516" />
+					<path fill-rule="evenodd" clip-rule="evenodd" stroke="#FFFFFF" stroke-width="0.1739" stroke-miterlimit="3.8637" d="       M194.509,450.412c0.926,0.565,1.554,1.144,1.453,1.43c-0.051,0.267-0.346,0.465-0.766,0.757       c-0.661,0.486-1.063,1.354-0.749,1.756c-0.546-0.468-0.893-1.162-0.893-1.938C193.555,451.607,193.92,450.878,194.509,450.412z       " />
+					<g>
+						<defs>
+							<rect id="SVGID_23_" x="185.792" y="424.538" width="6.646" height="34.379" />
+						</defs>
+						<use ns1:href="#SVGID_23_" overflow="visible" fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" />
+						<clipPath id="SVGID_24_">
+							<use ns1:href="#SVGID_23_" overflow="visible" />
+						</clipPath>
+						
+							<line clip-path="url(#SVGID_24_)" fill-rule="evenodd" clip-rule="evenodd" fill="none" stroke="#C8A45A" stroke-width="0.1739" stroke-miterlimit="3.8637" x1="190.614" y1="423.688" x2="190.614" y2="459.911" />
+						
+							<line clip-path="url(#SVGID_24_)" fill-rule="evenodd" clip-rule="evenodd" fill="none" stroke="#C8A45A" stroke-width="0.1739" stroke-miterlimit="3.8637" x1="191.36" y1="423.688" x2="191.36" y2="459.911" />
+						
+							<use ns1:href="#SVGID_23_" overflow="visible" fill-rule="evenodd" clip-rule="evenodd" fill="none" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" />
+					</g>
+					<path fill-rule="evenodd" clip-rule="evenodd" stroke="#FFFFFF" stroke-width="0.2319" stroke-miterlimit="3.8637" d="       M179.005,437.398c1.451-0.634,3.916-1.103,6.744-1.201c0.975,0.009,2.062,0.104,3.184,0.303c3.975,0.7,7.002,2.376,6.762,3.741       c-0.006,0.027-0.013,0.088-0.021,0.115c0,0,1.491-3.547,1.515-3.682c0.268-1.516-3.093-3.375-7.505-4.152       c-1.384-0.244-2.735-0.338-3.907-0.325c-2.822,0-5.275,0.38-6.754,0.96L179.005,437.398z" />
+					<path fill-rule="evenodd" clip-rule="evenodd" stroke="#FFFFFF" stroke-width="0.451" stroke-miterlimit="3.8637" d="       M196.578,448.346c0.174-0.556-1.622-1.666-4.162-2.649c-1.161-0.439-2.119-0.897-3.307-1.451       c-3.528-1.646-6.134-3.537-5.813-4.227l0.035-0.071c-0.188,0.161-0.479,3.558-0.479,3.558       c-0.322,0.633,2.063,2.494,5.311,4.139c1.04,0.525,3.235,1.381,4.272,1.764c1.853,0.681,3.694,1.96,3.527,2.435       L196.578,448.346z" />
+					<g>
+						<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" d="M183.046,436.045c0.251-1.007,0.577-1.98,0.895-2.966        c-0.07,0.02-0.146,0.036-0.218,0.047c-0.071,0.012-0.148,0.02-0.221,0.022c-0.152,0.708-0.357,1.42-0.578,2.13        c-0.392-0.622-0.821-1.225-1.161-1.854c-0.137,0.029-0.278,0.064-0.417,0.086c-0.138,0.022-0.284,0.033-0.423,0.047        c0.593,0.841,1.167,1.681,1.717,2.553c0.065-0.019,0.13-0.041,0.202-0.053C182.909,436.046,182.978,436.048,183.046,436.045z" />
+						<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" d="M185.572,433.1c-0.121,0.006-0.242,0.016-0.363,0.014        c-0.121-0.002-0.241-0.017-0.362-0.026l-0.047,2.768l1.832,0.033c-0.009-0.058-0.022-0.118-0.021-0.176        c0.001-0.057,0.017-0.117,0.027-0.174c-0.329,0.022-0.688,0.045-1.108,0.037L185.572,433.1z" />
+						<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" d="M188.451,433.556c0.294,0.025,0.575,0.079,0.857,0.132        c-0.004-0.058-0.014-0.115-0.009-0.176c0.005-0.057,0.024-0.112,0.039-0.168l-2.48-0.218c0.004,0.058,0.014,0.115,0.009,0.172        c-0.005,0.061-0.025,0.116-0.04,0.172c0.253-0.006,0.559-0.008,0.901,0.022l-0.217,2.491c0.121,0.002,0.243,0.001,0.363,0.011        c0.12,0.011,0.239,0.034,0.359,0.053L188.451,433.556z" />
+						<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" d="M189.467,436.284c0.12,0.02,0.24,0.034,0.358,0.062        c0.118,0.027,0.233,0.066,0.349,0.102l0.293-1.271l0.033,0.008c0.069,0.174,0.159,0.387,0.205,0.51l0.369,0.962        c0.143,0.024,0.287,0.046,0.429,0.078c0.146,0.034,0.285,0.078,0.424,0.119l-0.127-0.288        c-0.198-0.434-0.405-0.866-0.577-1.306c0.457,0.021,0.81-0.155,0.899-0.544c0.062-0.27-0.038-0.48-0.279-0.661        c-0.178-0.133-0.523-0.204-0.745-0.256l-1.003-0.231L189.467,436.284z M190.751,433.943c0.287,0.066,0.648,0.116,0.648,0.463        c0,0.087-0.01,0.148-0.022,0.203c-0.094,0.408-0.385,0.55-0.87,0.396L190.751,433.943z" />
+						<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" d="M194.193,437.113c-0.023,0.301-0.074,0.591-0.128,0.907        c0.125,0.063,0.249,0.12,0.371,0.19c0.121,0.07,0.232,0.148,0.35,0.226l0.244-3.122c-0.059-0.024-0.111-0.05-0.166-0.081        c-0.054-0.031-0.103-0.064-0.153-0.103l-2.606,1.748c0.069,0.035,0.14,0.067,0.207,0.105c0.067,0.039,0.126,0.082,0.19,0.125        c0.22-0.197,0.451-0.355,0.714-0.56L194.193,437.113z M193.455,436.4l0.867-0.594l-0.101,1.036L193.455,436.4z" />
+					</g>
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="none" stroke="#C8A45A" stroke-width="0" stroke-miterlimit="3.8637" cx="149.238" cy="408.03" r="0.887" />
+					
+						<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" d="       M158.349,400.38c2.716,0,5.132,0.423,6.708,1.084c0.9,0.428,2.11,0.746,3.435,0.932c1.009,0.142,1.967,0.171,2.801,0.106       c1.114-0.023,2.727,0.32,4.34,1.072c1.335,0.622,2.449,1.385,3.191,2.121l-0.643,0.602l-0.185,1.71l-1.757,2.126l-0.879,0.786       l-2.08,1.757l-1.063,0.093l-0.324,0.971l-13.457-1.664l-13.499,1.664l-0.324-0.971l-1.063-0.093l-2.08-1.757l-0.878-0.786       l-1.757-2.126l-0.185-1.71l-0.643-0.602c0.742-0.736,1.856-1.499,3.191-2.121c1.612-0.752,3.226-1.096,4.34-1.072       c0.834,0.065,1.792,0.036,2.801-0.106c1.324-0.186,2.534-0.504,3.435-0.932C153.35,400.803,155.632,400.38,158.349,400.38z" />
+					<g>
+						
+							<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" d="        M158.52,414.784c-5.073,0.011-9.629,0.682-12.835,1.725c0.268-0.133,0.242-0.479-0.088-1.381        c-0.4-1.089-1.024-1.042-1.024-1.042c3.544-1.106,8.479-1.796,13.97-1.805c5.49,0.009,10.465,0.699,14.009,1.805        c0,0-0.624-0.046-1.024,1.042c-0.331,0.901-0.355,1.248-0.089,1.381C168.232,415.466,163.594,414.795,158.52,414.784z" />
+						
+							<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" d="        M158.542,412.283c-5.491,0.009-10.426,0.699-13.97,1.805c-0.236,0.077-0.485-0.022-0.563-0.258        c-0.076-0.236,0.051-0.508,0.287-0.585c3.56-1.154,8.619-1.878,14.245-1.887c5.626,0.009,10.706,0.733,14.266,1.887        c0.236,0.077,0.363,0.349,0.287,0.585c-0.077,0.236-0.326,0.334-0.563,0.258C168.989,412.982,164.033,412.292,158.542,412.283        z" />
+						<g>
+							
+								<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" d="         M158.554,419.139c-5.014-0.007-9.505-0.634-12.71-1.653c-0.234-0.076-0.357-0.304-0.344-0.538         c-0.004-0.226,0.117-0.435,0.344-0.508c3.205-1.019,7.696-1.646,12.71-1.653c5.014,0.007,9.502,0.634,12.707,1.653         c0.227,0.074,0.348,0.283,0.344,0.508c0.014,0.234-0.109,0.462-0.344,0.538C168.056,418.505,163.568,419.132,158.554,419.139         z" />
+							
+								<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" d="         M158.542,418.446c-4.524-0.008-8.615-0.558-11.729-1.409c3.113-0.851,7.204-1.371,11.729-1.378         c4.524,0.007,8.636,0.528,11.748,1.378C167.178,417.888,163.067,418.438,158.542,418.446z" />
+						</g>
+						<g>
+							
+								<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="155.073" cy="413.601" r="0.448" />
+							
+								<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" d="         M158.552,413.952h-1.344c-0.247,0-0.453-0.201-0.453-0.448s0.2-0.448,0.448-0.448h1.349h1.367         c0.247,0,0.447,0.201,0.447,0.448s-0.206,0.448-0.453,0.448H158.552z" />
+							
+								<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" d="         M151.802,414.343l-0.966,0.119c-0.246,0.03-0.476-0.144-0.506-0.39c-0.03-0.246,0.145-0.47,0.391-0.5l0.972-0.12l0.989-0.121         c0.246-0.03,0.47,0.145,0.5,0.39s-0.15,0.47-0.396,0.5L151.802,414.343z" />
+							
+								<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="148.323" cy="414.433" r="0.448" />
+							
+								<polygon fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" points="         144.887,415.246 145.385,414.56 146.762,414.743 145.662,415.591        " />
+							
+								<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" d="         M165.303,414.343l0.966,0.119c0.246,0.03,0.476-0.144,0.506-0.39c0.029-0.246-0.145-0.47-0.391-0.5l-0.972-0.12l-0.989-0.121         c-0.246-0.03-0.47,0.145-0.5,0.39s0.15,0.47,0.396,0.5L165.303,414.343z" />
+							
+								<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="162.033" cy="413.601" r="0.448" />
+							
+								<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="168.782" cy="414.433" r="0.448" />
+							
+								<polygon fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" points="         172.218,415.246 171.72,414.56 170.343,414.743 171.444,415.591        " />
+						</g>
+						
+							<path fill-rule="evenodd" clip-rule="evenodd" fill="none" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" d="        M146.273,417.19c3.171-0.941,7.48-1.523,12.27-1.531c4.789,0.008,9.119,0.59,12.29,1.531" />
+					</g>
+					
+						<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" d="       M148.409,404.134l0.567,0.479l0.851-1.467c-0.923-0.596-1.556-1.633-1.556-2.813c0-0.132,0.008-0.263,0.022-0.392       c0.089-1.873,2.251-3.42,4.991-3.42c1.424,0,2.708,0.412,3.613,1.071c0.024-0.29,0.049-0.539,0.087-0.802       c-0.996-0.613-2.288-0.983-3.7-0.983c-3.152,0-5.619,1.892-5.739,4.134c-0.013,0.129-0.019,0.261-0.019,0.394       c0,1.194,0.517,2.27,1.334,3.017L148.409,404.134z" />
+					
+						<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" d="       M148.446,404.15c-1.077-0.847-1.744-2-1.744-3.269c0-1.461,0.905-2.767,2.281-3.631c-0.849,0.721-1.364,1.651-1.438,2.691       c-0.013,0.129-0.019,0.261-0.019,0.394c0,1.194,0.517,2.27,1.334,3.017L148.446,404.15z" />
+					
+						<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" d="       M138.951,405.631c-0.602-0.712-0.971-1.633-0.971-2.639c0-0.61,0.134-1.189,0.373-1.709c0.872-1.893,3.604-3.268,6.851-3.268       c0.884,0,1.73,0.102,2.512,0.29c-0.174,0.2-0.309,0.419-0.442,0.638c-0.648-0.133-1.346-0.206-2.069-0.206       c-2.972,0-5.46,1.221-6.18,2.87c-0.192,0.422-0.3,0.891-0.3,1.385c0,1.001,0.445,1.899,1.141,2.512l-1.075,1.857l-0.578-0.485       L138.951,405.631z" />
+					
+						<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" d="       M140.054,399.412c-0.782,0.52-1.373,1.159-1.701,1.871c-0.239,0.52-0.373,1.099-0.373,1.709c0,1.006,0.369,1.927,0.971,2.639       l-0.652,1.119c-0.624-0.848-0.988-1.836-0.988-2.892C137.31,402.045,138.403,400.46,140.054,399.412z" />
+					
+						<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" d="       M158.508,395.434c0.72,0,1.339,0.502,1.485,1.178c0.097,0.596,0.158,1.276,0.17,1.999c0.002,0.074-0.003,0.148-0.003,0.221       c0,0.089,0.016,0.178,0.018,0.269c0.026,1.516,0.231,2.856,0.524,3.676l-2.196,2.217l-2.218-2.217       c0.293-0.82,0.498-2.16,0.524-3.676c0.002-0.09,0.017-0.18,0.018-0.269c0-0.073-0.005-0.147-0.004-0.221       c0.013-0.723,0.073-1.403,0.171-1.999C157.144,395.936,157.789,395.434,158.508,395.434z" />
+					
+						<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" d="       M158.508,396.156c0.373,0,0.689,0.251,0.766,0.602c0.091,0.563,0.148,1.207,0.161,1.89c0.001,0.07-0.004,0.14-0.004,0.208       c0,0.084,0.015,0.168,0.017,0.254c0.024,1.433,0.219,2.699,0.495,3.474l-1.446,1.449l-1.449-1.449       c0.277-0.775,0.471-2.041,0.496-3.474c0.001-0.085,0.016-0.17,0.017-0.254c0-0.069-0.005-0.139-0.004-0.208       c0.012-0.683,0.069-1.326,0.161-1.89C157.793,396.407,158.134,396.156,158.508,396.156z" />
+					
+						<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" d="       M168.59,404.134l-0.567,0.479l-0.852-1.467c0.923-0.596,1.557-1.633,1.557-2.813c0-0.132-0.008-0.263-0.023-0.392       c-0.088-1.873-2.25-3.42-4.99-3.42c-1.425,0-2.709,0.412-3.613,1.071c-0.024-0.29-0.049-0.539-0.088-0.802       c0.997-0.613,2.289-0.983,3.701-0.983c3.152,0,5.619,1.892,5.739,4.134c0.013,0.129,0.019,0.261,0.019,0.394       c0,1.194-0.518,2.27-1.334,3.017L168.59,404.134z" />
+					
+						<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" d="       M168.553,404.15c1.076-0.847,1.744-2,1.744-3.269c0-1.461-0.905-2.767-2.281-3.631c0.848,0.721,1.363,1.651,1.438,2.691       c0.013,0.129,0.019,0.261,0.019,0.394c0,1.194-0.518,2.27-1.334,3.017L168.553,404.15z" />
+					
+						<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" d="       M178.047,405.631c0.603-0.712,0.972-1.633,0.972-2.639c0-0.61-0.134-1.189-0.373-1.709c-0.872-1.893-3.604-3.268-6.851-3.268       c-0.884,0-1.73,0.102-2.513,0.29c0.174,0.2,0.31,0.419,0.442,0.638c0.649-0.133,1.346-0.206,2.07-0.206       c2.972,0,5.46,1.221,6.18,2.87c0.192,0.422,0.299,0.891,0.299,1.385c0,1.001-0.444,1.899-1.141,2.512l1.076,1.857l0.578-0.485       L178.047,405.631z" />
+					
+						<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" d="       M176.944,399.412c0.783,0.52,1.374,1.159,1.702,1.871c0.239,0.52,0.373,1.099,0.373,1.709c0,1.006-0.369,1.927-0.972,2.639       l0.652,1.119c0.625-0.848,0.989-1.836,0.989-2.892C179.689,402.045,178.595,400.46,176.944,399.412z" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="179.383" cy="407.266" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="179.997" cy="406.121" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="180.405" cy="404.792" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="180.457" cy="403.366" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="180.124" cy="401.966" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="179.434" cy="400.693" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="178.515" cy="399.646" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="177.447" cy="398.777" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="176.169" cy="398.066" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="174.845" cy="397.56" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="173.364" cy="397.279" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="171.958" cy="397.202" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="170.58" cy="397.253" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="169.2" cy="397.253" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="169.89" cy="398.501" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="170.17" cy="399.88" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="170.222" cy="401.255" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="169.813" cy="402.507" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="169.051" cy="403.656" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="168.157" cy="396.385" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="166.931" cy="395.67" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="165.582" cy="395.24" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="164.176" cy="394.984" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="162.801" cy="395.01" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="161.372" cy="395.266" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="160.047" cy="395.746" r="0.448" />
+					
+						<line fill-rule="evenodd" clip-rule="evenodd" fill="none" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" x1="158.645" y1="402.229" x2="158.622" y2="402.229" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="158.506" cy="403.061" r="0.778" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="158.506" cy="401.536" r="0.778" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="158.506" cy="399.895" r="0.623" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="158.506" cy="398.416" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="158.506" cy="397.122" r="0.358" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="137.616" cy="407.266" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="137.002" cy="406.121" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="136.593" cy="404.792" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="136.542" cy="403.366" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="136.875" cy="401.966" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="137.564" cy="400.693" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="138.484" cy="399.646" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="139.552" cy="398.777" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="140.83" cy="398.066" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="142.153" cy="397.56" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="143.635" cy="397.279" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="145.04" cy="397.202" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="146.419" cy="397.253" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="147.799" cy="397.253" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="147.109" cy="398.501" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="146.828" cy="399.88" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="146.777" cy="401.255" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="147.186" cy="402.507" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="147.948" cy="403.656" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="148.841" cy="396.385" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="150.068" cy="395.67" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="151.417" cy="395.24" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="152.822" cy="394.984" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="154.197" cy="395.01" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="155.627" cy="395.266" r="0.448" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="156.952" cy="395.746" r="0.448" />
+					
+						<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" d="       M158.572,407.742l0.506,0.096c-0.082,0.218-0.098,0.455-0.098,0.702c0,1.11,0.9,2.01,2.011,2.01       c0.893,0,1.649-0.582,1.912-1.387c0.028,0.023,0.191-0.725,0.275-0.717c0.07,0.007,0.063,0.776,0.089,0.764       c0.129,1.012,1.006,1.699,1.993,1.699c1.108,0,2.007-0.898,2.007-2.006c0-0.083-0.005-0.166-0.016-0.246l0.631-0.659       l0.338,0.84c-0.135,0.263-0.188,0.561-0.188,0.876c0,1.06,0.858,1.918,1.917,1.918c0.666,0,1.253-0.339,1.597-0.854l0.402-0.54       l-0.003,0.662c0,0.668,0.267,1.267,0.883,1.372c0,0,0.708,0.048,1.645-0.731c0.938-0.779,1.454-1.421,1.454-1.421l0.082,0.777       c0,0-0.778,1.273-1.626,1.791c-0.464,0.284-1.168,0.584-1.728,0.487c-0.591-0.103-1.013-0.601-1.23-1.182       c-0.422,0.264-0.919,0.416-1.453,0.416c-1.146,0-2.176-0.662-2.584-1.662c-0.527,0.599-1.262,0.969-2.122,0.969       c-0.917,0-1.756-0.435-2.282-1.104c-0.517,0.498-1.22,0.803-1.993,0.803c-1.013,0-1.918-0.523-2.431-1.315       c-0.512,0.792-1.413,1.315-2.426,1.315c-0.774,0-1.477-0.306-1.993-0.803c-0.526,0.669-1.365,1.104-2.282,1.104       c-0.86,0-1.596-0.37-2.122-0.969c-0.409,1-1.438,1.662-2.585,1.662c-0.533,0-1.031-0.152-1.452-0.416       c-0.219,0.581-0.641,1.079-1.231,1.182c-0.56,0.097-1.264-0.203-1.728-0.487c-0.847-0.518-1.626-1.791-1.626-1.791l0.082-0.777       c0,0,0.518,0.643,1.454,1.421c0.938,0.779,1.645,0.731,1.645,0.731c0.616-0.105,0.884-0.703,0.884-1.372l-0.004-0.662       l0.403,0.54c0.344,0.515,0.931,0.854,1.596,0.854c1.06,0,1.918-0.858,1.918-1.918c0-0.316-0.053-0.614-0.188-0.876l0.339-0.84       l0.63,0.659c-0.01,0.081-0.015,0.163-0.015,0.246c0,1.108,0.898,2.006,2.006,2.006c0.988,0,1.864-0.687,1.993-1.699       c0.026,0.012,0.02-0.756,0.09-0.764c0.084-0.008,0.247,0.74,0.275,0.717c0.262,0.805,1.019,1.387,1.912,1.387       c1.109,0,2.01-0.899,2.01-2.01c0-0.247-0.016-0.483-0.097-0.702L158.572,407.742z" />
+					
+						<ellipse transform="matrix(0.9511 0.3088 -0.3088 0.9511 135.1097 -33.044)" fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="171.93" cy="410.245" rx="0.467" ry="0.683" />
+					
+						<ellipse transform="matrix(0.9925 0.1222 -0.1222 0.9925 51.162 -16.8816)" fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="163.171" cy="408.546" rx="0.467" ry="0.683" />
+					
+						<ellipse transform="matrix(-0.9925 0.1224 -0.1224 -0.9925 356.7396 795.1849)" fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="153.953" cy="408.546" rx="0.467" ry="0.683" />
+					
+						<ellipse transform="matrix(-0.9511 0.3088 -0.3088 -0.9511 409.9954 755.5908)" fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="145.195" cy="410.245" rx="0.467" ry="0.683" />
+					
+						<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" d="       M148.546,404.233c0.434,0.29,0.813,0.771,0.944,1.31c0,0,0.051-0.111,0.29-0.256c0.24-0.144,0.444-0.139,0.444-0.139       s-0.068,0.42-0.104,0.569s-0.037,0.598-0.129,1.001s-0.259,0.728-0.259,0.728c-0.172-0.147-0.404-0.22-0.645-0.177       c-0.239,0.042-0.433,0.19-0.544,0.387c0,0-0.267-0.247-0.491-0.595c-0.225-0.348-0.381-0.769-0.465-0.897       c-0.083-0.128-0.291-0.499-0.291-0.499s0.19-0.074,0.465-0.021c0.274,0.054,0.36,0.141,0.36,0.141       C148.063,405.232,148.239,404.654,148.546,404.233z" />
+					<path fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" d="M148.73,408.641       c-0.138-0.114-0.242-0.275-0.275-0.465c-0.033-0.19,0.004-0.376,0.095-0.53c0,0-0.361-0.193-0.749-0.302       c-0.295-0.083-0.813-0.084-0.969-0.088c-0.156-0.003-0.469-0.011-0.469-0.011s0.025,0.074,0.114,0.239       c0.107,0.199,0.202,0.322,0.202,0.322c-0.518,0.127-0.96,0.487-1.238,0.903c0.404,0.296,0.942,0.477,1.472,0.419       c0,0-0.047,0.148-0.08,0.372c-0.027,0.186-0.025,0.264-0.025,0.264s0.291-0.114,0.437-0.17       c0.146-0.057,0.632-0.236,0.881-0.415C148.451,408.945,148.73,408.641,148.73,408.641z" />
+					<path fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" d="M149.892,408.436       c0.091-0.154,0.134-0.341,0.1-0.531c-0.033-0.189-0.132-0.352-0.27-0.466c0,0,0.273-0.305,0.6-0.54       c0.249-0.178,0.735-0.357,0.881-0.414c0.146-0.057,0.437-0.17,0.437-0.17s0.002,0.078-0.025,0.264       c-0.033,0.224-0.08,0.373-0.08,0.373c0.529-0.058,1.069,0.129,1.473,0.425c-0.278,0.417-0.722,0.771-1.239,0.897       c0,0,0.095,0.124,0.202,0.322c0.089,0.165,0.114,0.239,0.114,0.239s-0.312-0.007-0.468-0.011       c-0.156-0.004-0.675-0.005-0.97-0.088C150.259,408.626,149.892,408.436,149.892,408.436z" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="149.238" cy="408.03" r="0.887" />
+					
+						<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" d="       M158.539,402.815c0.427,0.408,0.754,1.019,0.795,1.645c0,0,0.079-0.114,0.374-0.228c0.296-0.114,0.523-0.068,0.523-0.068       s-0.159,0.455-0.228,0.613c-0.068,0.159-0.159,0.66-0.341,1.091c-0.183,0.432-0.432,0.76-0.432,0.76       c-0.162-0.197-0.407-0.325-0.683-0.325s-0.521,0.127-0.683,0.325c0,0-0.25-0.328-0.432-0.76       c-0.182-0.432-0.272-0.932-0.341-1.091c-0.068-0.159-0.228-0.613-0.228-0.613s0.228-0.046,0.523,0.068       c0.295,0.114,0.374,0.228,0.374,0.228C157.804,403.834,158.113,403.224,158.539,402.815z" />
+					<path fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" d="M157.877,407.765       c-0.131-0.155-0.216-0.354-0.216-0.573s0.079-0.418,0.209-0.572c0,0-0.364-0.287-0.774-0.484       c-0.313-0.15-0.89-0.254-1.063-0.289s-0.52-0.104-0.52-0.104s0.014,0.087,0.08,0.289c0.081,0.243,0.162,0.399,0.162,0.399       c-0.602,0.04-1.166,0.354-1.558,0.764c0.392,0.409,0.956,0.717,1.558,0.756c0,0-0.081,0.157-0.162,0.399       c-0.066,0.202-0.08,0.289-0.08,0.289s0.346-0.069,0.52-0.104c0.174-0.035,0.751-0.139,1.063-0.289       C157.506,408.048,157.877,407.765,157.877,407.765z" />
+					<path fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" d="M159.213,407.765       c0.131-0.155,0.216-0.354,0.216-0.573s-0.079-0.418-0.21-0.572c0,0,0.365-0.287,0.775-0.484c0.312-0.15,0.89-0.254,1.063-0.289       c0.173-0.035,0.52-0.104,0.52-0.104s-0.014,0.087-0.081,0.289c-0.081,0.243-0.161,0.399-0.161,0.399       c0.602,0.04,1.165,0.354,1.558,0.764c-0.393,0.409-0.956,0.717-1.558,0.756c0,0,0.08,0.157,0.161,0.399       c0.067,0.202,0.081,0.289,0.081,0.289s-0.347-0.069-0.52-0.104c-0.174-0.035-0.752-0.139-1.063-0.289       C159.584,408.048,159.213,407.765,159.213,407.765z" />
+					
+						<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" d="       M168.578,404.233c-0.433,0.29-0.812,0.771-0.943,1.31c0,0-0.051-0.111-0.291-0.256c-0.239-0.144-0.444-0.139-0.444-0.139       s0.069,0.42,0.104,0.569c0.035,0.149,0.038,0.598,0.13,1.001s0.258,0.728,0.258,0.728c0.172-0.147,0.405-0.22,0.645-0.177       c0.24,0.042,0.433,0.19,0.544,0.387c0,0,0.268-0.247,0.492-0.595c0.225-0.348,0.38-0.769,0.464-0.897s0.292-0.499,0.292-0.499       s-0.19-0.074-0.466-0.021c-0.274,0.054-0.359,0.141-0.359,0.141C169.061,405.232,168.886,404.654,168.578,404.233z" />
+					<path fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" d="M168.395,408.641       c0.138-0.114,0.241-0.275,0.275-0.465c0.033-0.19-0.005-0.376-0.095-0.53c0,0,0.361-0.193,0.748-0.302       c0.295-0.083,0.813-0.084,0.97-0.088c0.156-0.003,0.469-0.011,0.469-0.011s-0.025,0.074-0.115,0.239       c-0.107,0.199-0.202,0.322-0.202,0.322c0.518,0.127,0.96,0.487,1.238,0.903c-0.403,0.296-0.941,0.477-1.471,0.419       c0,0,0.046,0.148,0.079,0.372c0.027,0.186,0.026,0.264,0.026,0.264s-0.291-0.114-0.437-0.17       c-0.146-0.057-0.633-0.236-0.881-0.415C168.673,408.945,168.395,408.641,168.395,408.641z" />
+					<path fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" d="M167.232,408.436       c-0.09-0.154-0.133-0.341-0.1-0.531c0.033-0.189,0.133-0.352,0.271-0.466c0,0-0.273-0.305-0.601-0.54       c-0.248-0.178-0.735-0.357-0.881-0.414c-0.146-0.057-0.437-0.17-0.437-0.17s-0.001,0.078,0.026,0.264       c0.033,0.224,0.079,0.373,0.079,0.373c-0.529-0.058-1.068,0.129-1.473,0.425c0.279,0.417,0.723,0.771,1.24,0.897       c0,0-0.095,0.124-0.202,0.322c-0.09,0.165-0.115,0.239-0.115,0.239s0.313-0.007,0.469-0.011       c0.156-0.004,0.675-0.005,0.97-0.088C166.866,408.626,167.232,408.436,167.232,408.436z" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="167.887" cy="408.03" r="0.886" />
+					
+						<ellipse transform="matrix(0.7433 -0.669 0.669 0.7433 -229.3734 223.3581)" fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="176.324" cy="410.527" rx="0.789" ry="0.565" />
+					<path fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" d="M175.653,410.564       c0.044-0.159,0.144-0.322,0.294-0.457c0.323-0.292,0.755-0.34,0.964-0.108c0.028,0.031,0.056,0.072,0.073,0.109       c0,0,0.45-0.899,0.981-1.2c0.532-0.3,1.432-0.224,1.432-0.224c0-0.69-0.536-1.249-1.226-1.249       c-0.406,0-0.787,0.179-1.015,0.479l-0.093-0.462c0,0-0.555,0.115-0.809,0.786c-0.255,0.67,0.022,1.641,0.022,1.641       s-0.139-0.416-0.347-0.693s-0.739-0.578-1.017-0.716s-0.562-0.342-0.562-0.342s-0.013,0.076-0.021,0.261       c-0.012,0.223,0.005,0.359,0.005,0.359c-0.509-0.069-1.102,0.017-1.564,0.207c0.198,0.412,0.574,0.796,1.068,0.996       c0,0-0.178,0.154-0.34,0.326c-0.135,0.143-0.179,0.21-0.179,0.21s0.348,0.052,0.522,0.078c0.174,0.026,0.751,0.122,1.096,0.097       C175.195,410.643,175.48,410.6,175.653,410.564z" />
+					
+						<ellipse transform="matrix(-0.743 -0.6693 0.6693 -0.743 -29.3558 809.7821)" fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="140.8" cy="410.527" rx="0.789" ry="0.565" />
+					<path fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" d="M141.472,410.564       c-0.044-0.159-0.145-0.322-0.294-0.457c-0.323-0.292-0.755-0.34-0.964-0.108c-0.028,0.031-0.056,0.072-0.073,0.109       c0,0-0.45-0.899-0.982-1.2c-0.531-0.3-1.432-0.224-1.432-0.224c0-0.69,0.536-1.249,1.226-1.249       c0.406,0,0.787,0.179,1.016,0.479l0.092-0.462c0,0,0.555,0.115,0.81,0.786c0.254,0.67-0.023,1.641-0.023,1.641       s0.139-0.416,0.347-0.693s0.74-0.578,1.018-0.716s0.561-0.342,0.561-0.342s0.013,0.076,0.022,0.261       c0.012,0.223-0.005,0.359-0.005,0.359c0.508-0.069,1.102,0.017,1.564,0.207c-0.198,0.412-0.574,0.796-1.068,0.996       c0,0,0.177,0.154,0.34,0.326c0.135,0.143,0.179,0.21,0.179,0.21s-0.349,0.052-0.522,0.078       c-0.175,0.026-0.751,0.122-1.097,0.097C141.93,410.643,141.645,410.6,141.472,410.564z" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="158.548" cy="407.192" r="0.887" />
+					<g>
+						<g>
+							<defs>
+								<circle id="SVGID_25_" cx="158.514" cy="393.721" r="1.811" />
+							</defs>
+							<defs>
+								<circle id="SVGID_26_" cx="158.514" cy="393.721" r="1.811" />
+							</defs>
+							<use ns1:href="#SVGID_25_" overflow="visible" fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" />
+							<clipPath id="SVGID_27_">
+								<use ns1:href="#SVGID_25_" overflow="visible" />
+							</clipPath>
+							<clipPath id="SVGID_28_" clip-path="url(#SVGID_27_)">
+								<use ns1:href="#SVGID_26_" overflow="visible" />
+							</clipPath>
+							
+								<polygon clip-path="url(#SVGID_28_)" fill-rule="evenodd" clip-rule="evenodd" fill="#A07E00" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" points="         160.621,393.463 160.621,394.448 156.529,394.448 156.529,393.463 158.042,393.463 158.042,390.607 157.046,390.607          157.046,389.622 158.042,389.622 158.042,388.644 159.026,388.644 159.026,389.622 160.015,389.622 160.015,390.607          159.026,390.607 159.026,393.463        " />
+						</g>
+						
+							<polygon fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" points="        159.759,393.463 159.759,394.448 157.416,394.448 157.416,393.463 158.042,393.463 158.042,390.607 157.046,390.607         157.046,389.622 158.042,389.622 158.042,388.644 159.026,388.644 159.026,389.622 160.015,389.622 160.015,390.607         159.026,390.607 159.026,393.463       " />
+						<g>
+							<defs>
+								<circle id="SVGID_29_" cx="158.514" cy="393.721" r="1.811" />
+							</defs>
+							<clipPath id="SVGID_30_">
+								<use ns1:href="#SVGID_29_" overflow="visible" />
+							</clipPath>
+							
+								<polygon clip-path="url(#SVGID_30_)" fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" points="         160.621,393.463 160.621,394.448 156.529,394.448 156.529,393.463 158.042,393.463 158.042,390.607 157.046,390.607          157.046,389.622 158.042,389.622 158.042,388.644 159.026,388.644 159.026,389.622 160.015,389.622 160.015,390.607          159.026,390.607 159.026,393.463        " />
+						</g>
+						
+							<path fill-rule="evenodd" clip-rule="evenodd" fill="none" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" d="        M159.031,391.983c0.751,0.221,1.294,0.915,1.294,1.737c0,1-0.812,1.811-1.811,1.811c-1,0-1.811-0.811-1.811-1.811        c0-0.837,0.567-1.542,1.339-1.749" />
+					</g>
+					
+						<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.6697" stroke-miterlimit="3.8637" d="       M158.694,470.147c-5.35,0-10.649-1.384-15.106-3.688c-3.285-1.718-5.464-5.183-5.464-9.146v-14.379h20.511h20.547v14.379       c0,3.964-2.178,7.429-5.463,9.146C169.261,468.764,164.043,470.147,158.694,470.147z" />
+					
+						<rect x="158.605" y="418.859" fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.6697" stroke-miterlimit="3.8637" width="20.574" height="24.054" />
+					
+						<rect x="138.097" y="418.859" fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.6697" stroke-miterlimit="3.8637" width="20.516" height="24.054" />
+					<g>
+						<defs>
+							<path id="SVGID_31_" d="M158.622,457.297c0,5.681-4.559,10.286-10.239,10.286c-5.682,0-10.287-4.605-10.287-10.286v-14.397         h20.526V457.297z" />
+						</defs>
+						<use ns1:href="#SVGID_31_" overflow="visible" fill-rule="evenodd" clip-rule="evenodd" />
+						<clipPath id="SVGID_32_">
+							<use ns1:href="#SVGID_31_" overflow="visible" />
+						</clipPath>
+						
+							<rect x="142.58" y="442.391" clip-path="url(#SVGID_32_)" fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.2319" stroke-miterlimit="3.8637" width="2.404" height="26.628" />
+						
+							<rect x="138.003" y="442.391" clip-path="url(#SVGID_32_)" fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.2319" stroke-miterlimit="3.8637" width="2.404" height="26.628" />
+						
+							<rect x="147.157" y="442.391" clip-path="url(#SVGID_32_)" fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.2319" stroke-miterlimit="3.8637" width="2.404" height="26.628" />
+						
+							<rect x="151.734" y="442.391" clip-path="url(#SVGID_32_)" fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.2319" stroke-miterlimit="3.8637" width="2.403" height="26.628" />
+						
+							<rect x="156.31" y="442.391" clip-path="url(#SVGID_32_)" fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.2319" stroke-miterlimit="3.8637" width="2.404" height="26.628" />
+						
+							<use ns1:href="#SVGID_31_" overflow="visible" fill-rule="evenodd" clip-rule="evenodd" fill="none" stroke="#C8A45A" stroke-width="0.6697" stroke-miterlimit="3.8637" />
+					</g>
+					
+						<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.6697" stroke-miterlimit="3.8637" d="       M179.2,442.899v14.397c0,5.681-4.611,10.286-10.292,10.286s-10.286-4.605-10.286-10.286v-14.397H179.2z" />
+					<g>
+						
+							<path fill-rule="evenodd" clip-rule="evenodd" fill="none" stroke="#C5452E" stroke-width="0.1095" stroke-miterlimit="3.8637" d="        M171.245,464.08" />
+						
+							<path fill-rule="evenodd" clip-rule="evenodd" fill="none" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" d="        M165.348,450.526" />
+						
+							<path fill-rule="evenodd" clip-rule="evenodd" fill="none" stroke="#C5452E" stroke-width="0.1095" stroke-miterlimit="3.8637" d="        M162.317,452.927" />
+					</g>
+					<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" d="       M169.879,463.712c0.549-0.09,1.055-0.25,1.554-0.473l0.345,0.619c-0.576,0.26-1.194,0.447-1.84,0.549       c-0.107,0.505-0.554,0.883-1.091,0.883c-0.534,0-0.98-0.373-1.092-0.874c-0.682-0.099-1.328-0.284-1.934-0.558l0.344-0.619       c0.527,0.235,1.087,0.391,1.67,0.478c0.123-0.282,0.348-0.501,0.645-0.601l0.005-3.025h0.693l0.007,3.014       C169.492,463.2,169.75,463.423,169.879,463.712z M167.875,454.551c-0.036-0.063-0.063-0.128-0.086-0.198h-1.748v-0.693h1.737       c0.02-0.061,0.047-0.119,0.076-0.174l-2.145-2.519l0.527-0.45l2.117,2.474c0.037-0.018,0.075-0.033,0.113-0.048l0.001-3.299       h0.693v3.279c0.031,0.009,0.078,0.02,0.108,0.03l2.067-2.482l0.531,0.445l-2.075,2.47c0.054,0.084,0.091,0.175,0.119,0.273       h1.684v0.693l-1.692,0.004c-0.026,0.078-0.067,0.15-0.109,0.219l1.965,2.359l-0.527,0.45l-1.955-2.362       c-0.036,0.014-0.055,0.031-0.095,0.041l-0.004,3.9h-0.693v-3.917c-0.029-0.01-0.055-0.025-0.083-0.038l-2.035,2.376       l-0.527-0.45L167.875,454.551z M162.405,447.071l2.577,3.045l0.527-0.451l-2.592-3.033c0.053-0.082,0.089-0.17,0.119-0.265       h1.887v-0.694h-1.887c-0.145-0.449-0.568-0.771-1.065-0.771c-0.617,0-1.118,0.5-1.118,1.118c0,0.489,0.314,0.904,0.752,1.056       l-0.004,2.35h0.693v-2.335C162.323,447.081,162.377,447.081,162.405,447.071z M165.18,462.698l-0.341,0.622       c-0.585-0.384-1.105-0.856-1.554-1.39c-0.355,0.111-0.757,0.045-1.061-0.215c-0.47-0.4-0.525-1.105-0.124-1.576l0.059-0.063       c-0.283-0.675-0.475-1.402-0.539-2.163l0.697,0.006c0.056,0.648,0.21,1.266,0.448,1.845c0.196-0.03,0.405-0.005,0.595,0.07       l1.748-2.044l0.527,0.45l-1.736,2.038c0.233,0.377,0.225,0.863-0.044,1.236C164.242,461.966,164.685,462.366,165.18,462.698z        M161.598,456.789l0.001-1.731c-0.452-0.144-0.779-0.566-0.779-1.066s0.332-0.929,0.784-1.072l-0.005-2.371h0.693l0.002,2.384       c0.341,0.114,0.604,0.38,0.711,0.725l1.87,0.003v0.693h-1.883c-0.111,0.327-0.367,0.585-0.692,0.697l-0.002,1.744       L161.598,456.789z M162.587,460.556c0.171-0.201,0.473-0.225,0.674-0.053c0.201,0.171,0.225,0.473,0.053,0.674       c-0.171,0.201-0.473,0.225-0.674,0.053S162.416,460.757,162.587,460.556z M161.706,458.536l-0.719-0.171l-0.101-1.924       l0.712-0.247l0.001,1.103C161.599,457.724,161.634,458.13,161.706,458.536z M162.301,456.152l0.716,0.178       c0,0,0.038,1.234,0.022,0.958c-0.02-0.324,0.078,0.966,0.078,0.966l-0.721,0.25c-0.073-0.392-0.097-0.794-0.097-1.207       L162.301,456.152z M164.663,462.302c0.603,0.496,1.304,0.898,2.06,1.154l0.16-0.73c-0.622-0.207-1.199-0.51-1.706-0.904       L164.663,462.302z M164.316,462.933c0.612,0.487,1.311,0.877,2.061,1.145l-0.535,0.53c-0.602-0.234-1.167-0.544-1.686-0.912       L164.316,462.933z M165.25,458.696l0.683,0.307l1.251-1.465l-0.41-0.625L165.25,458.696z M164.718,458.244l-0.408-0.628       l1.251-1.465l0.682,0.309L164.718,458.244z M161.459,453.991c0-0.264,0.214-0.479,0.478-0.479c0.265,0,0.479,0.215,0.479,0.479       s-0.214,0.479-0.479,0.479C161.673,454.47,161.459,454.255,161.459,453.991z M172.419,462.698l0.341,0.622       c0.584-0.384,1.105-0.856,1.554-1.39c0.355,0.111,0.757,0.045,1.061-0.215c0.47-0.4,0.525-1.105,0.124-1.576l-0.06-0.063       c0.283-0.675,0.475-1.402,0.54-2.163l-0.698,0.006c-0.056,0.648-0.209,1.266-0.447,1.845c-0.197-0.03-0.406-0.005-0.596,0.07       l-1.748-2.044l-0.527,0.45l1.737,2.038c-0.233,0.377-0.225,0.863,0.043,1.236C173.357,461.966,172.914,462.366,172.419,462.698       z M176,456.789L176,455.058c0.453-0.144,0.78-0.566,0.78-1.066s-0.333-0.929-0.784-1.072l0.005-2.371h-0.693l-0.003,2.384       c-0.34,0.114-0.604,0.38-0.71,0.725l-1.871,0.003v0.693h1.884c0.111,0.327,0.367,0.585,0.692,0.697l0.001,1.744L176,456.789z        M175.012,460.556c-0.172-0.201-0.474-0.225-0.675-0.053c-0.2,0.171-0.225,0.473-0.053,0.674s0.474,0.225,0.674,0.053       C175.16,461.058,175.183,460.757,175.012,460.556z M175.893,458.536l0.72-0.171l0.101-1.924L176,456.194L176,457.297       C176,457.724,175.964,458.13,175.893,458.536z M175.298,456.152l-0.717,0.178c0,0-0.037,1.234-0.022,0.958       c0.02-0.324-0.078,0.966-0.078,0.966l0.722,0.25c0.073-0.392,0.097-0.794,0.097-1.207L175.298,456.152z M176.006,447.085       l-0.006,2.34h-0.693v-2.348c-0.054-0.019-0.105-0.041-0.155-0.066l-2.563,3.048l-0.531-0.446l2.613-3.106       c-0.021-0.045-0.044-0.091-0.06-0.139h-1.897v-0.694h1.892c0.146-0.447,0.563-0.771,1.061-0.771c0.617,0,1.117,0.5,1.117,1.118       C176.783,446.52,176.459,446.942,176.006,447.085z M169.167,447.077l-0.006,1.439h-0.693l0.002-1.43       c-0.345-0.106-0.617-0.377-0.729-0.72h-1.69v-0.694h1.69c0.146-0.447,0.563-0.771,1.06-0.771c0.496,0,0.916,0.324,1.062,0.771       h1.724v0.694h-1.728C169.749,446.7,169.498,446.964,169.167,447.077z M172.937,462.302c-0.604,0.496-1.304,0.898-2.06,1.154       l-0.16-0.73c0.622-0.207,1.199-0.51,1.705-0.904L172.937,462.302z M173.283,462.933c-0.611,0.487-1.31,0.877-2.06,1.145       l0.535,0.53c0.601-0.234,1.167-0.544,1.685-0.912L173.283,462.933z M161.607,448.826l-0.719,0.212v1.926l0.719,0.209V448.826z        M162.304,448.826l0.719,0.212v1.926l-0.719,0.209V448.826z M175.302,448.826l-0.719,0.212v1.926l0.719,0.209V448.826z        M176,448.826l0.718,0.212v1.926L176,451.173V448.826z M172.35,458.696l-0.684,0.307l-1.251-1.465l0.411-0.625L172.35,458.696z        M172.88,458.244l0.409-0.628l-1.251-1.465l-0.682,0.309L172.88,458.244z M165.119,449.205l0.684-0.306l1.251,1.465       l-0.411,0.625L165.119,449.205z M164.588,449.657l-0.409,0.628l1.252,1.465l0.682-0.308L164.588,449.657z M172.444,449.149       l-0.687-0.3l-1.238,1.476l0.417,0.621L172.444,449.149z M172.978,449.597l0.414,0.624l-1.238,1.476l-0.684-0.302       L172.978,449.597z M164.317,453.657l0.212-0.719h1.926l0.208,0.719H164.317z M164.317,454.354l0.212,0.719h1.926l0.208-0.719       H164.317z M161.493,446.02c0-0.265,0.214-0.479,0.479-0.479c0.264,0,0.478,0.214,0.478,0.479s-0.214,0.478-0.478,0.478       C161.707,446.497,161.493,446.284,161.493,446.02z M166.646,446.369l-0.211,0.718h-1.927l-0.208-0.718H166.646z        M166.646,445.671l-0.211-0.718h-1.927l-0.208,0.718H166.646z M175.183,453.991c0-0.264,0.215-0.479,0.479-0.479       c0.265,0,0.479,0.215,0.479,0.479s-0.214,0.479-0.479,0.479C175.398,454.47,175.183,454.255,175.183,453.991z M173.32,453.657       l-0.212-0.719h-1.927l-0.208,0.719H173.32z M173.32,454.354l-0.212,0.719h-1.927l-0.208-0.719H173.32z M168.369,464.173       c0-0.264,0.214-0.479,0.479-0.479c0.264,0,0.478,0.215,0.478,0.479s-0.214,0.479-0.478,0.479       C168.583,464.651,168.369,464.437,168.369,464.173z M169.18,460.688l0.719-0.212v-1.926l-0.719-0.209V460.688z        M168.483,460.688l-0.718-0.212v-1.926l0.718-0.209V460.688z M175.187,446.02c0-0.265,0.214-0.479,0.479-0.479       c0.264,0,0.478,0.214,0.478,0.479s-0.214,0.478-0.478,0.478C175.401,446.497,175.187,446.284,175.187,446.02z M168.322,446.02       c0-0.265,0.214-0.479,0.479-0.479c0.264,0,0.479,0.214,0.479,0.479s-0.215,0.478-0.479,0.478       C168.536,446.497,168.322,446.284,168.322,446.02z M170.99,446.369l0.212,0.718h1.926l0.208-0.718H170.99z M170.99,445.671       l0.212-0.718h1.926l0.208,0.718H170.99z M168.466,447.92l-0.718,0.212v1.926l0.718,0.209V447.92z M169.164,447.92l0.719,0.212       v1.926l-0.719,0.209V447.92z" />
+					
+						<circle fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.8929" stroke-miterlimit="3.8637" cx="168.847" cy="454.002" r="1.118" />
+					<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1739" stroke-miterlimit="3.8637" d="       M169.093,424.786l0.022-0.266l0.035-0.15c0,0-0.659,0.059-1.006-0.046c-0.347-0.104-0.658-0.254-0.982-0.543       c-0.323-0.289-0.451-0.47-0.682-0.509c-0.555-0.092-0.982,0.174-0.982,0.174s0.416,0.162,0.729,0.566       c0.312,0.404,0.65,0.609,0.797,0.658c0.243,0.081,1.087,0.023,1.317,0.035C168.573,424.718,169.093,424.786,169.093,424.786z" />
+					<g>
+						<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1739" stroke-miterlimit="3.8637" d="        M172.171,423.81c0,0,0.003,0.311,0.032,0.607c0.028,0.285-0.088,0.535-0.044,0.694c0.043,0.159,0.064,0.284,0.123,0.399        c0.058,0.115,0.086,0.404,0.086,0.404s-0.158-0.115-0.303-0.23c-0.145-0.116-0.247-0.188-0.247-0.188s0.029,0.311,0.044,0.444        c0.016,0.133,0.089,0.385,0.208,0.532c0.118,0.147,0.354,0.385,0.429,0.577s0.06,0.621,0.06,0.621s-0.192-0.325-0.355-0.385        c-0.163-0.059-0.518-0.266-0.518-0.266s0.325,0.339,0.325,0.664c0,0.326-0.133,0.696-0.133,0.696s-0.147-0.296-0.34-0.488        s-0.459-0.384-0.459-0.384s0.207,0.502,0.207,0.842c0,0.341-0.059,1.066-0.059,1.066s-0.163-0.281-0.326-0.415        c-0.162-0.133-0.354-0.251-0.414-0.34c-0.059-0.089,0.192,0.28,0.223,0.503c0.029,0.222,0.128,1.014,0.784,2.026        c0.384,0.592,0.977,1.628,2.248,1.288c1.271-0.341,0.799-2.146,0.532-2.988c-0.266-0.844-0.399-1.775-0.385-2.102        c0.016-0.325,0.237-1.287,0.208-1.465c-0.03-0.178-0.098-0.863,0.059-1.42c0.163-0.576,0.297-0.799,0.385-1.035        s0.162-0.37,0.191-0.577c0.03-0.208,0.03-0.593,0.03-0.593s0.236,0.459,0.295,0.622c0.06,0.163,0.06,0.651,0.06,0.651        s0.045-0.488,0.399-0.725c0.355-0.237,0.77-0.489,0.873-0.622c0.104-0.134,0.134-0.222,0.134-0.222s-0.03,0.828-0.252,1.154        c-0.146,0.213-0.725,0.902-0.725,0.902s0.296-0.118,0.503-0.133c0.207-0.016,0.355,0,0.355,0s-0.252,0.208-0.577,0.71        c-0.326,0.502-0.192,0.546-0.43,0.961c-0.236,0.414-0.429,0.429-0.726,0.681c-0.443,0.377-0.205,1.879-0.146,2.101        c0.06,0.221,0.828,2.056,0.843,2.5s0.089,1.435-0.651,2.071c-0.477,0.41-1.257,0.416-1.435,0.533s-0.532,0.487-0.532,1.257        s0.266,0.888,0.474,1.08c0.207,0.192,0.474,0.089,0.532,0.237c0.06,0.147,0.089,0.236,0.178,0.325s0.148,0.191,0.118,0.354        c-0.029,0.162-0.37,0.532-0.488,0.799c-0.118,0.266-0.355,0.962-0.355,1.065s-0.029,0.429,0.074,0.592        c0,0,0.37,0.458,0.118,0.546c-0.162,0.059-0.322-0.108-0.399-0.088c-0.222,0.059-0.334,0.205-0.399,0.192        c-0.147-0.03-0.147-0.104-0.163-0.325c-0.015-0.222-0.008-0.311-0.073-0.311c-0.089,0-0.134,0.075-0.148,0.192        c-0.015,0.118-0.015,0.384-0.118,0.384s-0.252-0.192-0.341-0.236c-0.089-0.045-0.339-0.088-0.354-0.207        c-0.015-0.117,0.146-0.369,0.31-0.414c0.163-0.044,0.311-0.133,0.207-0.222s-0.206-0.089-0.31,0s-0.326,0.015-0.311-0.118        c0.015-0.133,0.044-0.296,0.029-0.37s-0.192-0.222,0.044-0.355c0.237-0.133,0.34,0.118,0.576,0.074        c0.237-0.044,0.355-0.134,0.444-0.281s0.074-0.459-0.089-0.651s-0.325-0.222-0.385-0.34c-0.06-0.119-0.147-0.398-0.147-0.398        s0.044,0.517,0.015,0.591c-0.03,0.073-0.015,0.385-0.015,0.385s-0.162-0.192-0.295-0.341        c-0.134-0.148-0.267-0.591-0.267-0.591s-0.015,0.413-0.015,0.576s0.177,0.311,0.118,0.37c-0.06,0.059-0.341-0.311-0.415-0.37        c-0.073-0.06-0.311-0.251-0.414-0.458s-0.178-0.503-0.207-0.606s-0.078-0.563-0.029-0.681        c0.074-0.178,0.192-0.488,0.192-0.488s-0.267,0-0.577,0s-0.533-0.104-0.651,0.118s-0.06,0.667,0.089,1.243        c0.147,0.576,0.236,0.857,0.192,0.961c-0.045,0.104-0.237,0.34-0.311,0.385c-0.074,0.045-0.281,0.029-0.37-0.015        s-0.236-0.118-0.518-0.118s-0.458,0.015-0.562-0.016c-0.104-0.029-0.355-0.162-0.474-0.133        c-0.119,0.029-0.323,0.141-0.267,0.311c0.089,0.267-0.089,0.326-0.207,0.311c-0.118-0.014-0.222-0.059-0.37-0.104        c-0.148-0.044-0.37,0-0.341-0.178c0.03-0.177,0.089-0.191,0.163-0.325c0.074-0.133,0.104-0.219,0.02-0.228        c-0.104-0.012-0.208-0.023-0.289,0.046s-0.208,0.22-0.313,0.162c-0.104-0.058-0.185-0.185-0.185-0.463        c0-0.277-0.277-0.52-0.023-0.509c0.255,0.012,0.578,0.209,0.636,0.059c0.059-0.15,0.023-0.22-0.115-0.336        c-0.139-0.115-0.313-0.185-0.127-0.334c0.185-0.15,0.23-0.15,0.301-0.232c0.068-0.08,0.171-0.342,0.3-0.277        c0.255,0.128,0.012,0.313,0.267,0.613c0.254,0.301,0.416,0.404,0.843,0.358c0.428-0.046,0.544-0.104,0.544-0.231        s-0.035-0.358-0.047-0.451c-0.012-0.092,0.058-0.428,0.058-0.428s-0.196,0.128-0.254,0.255s-0.173,0.347-0.173,0.347        s-0.049-0.262-0.035-0.474c0.008-0.124,0.051-0.339,0.046-0.382c-0.011-0.115-0.092-0.404-0.092-0.404        s-0.069,0.313-0.116,0.404c-0.046,0.093-0.069,0.463-0.069,0.463s-0.271-0.25-0.196-0.671c0.058-0.323-0.046-0.751,0.047-0.89        c0.092-0.139,0.312-0.705,0.843-0.729c0.532-0.023,0.948,0.023,1.133,0.012c0.186-0.012,0.844-0.139,0.844-0.139        s-1.214-0.658-1.491-0.855c-0.277-0.196-0.705-0.705-0.844-0.936c-0.139-0.231-0.266-0.682-0.266-0.682        s-0.219,0.012-0.416,0.127c-0.196,0.115-0.393,0.289-0.508,0.428c-0.116,0.139-0.301,0.45-0.301,0.45s0.034-0.404,0.034-0.531        c0-0.128-0.022-0.37-0.022-0.37s-0.139,0.555-0.416,0.763s-0.602,0.497-0.602,0.497s0.035-0.313,0.035-0.381        c0-0.07,0.069-0.428,0.069-0.428s-0.196,0.312-0.497,0.369c-0.301,0.059-0.74,0.047-0.774,0.243        c-0.035,0.196,0.081,0.462,0.012,0.601s-0.22,0.231-0.22,0.231s-0.174-0.15-0.324-0.162c-0.149-0.011-0.288,0.069-0.288,0.069        s-0.128-0.173-0.081-0.289c0.046-0.115,0.277-0.289,0.22-0.357c-0.058-0.07-0.243,0.022-0.358,0.08        c-0.115,0.059-0.358,0.115-0.335-0.08c0.022-0.197,0.08-0.313,0.022-0.451s-0.022-0.231,0.069-0.266        c0.093-0.035,0.463,0.012,0.497-0.081c0.035-0.093-0.092-0.208-0.335-0.266s-0.358-0.208-0.231-0.335        c0.127-0.128,0.162-0.162,0.22-0.277c0.058-0.116,0.081-0.324,0.301-0.221c0.22,0.104,0.173,0.359,0.404,0.439        c0.231,0.081,0.774-0.034,0.89-0.104c0.116-0.069,0.485-0.358,0.613-0.428c0.127-0.069,0.658-0.485,0.658-0.485        s-0.312-0.231-0.428-0.347c-0.115-0.115-0.323-0.393-0.428-0.451c-0.104-0.058-0.612-0.266-0.785-0.277        c-0.174-0.012-0.705-0.208-0.705-0.208s0.242-0.081,0.323-0.149c0.081-0.07,0.266-0.243,0.358-0.232        c0.093,0.012,0.115,0.012,0.115,0.012s-0.497-0.022-0.601-0.058c-0.104-0.034-0.404-0.231-0.521-0.231        c-0.115,0-0.347,0.047-0.347,0.047s0.313-0.208,0.566-0.254c0.255-0.047,0.451-0.035,0.451-0.035s-0.394-0.115-0.485-0.254        c-0.093-0.139-0.186-0.348-0.255-0.439c-0.069-0.093-0.115-0.242-0.242-0.254s-0.347,0.161-0.474,0.15        c-0.128-0.012-0.22-0.093-0.231-0.289c-0.012-0.197,0-0.127-0.046-0.231c-0.047-0.104-0.231-0.347-0.059-0.405        c0.174-0.057,0.543,0.035,0.578-0.034s-0.196-0.277-0.347-0.358c-0.15-0.08-0.393-0.219-0.266-0.335        c0.127-0.115,0.254-0.161,0.323-0.266s0.15-0.394,0.301-0.301s0.358,0.544,0.474,0.509c0.116-0.035,0.127-0.358,0.104-0.497        c-0.023-0.139,0-0.382,0.115-0.358s0.208,0.186,0.393,0.197c0.186,0.011,0.463-0.047,0.439,0.092s-0.127,0.313-0.254,0.463        c-0.127,0.149-0.186,0.45-0.104,0.646c0.081,0.197,0.289,0.509,0.474,0.636c0.186,0.127,0.532,0.22,0.752,0.37        c0.219,0.15,0.728,0.578,0.901,0.624c0.173,0.046,0.347,0.139,0.347,0.139s0.196-0.093,0.462-0.093        c0.267,0,0.879,0.047,1.109-0.058c0.231-0.104,0.532-0.277,0.439-0.497s-0.601-0.416-0.555-0.59        c0.046-0.173,0.231-0.185,0.543-0.195c0.313-0.012,0.74,0.057,0.821-0.405c0.08-0.462,0.104-0.728-0.336-0.832        c-0.438-0.104-0.763-0.115-0.844-0.45c-0.08-0.336-0.161-0.416-0.069-0.509c0.093-0.093,0.255-0.139,0.578-0.162        c0.323-0.022,0.693-0.022,0.798-0.104c0.104-0.08,0.127-0.3,0.254-0.393c0.127-0.092,0.625-0.176,0.625-0.176        s0.593,0.307,1.145,0.74C171.727,423.234,172.171,423.81,172.171,423.81z" />
+						<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" d="        M167.914,423.482c0,0-0.069-0.208-0.081-0.266c-0.011-0.058-0.046-0.128-0.046-0.128s0.358,0,0.347,0.116        c-0.012,0.115-0.115,0.115-0.139,0.161C167.971,423.413,167.914,423.482,167.914,423.482z" />
+						
+							<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0" stroke-miterlimit="3.8637" d="        M169.555,422.882l-0.023-0.186c0,0,0.312,0.003,0.462,0.115c0.231,0.174,0.382,0.439,0.37,0.451        c-0.041,0.041-0.22-0.115-0.347-0.162c0,0-0.092,0.023-0.185,0.023s-0.139-0.046-0.15-0.092        c-0.012-0.047,0.012-0.128,0.012-0.128L169.555,422.882z" />
+						
+							<path fill-rule="evenodd" clip-rule="evenodd" fill="none" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" d="        M171.808,425.493c0,0-0.139-0.208-0.173-0.277s-0.093-0.208-0.093-0.208" />
+						<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1739" stroke-miterlimit="3.8637" d="        M163.349,423.413c0,0,0.196,0.15,0.346,0.174c0.15,0.022,0.313,0.022,0.336,0.022c0.022,0,0.071-0.231,0.046-0.393        c-0.081-0.521-0.531-0.636-0.531-0.636s0.134,0.315,0.069,0.462C163.522,423.251,163.349,423.413,163.349,423.413z" />
+						<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1739" stroke-miterlimit="3.8637" d="        M162.413,423.864c0,0-0.174-0.336-0.543-0.289c-0.37,0.046-0.613,0.347-0.613,0.347s0.408-0.013,0.509,0.058        c0.15,0.104,0.196,0.369,0.196,0.369s0.22-0.139,0.289-0.23C162.32,424.025,162.413,423.864,162.413,423.864z" />
+						<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1739" stroke-miterlimit="3.8637" d="        M161.961,425.216c0,0-0.312,0.047-0.485,0.254c-0.173,0.209-0.15,0.602-0.15,0.602s0.209-0.231,0.394-0.231        s0.474,0.069,0.474,0.069s-0.093-0.242-0.093-0.347C162.1,425.459,161.961,425.216,161.961,425.216z" />
+						
+							<path fill-rule="evenodd" clip-rule="evenodd" fill="none" stroke="#C5452E" stroke-width="0.1095" stroke-miterlimit="3.8637" d="        M168.295,425.146" />
+						
+							<polygon fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" points="        167.925,425.17 168.064,424.938 168.203,425.146       " />
+						
+							<polygon fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" points="        168.26,425.158 168.422,424.927 168.595,425.136       " />
+						
+							<polygon fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" points="        168.11,423.737 168.446,423.864 168.145,424.025       " />
+						
+							<polygon fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" points="        168.515,423.853 168.815,423.933 168.573,424.13       " />
+						
+							<path fill-rule="evenodd" clip-rule="evenodd" fill="none" stroke="#C8A45A" stroke-width="0.1739" stroke-miterlimit="3.8637" d="        M166.261,426.568c0,0-0.329,0.102-0.451,0.289c-0.15,0.231-0.139,0.462-0.139,0.462s0.277-0.242,0.636-0.139        s0.394,0.139,0.543,0.127c0.15-0.012,0.521-0.15,0.521-0.15s-0.301,0.37-0.266,0.625c0.034,0.254,0.078,0.367,0.069,0.496        c-0.023,0.313-0.243,0.693-0.243,0.693s0.127-0.08,0.428-0.15c0.301-0.068,0.555-0.219,0.717-0.346s0.37-0.439,0.37-0.439        s-0.069,0.428,0,0.612s0.092,0.717,0.092,0.717s0.194-0.179,0.347-0.266c0.081-0.046,0.289-0.162,0.37-0.301        c0.058-0.099,0.127-0.462,0.127-0.462s0.047,0.393,0.162,0.578c0.115,0.185,0.289,0.75,0.289,0.75s0.115-0.369,0.242-0.52        c0.128-0.15,0.277-0.347,0.289-0.463c0.012-0.115-0.034-0.369-0.034-0.369l0.161,0.369" />
+						
+							<path fill-rule="evenodd" clip-rule="evenodd" fill="none" stroke="#C8A45A" stroke-width="0.1739" stroke-miterlimit="3.8637" d="        M165.822,428.949c0,0,0.196-0.358,0.382-0.474c0.185-0.116,0.438-0.324,0.509-0.348c0.068-0.022,0.369-0.195,0.369-0.195" />
+						
+							<path fill-rule="evenodd" clip-rule="evenodd" fill="none" stroke="#C8A45A" stroke-width="0.1739" stroke-miterlimit="3.8637" d="        M167.486,430.163c0,0,0.445-0.24,0.578-0.324c0.277-0.174,0.474-0.485,0.474-0.485" />
+						<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1739" stroke-miterlimit="3.8637" d="        M163.013,429.585c0,0-0.173-0.197-0.474-0.139c-0.301,0.058-0.497,0.416-0.497,0.416s0.254-0.069,0.404-0.035        c0.15,0.035,0.255,0.197,0.255,0.197s0.139-0.128,0.185-0.197C162.933,429.758,163.013,429.585,163.013,429.585z" />
+						<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1739" stroke-miterlimit="3.8637" d="        M162.667,430.868c0,0-0.254-0.047-0.474,0.139c-0.22,0.185-0.231,0.543-0.231,0.543s0.208-0.186,0.37-0.162        s0.358,0.115,0.358,0.115s0.034-0.221,0.046-0.277C162.771,431.063,162.667,430.868,162.667,430.868z" />
+						<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1739" stroke-miterlimit="3.8637" d="        M163.256,432.046c0,0-0.017,0.345,0.139,0.555c0.161,0.221,0.462,0.255,0.462,0.255s-0.1-0.229-0.115-0.347        c-0.023-0.174,0.139-0.324,0.139-0.324s-0.15-0.161-0.301-0.161S163.256,432.046,163.256,432.046z" />
+						
+							<path fill-rule="evenodd" clip-rule="evenodd" fill="none" stroke="#C8A45A" stroke-width="0.1739" stroke-miterlimit="3.8637" d="        M170.075,432.624c0,0,0.832,0.543,0.81,0.994c-0.023,0.451-0.463,1.04-0.463,1.04" />
+						<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1739" stroke-miterlimit="3.8637" d="        M166.261,435.086c0,0-0.208-0.277-0.497-0.266s-0.59,0.3-0.59,0.3s0.358-0.034,0.451,0.093        c0.093,0.128,0.185,0.289,0.185,0.289s0.162-0.093,0.231-0.149C166.111,435.294,166.261,435.086,166.261,435.086z" />
+						<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1739" stroke-miterlimit="3.8637" d="        M165.371,436.3c0,0-0.381-0.059-0.565,0.15c-0.186,0.207-0.174,0.589-0.174,0.589s0.231-0.266,0.439-0.243        c0.208,0.023,0.439,0.14,0.439,0.14s-0.035-0.231-0.059-0.335C165.429,436.496,165.371,436.3,165.371,436.3z" />
+						<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1739" stroke-miterlimit="3.8637" d="        M166.192,437.583c0,0-0.185,0.277-0.046,0.496c0.139,0.22,0.427,0.324,0.427,0.324s-0.104-0.162-0.058-0.348        c0.037-0.146,0.277-0.346,0.277-0.346L166.192,437.583z" />
+						<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1739" stroke-miterlimit="3.8637" d="        M171.265,438.103c0,0-0.335-0.081-0.52,0.035c-0.186,0.115-0.336,0.601-0.336,0.601s0.301-0.266,0.521-0.231        c0.22,0.035,0.382,0.127,0.382,0.127s0.034-0.196,0.012-0.335C171.309,438.216,171.265,438.103,171.265,438.103z" />
+						<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1739" stroke-miterlimit="3.8637" d="        M171.427,439.397c0,0-0.254,0.277-0.162,0.508c0.093,0.231,0.255,0.475,0.255,0.475s-0.01-0.346,0.092-0.439        c0.15-0.139,0.428-0.162,0.428-0.162s-0.22-0.208-0.289-0.23C171.681,439.524,171.427,439.397,171.427,439.397z" />
+						<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1739" stroke-miterlimit="3.8637" d="        M172.699,439.802c0,0-0.127,0.335,0.115,0.555c0.243,0.219,0.451,0.242,0.451,0.242s-0.186-0.347-0.127-0.531        c0.06-0.193,0.219-0.313,0.219-0.313s-0.3-0.104-0.347-0.092C172.964,439.675,172.699,439.802,172.699,439.802z" />
+					</g>
+					
+						<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" d="       M159.681,463.767c0.854,0.27,1.288,0.943,1.288,1.73c0,1.025-0.943,1.804-2.167,1.804c-1.223,0-2.215-0.778-2.215-1.804       c0-0.775,0.409-1.643,1.26-1.705c0,0-0.027-0.081-0.1-0.213c-0.088-0.1-0.263-0.287-0.263-0.287s0.325-0.063,0.513,0.012       c0.188,0.075,0.313,0.201,0.313,0.201s0.088-0.184,0.213-0.326s0.288-0.23,0.288-0.23s0.188,0.168,0.251,0.281       c0.063,0.112,0.1,0.25,0.1,0.25s0.175-0.15,0.325-0.213s0.343-0.113,0.343-0.113s-0.055,0.201-0.092,0.301       C159.7,463.554,159.681,463.767,159.681,463.767z" />
+					<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.2319" stroke-miterlimit="3.8637" d="       M158.624,468.415c0,0-1.628-1.157-2.333-1.313c-0.901-0.2-1.915-0.038-2.353-0.063c0.013,0.014,0.525,0.401,0.751,0.639       c0.225,0.238,0.976,0.713,1.401,0.826C157.41,468.854,158.624,468.415,158.624,468.415z" />
+					<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.2319" stroke-miterlimit="3.8637" d="       M158.361,469.446c0,0,0.25-0.655,0.275-1.219c0.021-0.475-0.063-0.938-0.063-0.938s0.138,0,0.213,0c0.074,0,0.112,0,0.112,0       s0.163,0.501,0.163,0.938c0,0.438-0.076,1.02-0.076,1.02s-0.225,0.037-0.3,0.074       C158.611,469.359,158.361,469.446,158.361,469.446z" />
+					<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.2319" stroke-miterlimit="3.8637" d="       M159.086,468.516c0,0,1.043-1.144,2.133-1.302c1.289-0.188,2.133,0.113,2.633,0.25c0.013,0-0.413,0.213-0.638,0.376       c-0.226,0.163-0.807,0.676-1.695,0.688c-0.888,0.012-1.869-0.101-2.032-0.075C159.325,468.478,159.086,468.516,159.086,468.516       z" />
+					<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.2319" stroke-miterlimit="3.8637" d="       M158.774,467.1c-0.409-0.399-0.663-0.97-0.663-1.603s0.255-1.203,0.664-1.604c0.409,0.4,0.662,0.971,0.662,1.604       S159.183,466.7,158.774,467.1z" />
+					
+						<rect x="123.568" y="419.291" fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" width="9.112" height="2.521" />
+					<g>
+						
+							<line fill-rule="evenodd" clip-rule="evenodd" fill="none" stroke="#C8A45A" stroke-width="0.3977" stroke-miterlimit="3.8637" x1="143.455" y1="430.191" x2="153.345" y2="430.191" />
+						
+							<line fill-rule="evenodd" clip-rule="evenodd" fill="none" stroke="#C8A45A" stroke-width="0.2003" stroke-miterlimit="3.8637" x1="144.172" y1="425.407" x2="146.977" y2="425.407" />
+						
+							<line fill-rule="evenodd" clip-rule="evenodd" fill="none" stroke="#C8A45A" stroke-width="0.2003" stroke-miterlimit="3.8637" x1="149.781" y1="425.407" x2="152.55" y2="425.407" />
+						
+							<line fill-rule="evenodd" clip-rule="evenodd" fill="none" stroke="#C8A45A" stroke-width="0.2313" stroke-miterlimit="3.8637" x1="146.854" y1="423.164" x2="149.974" y2="423.164" />
+						
+							<polygon fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.3904" stroke-miterlimit="3.8637" points="        154.19,439.582 142.558,439.582 142.558,436.485 144.208,436.485 144.208,430.179 143.456,430.179 143.456,427.372         144.728,427.372 144.728,425.405 144.179,425.405 144.179,423.958 144.67,423.958 144.67,424.392 145.25,424.392         145.25,423.958 145.886,423.958 145.886,424.392 146.435,424.392 146.435,423.958 146.957,423.958 146.957,425.405         146.377,425.405 146.377,427.372 147.536,427.372 147.536,423.147 146.841,423.147 146.841,421.499 147.333,421.499         147.333,421.903 148.027,421.903 148.027,421.499 148.808,421.499 148.808,421.903 149.445,421.903 149.445,421.499         149.965,421.499 149.965,423.147 149.184,423.147 149.184,427.372 150.313,427.372 150.313,425.405 149.763,425.405         149.763,423.958 150.255,423.958 150.255,424.392 150.833,424.392 150.833,423.958 151.47,423.958 151.47,424.392         152.048,424.392 152.048,423.958 152.541,423.958 152.541,425.405 151.991,425.405 151.991,427.372 153.351,427.372         153.351,430.179 152.511,430.179 152.511,436.485 154.19,436.485       " />
+						<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.3977" stroke-miterlimit="3.8637" d="        M144.879,432.273c0-0.562,0.434-1.017,0.995-1.017s1.018,0.455,1.018,1.017v1.737h-2.014L144.879,432.273z" />
+						<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" d="M145.375,432.283c0-0.294,0.219-0.533,0.501-0.533        c0.283,0,0.512,0.239,0.512,0.533v1.228h-1.014L145.375,432.283z" />
+						<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.3977" stroke-miterlimit="3.8637" d="        M149.861,432.273c0-0.562,0.434-1.017,0.995-1.017s1.017,0.455,1.017,1.017v1.737h-2.014L149.861,432.273z" />
+						<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" d="M150.356,432.283c0-0.294,0.218-0.533,0.501-0.533        c0.282,0,0.512,0.239,0.512,0.533v1.228h-1.014L150.356,432.283z" />
+						
+							<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.3977" stroke-miterlimit="3.8637" d="        M147.262,437.676c0-0.616,0.477-1.116,1.093-1.116s1.115,0.5,1.115,1.116v1.905h-2.21L147.262,437.676z" />
+					</g>
+					
+						<line fill-rule="evenodd" clip-rule="evenodd" fill="none" stroke="#C8A45A" stroke-width="0.1971" stroke-miterlimit="3.8637" x1="144.222" y1="425.416" x2="147.023" y2="425.416" />
+					
+						<line fill-rule="evenodd" clip-rule="evenodd" fill="none" stroke="#C8A45A" stroke-width="0.1971" stroke-miterlimit="3.8637" x1="149.825" y1="425.416" x2="152.59" y2="425.416" />
+					
+						<line fill-rule="evenodd" clip-rule="evenodd" fill="none" stroke="#C8A45A" stroke-width="0.2319" stroke-miterlimit="3.8637" x1="146.901" y1="423.175" x2="150.017" y2="423.175" />
+					
+						<ellipse fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.6697" stroke-miterlimit="3.8637" cx="158.668" cy="442.809" rx="6.646" ry="7.897" />
+					
+						<ellipse fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0.451" stroke-miterlimit="3.8637" cx="158.669" cy="442.794" rx="4.677" ry="5.791" />
+					<g>
+						<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1507" stroke-miterlimit="3.8637" d="        M156.46,438.807c0,0-0.555,0.643-0.555,1.239s0.234,1.095,0.234,1.095c-0.084-0.238-0.311-0.409-0.577-0.409        c-0.338,0-0.611,0.274-0.611,0.612c0,0.101,0.056,0.253,0.1,0.337l0.198,0.424c0.067-0.156,0.221-0.245,0.402-0.245        c0.242,0,0.438,0.196,0.438,0.438c0,0.037-0.005,0.074-0.014,0.108l-0.499,0.001v0.448l0.445-0.001l-0.331,0.695l0.438-0.182        l0.33,0.395l0.345-0.395l0.438,0.182l-0.332-0.695l0.445,0.001v-0.448l-0.498-0.001c-0.009-0.034-0.014-0.071-0.014-0.108        c0-0.242,0.196-0.438,0.438-0.438c0.182,0,0.336,0.089,0.402,0.245l0.199-0.424c0.043-0.084,0.1-0.236,0.1-0.337        c0-0.338-0.274-0.612-0.612-0.612c-0.267,0-0.493,0.171-0.577,0.409c0,0,0.234-0.498,0.234-1.095        S156.46,438.807,156.46,438.807z" />
+						
+							<rect x="155.578" y="442.407" fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1507" stroke-miterlimit="3.8637" width="1.779" height="0.448" />
+					</g>
+					<g>
+						<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1507" stroke-miterlimit="3.8637" d="        M160.806,438.807c0,0-0.555,0.643-0.555,1.239s0.234,1.095,0.234,1.095c-0.084-0.238-0.311-0.409-0.577-0.409        c-0.338,0-0.612,0.274-0.612,0.612c0,0.101,0.057,0.253,0.1,0.337l0.199,0.424c0.066-0.156,0.221-0.245,0.402-0.245        c0.241,0,0.438,0.196,0.438,0.438c0,0.037-0.004,0.074-0.014,0.108l-0.498,0.001v0.448l0.445-0.001l-0.332,0.695l0.438-0.182        l0.331,0.395l0.345-0.395l0.438,0.182l-0.331-0.695l0.445,0.001v-0.448l-0.499-0.001c-0.009-0.034-0.014-0.071-0.014-0.108        c0-0.242,0.196-0.438,0.438-0.438c0.182,0,0.336,0.089,0.402,0.245l0.199-0.424c0.043-0.084,0.099-0.236,0.099-0.337        c0-0.338-0.273-0.612-0.611-0.612c-0.267,0-0.493,0.171-0.577,0.409c0,0,0.234-0.498,0.234-1.095        S160.806,438.807,160.806,438.807z" />
+						
+							<rect x="159.923" y="442.407" fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1507" stroke-miterlimit="3.8637" width="1.779" height="0.448" />
+					</g>
+					<g>
+						<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1507" stroke-miterlimit="3.8637" d="        M158.633,442.755c0,0-0.555,0.642-0.555,1.238s0.234,1.095,0.234,1.095c-0.084-0.237-0.311-0.408-0.577-0.408        c-0.338,0-0.611,0.273-0.611,0.611c0,0.101,0.056,0.253,0.1,0.337l0.198,0.424c0.066-0.156,0.221-0.244,0.402-0.244        c0.242,0,0.438,0.195,0.438,0.438c0,0.037-0.005,0.074-0.014,0.109l-0.499,0.001v0.447h0.445l-0.331,0.694l0.438-0.182        l0.331,0.395l0.345-0.395l0.438,0.182l-0.331-0.694h0.445v-0.447l-0.499-0.001c-0.008-0.035-0.013-0.072-0.013-0.109        c0-0.242,0.196-0.438,0.438-0.438c0.182,0,0.336,0.088,0.402,0.244l0.199-0.424c0.043-0.084,0.099-0.236,0.099-0.337        c0-0.338-0.273-0.611-0.611-0.611c-0.267,0-0.493,0.171-0.577,0.408c0,0,0.234-0.498,0.234-1.095        S158.633,442.755,158.633,442.755z" />
+						
+							<rect x="157.75" y="446.355" fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1507" stroke-miterlimit="3.8637" width="1.779" height="0.447" />
+					</g>
+					<path fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" d="       M171.934,421.959l-0.118,0.007c-0.004,0.016-0.059,0.104-0.108,0.154c-0.104,0.104-0.261,0.117-0.35,0.029       c-0.046-0.047-0.065-0.11-0.058-0.176c-0.07,0.035-0.144,0.036-0.208-0.003c-0.107-0.065-0.134-0.22-0.058-0.347       c0.014-0.023,0.026-0.058,0.044-0.075l-0.009-0.14l-0.143,0.036l-0.041,0.083c-0.09,0.104-0.221,0.133-0.287,0.07       c-0.031-0.03-0.055-0.111-0.053-0.114c0,0.002-0.033,0.038-0.071,0.047c-0.22,0.057-0.306-0.454-0.313-0.585l-0.071,0.106       c0,0,0.064,0.306,0.032,0.563s-0.117,0.516-0.117,0.516c0.305,0.086,0.761,0.347,1.215,0.715s0.813,0.766,0.958,1.045       c0,0,0.236-0.137,0.48-0.222c0.245-0.085,0.558-0.085,0.558-0.085l0.089-0.092c-0.13,0.02-0.646,0.041-0.638-0.186       c0.002-0.039,0.029-0.079,0.031-0.079c-0.002,0.003-0.085-0.004-0.122-0.028c-0.075-0.052-0.074-0.187,0.01-0.295l0.073-0.059       l0.005-0.146l-0.139,0.021c-0.014,0.021-0.045,0.04-0.064,0.059c-0.108,0.101-0.265,0.108-0.351,0.017       c-0.052-0.056-0.066-0.127-0.046-0.203c-0.063,0.021-0.129,0.016-0.184-0.02c-0.105-0.068-0.126-0.225-0.045-0.349       c0.038-0.06,0.113-0.131,0.128-0.139L171.934,421.959z" />
+					
+						<ellipse transform="matrix(-0.7809 -0.6247 0.6247 -0.7809 40.8501 858.933)" fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0" stroke-miterlimit="3.8637" cx="171.074" cy="422.302" rx="0.075" ry="0.058" />
+					
+						<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0" stroke-miterlimit="3.8637" d="       M171.403,422.599l-0.134-0.107c-0.023-0.02-0.032-0.052-0.017-0.071c0.016-0.019,0.048-0.019,0.072,0.002l0.134,0.108       l0.136,0.109c0.024,0.02,0.031,0.051,0.017,0.07c-0.016,0.02-0.049,0.018-0.073-0.002L171.403,422.599z" />
+					
+						<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0" stroke-miterlimit="3.8637" d="       M170.689,422.083l-0.104-0.065c-0.026-0.017-0.039-0.048-0.028-0.07c0.012-0.021,0.043-0.026,0.069-0.009l0.105,0.065       l0.106,0.067c0.027,0.016,0.039,0.047,0.028,0.069c-0.012,0.022-0.043,0.026-0.069,0.009L170.689,422.083z" />
+					
+						<ellipse transform="matrix(-0.7783 -0.6279 0.6279 -0.7783 38.0376 857.0786)" fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0" stroke-miterlimit="3.8637" cx="170.326" cy="421.824" rx="0.075" ry="0.058" />
+					
+						<ellipse transform="matrix(0.7783 0.6279 -0.6279 0.7783 303.5911 -14.1075)" fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0" stroke-miterlimit="3.8637" cx="171.773" cy="422.868" rx="0.075" ry="0.058" />
+					
+						<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0" stroke-miterlimit="3.8637" d="       M172.068,423.198l0.085,0.09c0.022,0.022,0.056,0.028,0.075,0.013c0.019-0.016,0.017-0.047-0.006-0.069l-0.086-0.09       l-0.088-0.09c-0.021-0.023-0.055-0.029-0.074-0.014c-0.019,0.016-0.016,0.048,0.006,0.07L172.068,423.198z" />
+					
+						<ellipse transform="matrix(0.7751 0.6318 -0.6318 0.7751 306.3442 -13.6851)" fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" stroke="#C8A45A" stroke-width="0" stroke-miterlimit="3.8637" cx="172.396" cy="423.5" rx="0.075" ry="0.058" />
+					<g>
+						
+							<polygon fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" points="        171.332,420.944 171.088,420.951 171.041,421.327 171.066,421.385 171.129,421.38 171.439,421.162       " />
+						
+							<polygon fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" points="        170.674,421.15 170.668,421.385 171.044,421.434 171.103,421.408 171.098,421.344 170.879,421.035       " />
+						
+							<polygon fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" points="        171.453,421.618 171.251,421.735 171.032,421.426 171.027,421.362 171.085,421.337 171.462,421.385       " />
+						
+							<circle fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" cx="171.066" cy="421.389" r="0.117" />
+					</g>
+					<g>
+						<path stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" d="M170.085,420.94        c-0.006,0.003-0.052-0.197-0.104-0.308c-0.036-0.078-0.159-0.184-0.159-0.184c0.011-0.027,0.168-0.083,0.354,0.041        c0.152,0.133-0.014,0.374-0.014,0.374S170.125,420.921,170.085,420.94z" />
+						<g>
+							
+								<polygon fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" points="         170.509,421.076 170.337,421.233 170.058,420.976 170.083,420.94 170.092,420.877 170.47,420.846        " />
+							
+								<ellipse transform="matrix(-0.9454 -0.3259 0.3259 -0.9454 193.7556 874.3447)" fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" cx="170.114" cy="420.943" rx="0.083" ry="0.121" />
+						</g>
+					</g>
+					<g>
+						
+							<polygon fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" points="        172.256,421.555 172.015,421.528 171.915,421.894 171.932,421.955 171.996,421.958 172.333,421.785       " />
+						
+							<polygon fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" points="        171.577,421.667 171.539,421.899 171.904,422 171.965,421.982 171.969,421.919 171.796,421.582       " />
+						
+							<polygon fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" points="        172.283,422.239 172.067,422.327 171.893,421.991 171.897,421.927 171.958,421.909 172.325,422.009       " />
+						
+							<circle fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" cx="171.932" cy="421.958" r="0.117" />
+					</g>
+					<g>
+						
+							<polygon fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" points="        173.065,422.349 173.109,422.587 172.751,422.712 172.689,422.699 172.68,422.636 172.83,422.288       " />
+						
+							<polygon fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" points="        173,423.034 172.771,423.089 172.646,422.73 172.66,422.668 172.722,422.659 173.071,422.81       " />
+						
+							<polygon fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" points="        172.381,422.37 172.308,422.591 172.656,422.741 172.719,422.732 172.732,422.67 172.607,422.312       " />
+						
+							<circle fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" cx="172.685" cy="422.7" r="0.117" />
+					</g>
+					<g>
+						<path stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" d="M173.328,423.566        c-0.002,0.006,0.203,0.009,0.323,0.036c0.084,0.02,0.213,0.117,0.213,0.117c0.024-0.016,0.046-0.18-0.114-0.338        c-0.161-0.121-0.362,0.092-0.362,0.092S173.338,423.523,173.328,423.566z" />
+						<g>
+							
+								<polygon fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" points="         173.107,423.18 172.99,423.381 173.298,423.601 173.337,423.565 173.388,423.546 173.34,423.17        " />
+							
+								<ellipse transform="matrix(0.5136 0.858 -0.858 0.5136 447.6951 57.2845)" fill-rule="evenodd" clip-rule="evenodd" stroke="#C8A45A" stroke-width="0.1095" stroke-miterlimit="3.8637" cx="173.319" cy="423.539" rx="0.084" ry="0.121" />
+						</g>
+					</g>
+				</g>
+			</svg>
