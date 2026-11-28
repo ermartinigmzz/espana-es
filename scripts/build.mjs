@@ -1,7 +1,8 @@
+import './seo.mjs';
 import {readFile,writeFile,mkdir,rm,readdir,cp} from 'node:fs/promises';
 import {gzipSync} from 'node:zlib';
 import {extname} from 'node:path';
-const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.ttf':'font/ttf','.otf':'font/otf','.txt':'text/plain','.json':'application/json; charset=utf-8'};
+const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.ttf':'font/ttf','.otf':'font/otf','.txt':'text/plain','.json':'application/json; charset=utf-8','.xml':'application/xml; charset=utf-8','.ico':'image/x-icon'};
 const files={};async function walk(dir){for(const e of await readdir(dir,{withFileTypes:true})){const path=dir+'/'+e.name;if(e.isDirectory())await walk(path);else{files['/'+path.slice(7)]={type:mime[extname(path)]||'application/octet-stream',data:gzipSync(await readFile(path)).toString('base64')}}}}await walk('public');
 const chat=(await readFile('public/proposals.js','utf8'))+(await readFile('backend/simulator.mjs','utf8')).replace("import '../public/proposals.js';",'')+(await readFile('backend/chat.mjs','utf8')).replace("import {simulateChat} from './simulator.mjs';",'');
 const feedback=await readFile('backend/feedback.mjs','utf8');

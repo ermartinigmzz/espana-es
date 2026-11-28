@@ -1,0 +1,31 @@
+import {readFile,writeFile,readdir} from 'node:fs/promises';
+const origin='https://www.xn--espaa-es-g3a.es';
+const data={
+ 'index.html':['Hola, España · España.es','Lo que necesites de la Administración, empieza aquí. Una nueva forma de relacionarte con la Administración.','og.png','España.es · Hola, España'],
+ 'casa47.html':['CASA47 · Vivienda · España.es','Conoce la propuesta de CASA47: vivienda protegida, avales y una gestión común para comprar y alquilar.','assets/social/casa47.png','CASA47 · Un hogar.'],
+ 'mi-carpeta-ciudadana.html':['Mi Carpeta Ciudadana · España.es','Explora la propuesta de Mi Carpeta Ciudadana: documentos, expedientes, servicios públicos y transparencia en un mismo lugar.','assets/social/carpeta.png','Mi Carpeta Ciudadana · Todo lo tuyo.'],
+ 'epadron.html':['ePadrón · España.es','Un cambio de domicilio, todas las administraciones. Conoce la propuesta de padrón unificado de España.es.','assets/social/epadron.png','ePadrón · Un solo cambio.'],
+ 'proximamente.html':['Próximos servicios · España.es','Descubre los futuros servicios e integraciones de España.es: vivienda, documentos, padrón y seguimiento de gestiones.','assets/social/proximamente.png','España.es · Todo conectado.'],
+ 'welfare/index.html':['Bienvenido a Welfare · España.es','Accede al motor de Welfare para preparar tu porra electoral e infografías dentro de España.es.','assets/social/welfare.png','Bienvenido a Welfare · Motor electoral'],
+ 'welfare/motor/index.html':['Motor electoral · Welfare','Crea tu porra electoral con el motor de Welfare: hemiciclo de 350 escaños, pactómetro, mapas e infografías descargables.','assets/social/motor.png','Motor Welfare · Hemiciclo, pactómetro e infografías'],
+ 'privacidad.html':['Privacidad · España.es','Conoce cómo España.es trata tus preguntas, opiniones y datos de contacto. Tú mantienes el control.'],
+ 'politica-privacidad.html':['Política de privacidad · España.es','Información sobre el tratamiento de opiniones, solicitudes para unirse, contacto, almacenamiento y derechos.'],
+ 'acerca-de.html':['Acerca del proyecto · España.es','Una iniciativa independiente de Alex Martín para simplificar la relación con las administraciones públicas.'],
+ 'como-funciona.html':['Cómo funciona · España.es','Descubre el buscador de propuestas, sus fuentes y el funcionamiento del proyecto España.es.'],
+ 'preguntas-frecuentes.html':['Preguntas frecuentes · España.es','Resuelve tus dudas sobre España.es, sus propuestas, el buscador y las opiniones.'],
+ 'estado.html':['Estado de los servicios · España.es','Comprueba la disponibilidad del buscador de propuestas y del buzón de opiniones de España.es.'],
+ 'terminos.html':['Términos de uso · España.es','Condiciones de uso del proyecto independiente España.es y sus demostraciones.']
+};
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+async function walk(dir){const paths=[];for(const e of await readdir(dir,{withFileTypes:true})){const path=dir+'/'+e.name;if(e.isDirectory())paths.push(...await walk(path));else if(e.name.endsWith('.html'))paths.push(path)}return paths}
+const urls=[];
+for(const file of await walk('public')){
+ const key=file.slice(7);let html=await readFile(file,'utf8');const fallback=html.match(/<title>(.*?)<\/title>/s)?.[1]||'España.es';const [title,description,image='og.png',alt=title]=data[key]||[fallback,'Explora el proyecto independiente España.es.'];
+ const path=key==='index.html'?'/':key.endsWith('/index.html')?'/'+key.slice(0,-10):'/'+key,url=origin+path;
+ html=html.replace(/<link\b[^>]*rel=["']canonical["'][^>]*>/gi,'').replace(/<meta\b[^>]*(?:property=["']og:[^"']+["']|name=["'](?:twitter:[^"']+|description|robots)["'])[^>]*>/gi,'').replace(/<title>.*?<\/title>/s,`<title>${esc(title)}</title>`);
+ const meta=[`<link rel="canonical" href="${url}">`,`<meta name="description" content="${esc(description)}">`,`<meta name="robots" content="index,follow,max-image-preview:large">`,...Object.entries({'og:type':'website','og:url':url,'og:site_name':'España.es','og:locale':'es_ES','og:title':title,'og:description':description,'og:image':origin+'/'+image,'og:image:width':'1200','og:image:height':'630','og:image:type':'image/png','og:image:alt':alt}).map(([k,v])=>`<meta property="${k}" content="${esc(v)}">`),...Object.entries({'twitter:card':'summary_large_image','twitter:site':'@martinigmzz','twitter:creator':'@martinigmzz','twitter:title':title,'twitter:description':key==='index.html'?'Lo que necesites de la Administración, empieza aquí.':description,'twitter:image':origin+'/'+image,'twitter:image:alt':alt}).map(([k,v])=>`<meta name="${k}" content="${esc(v)}">`)];
+ html=html.replace(/\s*<\/head>/,meta.join('\n')+'\n</head>');await writeFile(file,html);urls.push(url);
+}
+await writeFile('public/robots.txt',`User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${origin}/sitemap.xml\n`);
+await writeFile('public/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(url=>`  <url><loc>${esc(url)}</loc></url>`).join('\n')+'\n</urlset>\n');
+console.log(`SEO: ${urls.length} páginas con canonical y tarjetas X; sitemap y robots generados.`);

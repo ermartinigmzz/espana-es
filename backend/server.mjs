@@ -5,7 +5,7 @@ import {handleChat} from './chat.mjs';
 import {handleFeedback,handleStatus} from './feedback.mjs';
 import {openLocalDatabase} from './local-db.mjs';
 const portArg=process.argv.indexOf('--port'),root=resolve('public'),port=Number(process.env.PORT||(portArg>=0?process.argv[portArg+1]:3000)),env={...process.env,DB:openLocalDatabase()},buckets=new Map();
-const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.ttf':'font/ttf','.json':'application/json; charset=utf-8'};
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.ttf':'font/ttf','.json':'application/json; charset=utf-8','.xml':'application/xml; charset=utf-8','.ico':'image/x-icon'};
 createServer(async(req,res)=>{try{const base=process.env.PUBLIC_ORIGIN||`http://${req.headers.host||'localhost:'+port}`,url=new URL(req.url,base);if(url.pathname.startsWith('/api/')){
  const handler={'/api/chat':handleChat,'/api/feedback':handleFeedback,'/api/status':handleStatus}[url.pathname];if(!handler){res.writeHead(404);res.end();return}
  if(url.pathname==='/api/chat'){const now=Date.now(),ip=req.socket.remoteAddress;let b=buckets.get(ip);if(!b||b.until<now)b={count:0,until:now+60000};buckets.set(ip,b);if(++b.count>8){res.writeHead(429,{'Content-Type':'application/json','Retry-After':'60'});res.end(JSON.stringify({error:'Demasiadas preguntas. Espera un minuto.'}));return}}
