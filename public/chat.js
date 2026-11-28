@@ -21,6 +21,8 @@
   }catch{}
   return null;
  }
+ const SEDE_GENERIC='assets/logos-gub/sede-generica.svg';
+ // Hosts cuyo favicon externo falla (DDG/gstatic 404): siempre local.
  const LOCAL_FAVICONS={
   'aytosalamanca.gob.es':'assets/logos-gub/ayuntamiento-salamanca.png',
   'www.aytosalamanca.gob.es':'assets/logos-gub/ayuntamiento-salamanca.png',
@@ -29,6 +31,19 @@
   'oager.com':'assets/logos-gub/ayuntamiento-salamanca.png',
   'www.oager.com':'assets/logos-gub/ayuntamiento-salamanca.png',
   'oager.net':'assets/logos-gub/ayuntamiento-salamanca.png',
+  'seu.tarragona.cat':SEDE_GENERIC,
+  'www.seu.tarragona.cat':SEDE_GENERIC,
+  'tarragona.cat':SEDE_GENERIC,
+  'seuelectronica.dipta.cat':SEDE_GENERIC,
+  'dipta.cat':SEDE_GENERIC,
+  'seuelectronica.ajuntament.barcelona.cat':SEDE_GENERIC,
+  'ajuntament.barcelona.cat':SEDE_GENERIC,
+  'barcelona.cat':'assets/logos-gub/icon-age.png',
+  'www.barcelona.cat':'assets/logos-gub/icon-age.png',
+  'sede.madrid.es':SEDE_GENERIC,
+  'madrid.es':SEDE_GENERIC,
+  'bilbao.eus':SEDE_GENERIC,
+  'www.bilbao.eus':SEDE_GENERIC,
   'sede.agenciatributaria.gob.es':'assets/logos-gub/AEAT.webp',
   'agenciatributaria.gob.es':'assets/logos-gub/AEAT.webp',
   'sede.dgt.gob.es':'assets/logos-gub/DGT.png',
@@ -40,6 +55,19 @@
   'sede.seg-social.gob.es':'assets/logos-gub/TGSS.png',
   'reforma-digital.es':'assets/reforma-digital.svg'
  };
+ function lookupLocalFavicon(hostname){
+  const full=String(hostname||'').toLowerCase();
+  const host=full.replace(/^www\./,'');
+  if(LOCAL_FAVICONS[full])return LOCAL_FAVICONS[full];
+  if(LOCAL_FAVICONS[host])return LOCAL_FAVICONS[host];
+  for(const [key,path] of Object.entries(LOCAL_FAVICONS)){
+   const bare=key.replace(/^www\./,'');
+   if(host===bare||host.endsWith('.'+bare))return path;
+  }
+  // Sedes .gob.es / .cat / .eus sin mapa: icono local (evita 404 de DDG).
+  if(/\.(gob\.es|cat|eus|spain\.gov)$/i.test(host)||/^(sede|seu|seuelectronica)\./i.test(host))return SEDE_GENERIC;
+  return null;
+ }
  function resolveIcon(href){
   try{
    const url=new URL(href,location.href);
@@ -47,12 +75,11 @@
     if(/\.(svg|png|jpe?g|webp|ico)(\?|$)/i.test(url.pathname))return url.href;
     return new URL('favicon.svg',location.href).href;
    }
-   const host=url.hostname.replace(/^www\./i,'').toLowerCase();
-   const mapped=LOCAL_FAVICONS[url.hostname.toLowerCase()]||LOCAL_FAVICONS[host]||[...Object.entries(LOCAL_FAVICONS)].find(([k])=>host===k.replace(/^www\./,'')||host.endsWith('.'+k.replace(/^www\./,'')))?.[1];
+   const mapped=lookupLocalFavicon(url.hostname);
    if(mapped)return new URL(mapped,location.href).href;
-   if(/reforma-digital\.es$/i.test(host))return new URL('assets/reforma-digital.svg',location.href).href;
-   // DuckDuckGo Icons (https) evita el 404 ruidoso de gstatic/faviconV2 con http.
-   return `https://icons.duckduckgo.com/ip3/${encodeURIComponent(host)}.ico`;
+   if(/reforma-digital\.es$/i.test(url.hostname))return new URL('assets/reforma-digital.svg',location.href).href;
+   // Solo DDG para el resto; onerror cae a favicon.svg sin reintentos.
+   return `https://icons.duckduckgo.com/ip3/${encodeURIComponent(url.hostname.replace(/^www\./i,'').toLowerCase())}.ico`;
   }catch{return new URL('favicon.svg',location.href).href}
  }
  function linkHtml(href,label){

@@ -1083,6 +1083,7 @@
       "scope": "provincial_insular",
       "kind": "sede_o_portal",
       "url": "https://seuelectronica.dipta.cat",
+      "favicon_url": "assets/logos-gub/sede-generica.svg",
       "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
       "verification": "listed_host_not_live_checked"
     },
@@ -1359,7 +1360,7 @@
       "kind": "sede_electronica",
       "url": "https://seu.tarragona.cat",
       "catalog_url": "https://seu.tarragona.cat/sta/CarpetaPublic/doEvent?APP_CODE=STA&PAGE_CODE=CATALOGO",
-      "favicon_url": "https://seu.tarragona.cat",
+      "favicon_url": "assets/logos-gub/sede-generica.svg",
       "source": "https://seu.tarragona.cat/sta/CarpetaPublic/doEvent?APP_CODE=STA&PAGE_CODE=CATALOGO",
       "verification": "live_catalog_read_enabled",
       "catalog_kind": "sta",

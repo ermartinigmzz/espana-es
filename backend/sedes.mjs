@@ -188,6 +188,8 @@ function catalogUrlFor(source,inventory){
 
 function faviconForSource(source){
  if(source.favicon_url){
+  // Rutas locales del sitio (p. ej. assets/logos-gub/…) o URLs https canónicas.
+  if(!/^https?:\/\//i.test(source.favicon_url))return source.favicon_url;
   try{const u=new URL(source.favicon_url);u.protocol='https:';return u.origin}catch{return source.favicon_url}
  }
  try{const u=new URL(source.url);u.protocol='https:';return u.origin}catch{return null}
