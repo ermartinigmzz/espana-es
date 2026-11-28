@@ -35,6 +35,6 @@ export async function handleStatus(request,env={}){
   {name:'Web y propuestas',description:'Páginas informativas y programa de CASA47, Mi Carpeta Ciudadana y ePadrón.',state:'operational'},
   {name:'Buscador de propuestas',description:'Respuestas locales basadas en el programa de este proyecto.',state:'operational'},
   {name:'Enviar opinión',description:feedbackOk?'Recepción y guardado de comentarios del proyecto.':'El buzón no puede confirmar el guardado de comentarios.',state:feedbackOk?'operational':'unavailable'},
-  {name:'Asistente con Grok',description:env.XAI_API_KEY?'Conversación con Grok, propuestas del programa y datos públicos de Reforma Digital.':'Falta el secreto XAI_API_KEY para activar Grok.',state:env.XAI_API_KEY?'operational':'inactive'},
+  {name:'Asistente con Grok',description:env.XAI_API_KEY?'Conversación con Grok, propuestas, inventario de sedes y datos públicos de Reforma Digital.':'Falta el secreto XAI_API_KEY para activar Grok.',state:env.XAI_API_KEY?'operational':'inactive'},
   {name:'Trámites y servicios personales',description:'Las integraciones con las administraciones son una propuesta futura.',state:'inactive'}]});
 }

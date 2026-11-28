@@ -10,7 +10,7 @@ El transporte del navegador (`public/transport.js`) llama a `/api/chat`.
 - **Sin clave**: responde con el corpus local, coincidencias del inventario de sedes (y catálogo de Salamanca si aplica) y la guía de Salamanca (`simulador`).
 - Modelo opcional: `XAI_MODEL` (por defecto `grok-4.7`).
 
-No guardar claves en el repositorio. En Vercel, declara `XAI_API_KEY` en Environment Variables (Production/Preview). Las funciones viven en `/api` (`api/chat.js`). El inventario está incompleto: no scrapear hosts con `listed_host_not_live_checked`.
+No guardar claves en el repositorio. Usa `.env.example` como plantilla. En Vercel, declara `XAI_API_KEY` (y opcionalmente `XAI_MODEL=grok-4.7`) en Environment Variables (Production/Preview) y redespliega. Las funciones viven en `/api` (`api/chat.js`); `vercel.json` incluye `data/` para el inventario. El inventario está incompleto: no scrapear hosts con `listed_host_not_live_checked`.
 
 La conversación permanece en memoria del navegador. Las opiniones van a D1, sin historial del chat. La API valida origen y mensajes y limita peticiones por instancia.
 

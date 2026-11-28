@@ -1314,7 +1314,33 @@
         "Ayto Salamanca",
         "empadronamiento Salamanca"
       ]
+    },
+    {
+      "name": "OAGER (Ayuntamiento de Salamanca · recaudación)",
+      "scope": "municipal",
+      "kind": "organismo_recaudacion",
+      "url": "https://www.oager.com/",
+      "sede_url": "https://oager.net",
+      "related_urls": [
+        "https://www.oager.com/ciudadano/calendario-tributo.aspx",
+        "https://www.oager.com/oficinavirtual/autoliquidaciones.aspx?ID=35",
+        "https://www.oager.com/contenidos.aspx?ID=174",
+        "https://oager.net/Private/PagoCarta"
+      ],
+      "source": "https://www.oager.com/",
+      "verification": "source_page_found",
+      "aliases": [
+        "OAGER",
+        "O.A.G.E.R.",
+        "Organismo Autónomo de Gestión Económica y Recaudación",
+        "recaudación Salamanca",
+        "impuestos Salamanca",
+        "IBI Salamanca",
+        "plusvalía Salamanca",
+        "pago a la carta Salamanca",
+        "tributos Salamanca"
+      ]
     }
   ],
-  "notes_repo": "Inventario incompleto. Solo las fuentes con verification=live_catalog_read_enabled se leen en vivo; el resto se ofrece como enlace atribuido sin scraping."
+  "notes_repo": "Inventario incompleto. Solo las fuentes con verification=live_catalog_read_enabled se leen en vivo; el resto se ofrece como enlace atribuido sin scraping. OAGER se enlaza (portal + sede) sin scrapear áreas privadas."
 }

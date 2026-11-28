@@ -49,7 +49,8 @@ function stripHtml(html){
 function wantsSedes(question){
  const q=normalize(question);
  return /\b(sede|sedes|portal|portales|tramite|tramites|procedimiento|procedimientos|catalogo|ayuntamiento|diputacion|administracion electronica|carpeta ciudadana|donde tramit|donde presentar|organismo|ministerio)\b/.test(q)
-  ||/\b(aeat|dgt|sepe|inss|seguridad social|catastro|boe|fnmt|imserso)\b/.test(q)
+  ||/\b(aeat|dgt|sepe|inss|seguridad social|catastro|boe|fnmt|imserso|oager)\b/.test(q)
+  ||/\b(recaudacion|impuestos?|tributos?|ibi|plusvalia|autoliquidacion|pago a la carta)\b/.test(q)
   ||/\bsalamanca\b/.test(q);
 }
 
@@ -58,8 +59,15 @@ export function prefersOfficialSedes(question){
  const q=normalize(question);
  if(/\b(propone|propuesta|casa\s?47|epadron|mi carpeta)\b/.test(q))return false;
  return /\b(sede electronica|sedes electronicas|catalogo|donde tramit|donde presentar)\b/.test(q)
-  ||(/\bsede\b/.test(q)&&/\b(aeat|dgt|sepe|inss|seguridad social|catastro|boe|fnmt|imserso|salamanca|ayuntamiento)\b/.test(q))
-  ||(/\bsalamanca\b/.test(q)&&/\b(tramite|tramites|catalogo|procedimiento|ayuntamiento|empadron|padron|volante)\b/.test(q));
+  ||(/\bsede\b/.test(q)&&/\b(aeat|dgt|sepe|inss|seguridad social|catastro|boe|fnmt|imserso|salamanca|ayuntamiento|oager)\b/.test(q))
+  ||/\boager\b/.test(q)
+  ||(/\bsalamanca\b/.test(q)&&/\b(tramite|tramites|catalogo|procedimiento|ayuntamiento|empadron|padron|volante|recaudacion|impuesto|tributo|ibi|plusvalia)\b/.test(q));
+}
+
+function wantsOager(question){
+ const q=normalize(question);
+ return /\boager\b/.test(q)
+  ||(/\bsalamanca\b/.test(q)&&/\b(recaudacion|impuestos?|tributos?|ibi|plusvalia|autoliquidacion|pago a la carta|o\.?a\.?g\.?e\.?r)\b/.test(q));
 }
 
 function scoreSource(source,queryTokens,raw){
@@ -219,6 +227,12 @@ export async function gatherSedesContext(question,fetcher=fetch,signal){
  const parts=[];
  const sources=[];
 
+ // Si la pregunta es de recaudación/OAGER y no entró por score, forzar la entrada del inventario.
+ if(wantsOager(question)){
+  const oager=(inventory.sources||[]).find(s=>/oager/i.test(s.name)||/oager\.com/i.test(s.url));
+  if(oager&&!matches.some(s=>s.url===oager.url))matches.unshift(oager);
+ }
+
  if(matches.length){
   parts.push('### Sedes / portales coincidentes (inventario)\n'+
    'Aviso: el inventario está incompleto y la mayoría de hosts no están validados en vivo. Se ofrecen enlaces atribuidos, no un trámite ejecutado.\n'+
@@ -227,8 +241,29 @@ export async function gatherSedesContext(question,fetcher=fetch,signal){
     const catalog=catalogUrlFor(s,inventory);
     sources.push({title:`${s.name} · sede/portal`,url:s.url});
     if(catalog)sources.push({title:`${s.name} · catálogo`,url:catalog});
-    return `- ${s.name} (${s.scope||'n/d'}, ${s.kind||'n/d'})\n  URL: ${s.url}\n  Verificación: ${verify}${catalog?`\n  Catálogo: ${catalog}`:''}\n  Fuente del inventario: ${s.source||'n/d'}`;
+    if(s.sede_url)sources.push({title:`${s.name} · sede electrónica`,url:s.sede_url});
+    for(const rel of s.related_urls||[])sources.push({title:`${s.name} · recurso`,url:rel});
+    const related=(s.related_urls||[]).length?`\n  Recursos públicos: ${(s.related_urls||[]).join(' | ')}`:'';
+    const sede=s.sede_url?`\n  Sede electrónica: ${s.sede_url}`:'';
+    return `- ${s.name} (${s.scope||'n/d'}, ${s.kind||'n/d'})\n  URL: ${s.url}\n  Verificación: ${verify}${catalog?`\n  Catálogo: ${catalog}`:''}${sede}${related}\n  Fuente del inventario: ${s.source||'n/d'}`;
    }).join('\n'));
+ }
+
+ if(wantsOager(question)){
+  parts.push('### OAGER · recaudación (Ayuntamiento de Salamanca)\n'+
+   'Organismo Autónomo de Gestión Económica y Recaudación. Portal público: https://www.oager.com/\n'+
+   'Sede electrónica (trámites con certificado / ventanilla): https://oager.net\n'+
+   'Enlaces públicos útiles (sin presentar el trámite desde España.es):\n'+
+   '- Calendario del contribuyente: https://www.oager.com/ciudadano/calendario-tributo.aspx\n'+
+   '- Autoliquidaciones: https://www.oager.com/oficinavirtual/autoliquidaciones.aspx?ID=35\n'+
+   '- Formularios: https://www.oager.com/contenidos.aspx?ID=174\n'+
+   '- Pago a la Carta: https://oager.net/Private/PagoCarta\n'+
+   'No scrapear áreas privadas ni pedir datos fiscales. Remite a OAGER o al Ayuntamiento.');
+  sources.push(
+   {title:'OAGER · portal',url:'https://www.oager.com/'},
+   {title:'OAGER · sede electrónica',url:'https://oager.net'},
+   {title:'OAGER · calendario del contribuyente',url:'https://www.oager.com/ciudadano/calendario-tributo.aspx'}
+  );
  }
 
  if(wantsSalamancaCatalog(question,matches)){
@@ -271,4 +306,4 @@ export async function gatherSedesContext(question,fetcher=fetch,signal){
  return {text:parts.join('\n\n')+disclaimer,sources:unique.slice(0,12)};
 }
 
-export {loadInventory,matchInventory,wantsSedes,wantsSalamancaCatalog};
+export {loadInventory,matchInventory,wantsSedes,wantsSalamancaCatalog,wantsOager};

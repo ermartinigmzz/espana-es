@@ -5,7 +5,7 @@
   "functions": {
     "api/chat.js": {
       "maxDuration": 60,
-      "includeFiles": "{backend/**,public/proposals.js}"
+      "includeFiles": "{backend/**,public/proposals.js,data/**}"
     },
     "api/status.js": {
       "includeFiles": "backend/**"

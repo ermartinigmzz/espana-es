@@ -6,7 +6,7 @@ Incluye las propuestas de Alex Martín para CASA47, Mi Carpeta Ciudadana y ePadr
 
 ## Ejecutar y comprobar
 
-Requiere Node.js 24 o superior (SQLite integrado). No necesita instalar dependencias de terceros.
+Requiere Node.js 22 o superior en local (SQLite integrado via `node:sqlite`). En Vercel basta Node 20+. No necesita instalar dependencias de terceros.
 
 ```sh
 git clone https://github.com/ermartinigmzz/espana-es.git
@@ -48,14 +48,18 @@ El buscador llama a `/api/chat`. Con el secreto `XAI_API_KEY` responde con Grok,
 
 ## Despliegue en Vercel
 
-El directorio `public/` es la web estática y `api/` las funciones serverless (`/api/chat`, `/api/status`, `/api/feedback`).
+Sitio en producción: https://espana-es.vercel.app
+
+El directorio `public/` es la web estática y `api/` las funciones serverless (`/api/chat`, `/api/status`, `/api/feedback`). La función de chat incluye `backend/`, `public/proposals.js` y `data/` (inventario de sedes).
 
 1. Importa el repositorio en Vercel (root del repo, no un subdirectorio).
-2. En **Settings → Environment Variables** añade `XAI_API_KEY` (Production y Preview).
-3. Opcional: `XAI_MODEL` (por defecto `grok-4.7`).
-4. Redesplega. Comprueba `POST /api/chat` (debe devolver NDJSON, no 404).
+2. En **Settings → Environment Variables** añade `XAI_API_KEY` (Production y Preview). Plantilla: `.env.example`.
+3. Opcional: `XAI_MODEL=grok-4.7` (ese es el valor por defecto si no lo defines).
+4. Redesplega tras cambiar variables. Comprueba:
+   - `GET /api/status` → el servicio «Asistente con Grok» en `operational` si la clave está.
+   - `POST /api/chat` con `{"messages":[{"role":"user","content":"¿Qué propone CASA47?"}]}` → NDJSON con `intent`/`delta`/`done` (no 404 ni solo el error de conexión).
 
-Sin `XAI_API_KEY` en Vercel el endpoint sigue existiendo y responde con el corpus local.
+Sin `XAI_API_KEY` en Vercel el endpoint sigue existiendo y responde con el corpus local + inventario de sedes.
 
 ## Guardar cambios
 
