@@ -40,6 +40,8 @@ html[data-theme=dark]{color-scheme:dark;--page:#0b0d10;--ink:#f4f4f2;--muted:#a4
 .chat-message.assistant:not(.chat-wait) .chat-body{padding:4px 2px 0}
 .chat-message-error .chat-body{color:var(--red)}
 .chat-notice{margin:14px 0 0;padding:10px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--line) 80%,#c9a227);background:color-mix(in srgb,var(--surface) 88%,#c9a227);color:var(--ink);font-size:13px;line-height:1.5}
+.chat-cache-hint{margin:10px 0 0;color:var(--muted);font-size:12px;line-height:1.4;letter-spacing:.01em;opacity:.85}
+.chat-from-cache .chat-cache-hint{opacity:.9}
 .chat-intent{margin:0 0 14px;color:var(--ink);font-size:15px;line-height:1.65;font-weight:500}
 .chat-thinking{display:flex;align-items:center;gap:10px;margin:0 0 12px}
 .chat-thinking-label{margin:0;color:var(--muted);font-size:13px;font-weight:500;letter-spacing:.01em}
