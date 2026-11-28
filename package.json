@@ -8,6 +8,6 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "dev": "node backend/server.mjs",
-    "test": "node tests/proposals.mjs && node tests/chat-grok.mjs && node tests/sedes.mjs && node tests/official-search.mjs && node tests/chat-sources.mjs && node tests/vercel-api.mjs && node --test tests/feedback.mjs"
+    "test": "node tests/proposals.mjs && node tests/chat-grok.mjs && node tests/sedes.mjs && node tests/official-search.mjs && node tests/chat-sources.mjs && node tests/response-cache.mjs && node tests/vercel-api.mjs && node --test tests/feedback.mjs"
   }
 }

@@ -99,6 +99,22 @@ En `public/proposals.js`, añade el grupo a `groups` con `title`, `url`, `logo`,
 ## Buzón Supabase
 La función `espana-feedback` del proyecto mgzsocial guarda opiniones con RLS y sin lectura pública. Sites usa FEEDBACK_STORAGE=supabase; los adaptadores Vercel lo seleccionan automáticamente. La clave de acceso se guarda únicamente en el entorno con SUPABASE_FEEDBACK_ANON_KEY. En Vercel debe añadirse esta variable desde el panel y volver a desplegar. La clave administrativa solo existe en el entorno de la Edge Function. Las notificaciones pendientes se procesan mediante la automatización Gmail autorizada.
 
+## Caché de respuestas (Supabase mgzsocial)
+
+Para acelerar preguntas repetidas, el backend guarda respuestas live completas en la tabla `espana_chat_cache` del proyecto **mgzsocial** (org MGZ Corporative) y las reutiliza si el hit tiene menos de 48 h y no es una consulta volátil (p. ej. retrasos «hoy», PVPC).
+
+### Configurar
+
+1. En el [dashboard de Supabase](https://supabase.com/dashboard/project/vwejghgsnibjbqkuhklv) (mgzsocial), ejecuta el SQL de `db/espana-chat-cache.sql` (ya aplicado si usaste la migración del agente).
+2. En Vercel → Settings → Environment Variables (Production y Preview):
+   - `SUPABASE_URL` = `https://vwejghgsnibjbqkuhklv.supabase.co`
+   - `SUPABASE_SERVICE_ROLE_KEY` = clave **service_role** del proyecto (Settings → API). Nunca la expongas al navegador ni la subas a git.
+3. Redesplega. Sin estas variables el chat sigue el flujo live (preview → búsqueda) y usa un mock en memoria solo en el proceso local.
+
+La UI muestra una etiqueta discreta «Respuesta reciente» cuando sirve caché. Un miss no cambia el comportamiento.
+
+Plantilla local: `.env.example`. SQL: `db/espana-chat-cache.sql`.
+
 
 ## Fuentes municipales y búsqueda de procedimientos
 El índice territorial incorpora los 8.132 municipios del nomenclátor INE a 1 de enero de 2026, con provincia y código INE. No implica que se hayan verificado 8.132 sedes ni sus requisitos. Se conserva la URL de procedencia, fecha y SHA-256 del XLSX. Para actualizarlo: `python scripts/refresh-municipalities.py [URL_XLSX_OFICIAL_INE]`. La actualización valida las 52 provincias, el tamaño y códigos únicos antes de sustituir los datos. No deriva códigos DIR3 ni fabrica dominios municipales.
