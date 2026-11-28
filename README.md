@@ -34,14 +34,15 @@ La compilación genera `dist/server/index.js`, un Worker con los recursos incorp
 | `public/proposals.js` | Propuestas y recuperación de respuestas |
 | `public/proposals-ui.js` | Medidas desplegables y vista de Mi Carpeta Ciudadana |
 | `public/chat.js` | Interfaz de conversación |
-| `public/transport.js` | Buscador local y guía de demostración |
+| `public/transport.js` | Cliente de `/api/chat` |
 | `public/assets/` | Fotos, logotipos y fuentes locales |
-| `backend/` | Servidor de desarrollo y API de demostración |
+| `backend/` | Servidor, Grok, propuestas y Reforma Digital |
 | `scripts/build.mjs` | Compilación para Sites |
 | `tests/` | Pruebas de propuestas, API, persistencia e idempotencia |
 | `drizzle/` | Migraciones de la base de opiniones |
+| `.cursor/mcp.json` | Servidores MCP de Reforma Digital (Cursor Desktop) |
 
-El buscador utiliza contenido preparado y cita las medidas del proyecto. La consulta general con IA está inactiva. No introducir claves API en los archivos; antes de activar una integración real hay que revisar el transporte y los textos de privacidad.
+El buscador llama a `/api/chat`. Con el secreto `XAI_API_KEY` responde con Grok, el programa propuesto y datos públicos de Reforma Digital. Sin clave, usa el corpus local y la guía de Salamanca. No introducir claves en los archivos.
 
 ## Guardar cambios
 

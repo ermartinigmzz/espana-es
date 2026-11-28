@@ -2,10 +2,18 @@
 
 `node scripts/build.mjs` genera el Worker de Sites con sus recursos en `dist/server/index.js`. `npm run dev` sirve el proyecto para desarrollo y admite el puerto que proporciona Sites Preview.
 
-El transporte activo del navegador (`public/transport.js`) usa el corpus compartido `public/proposals.js` para responder sobre CASA47, Mi Carpeta Ciudadana y ePadrón. No llama a OpenAI. La API `/api/chat` también usa este corpus y conserva la simulación de Salamanca como demostración. Las medidas se identifican como propuestas y enlazan a sus secciones.
+## Chat
 
-La conversación permanece en memoria. La preferencia de apariencia se guarda en el navegador. Las opiniones enviadas de forma explícita se conservan en D1, por separado y sin historial del chat. La ruta de API valida origen y mensajes y limita las peticiones por instancia; no es una cuota global.
+El transporte del navegador (`public/transport.js`) llama a `/api/chat`.
 
-El código de conexión futura a OpenAI permanece inactivo después del retorno de demostración en `backend/chat.mjs`; no basta con añadir una clave para activarlo. Antes de activarlo se debe integrar el programa con su atribución, diferenciarlo de las fuentes oficiales vigentes y actualizar los textos de privacidad y términos. No guardar claves en el repositorio.
+- **Con `XAI_API_KEY`**: el servidor consulta Grok (`api.x.ai`), inyecta el corpus de propuestas (`public/proposals.js`) cuando encaja la pregunta y, si procede, datos públicos de [Reforma Digital](https://reforma-digital.es/developers/mcp.md) (Instinct HTTP, sin clave).
+- **Sin clave**: responde con el corpus local y la guía de Salamanca (`simulador`).
+- Modelo opcional: `XAI_MODEL` (por defecto `grok-3-mini`).
 
-Validación del corpus, API y buzón: `npm test`. Consulta `db/README.md` para el esquema y las migraciones.
+No guardar claves en el repositorio. En Cursor, declara `XAI_API_KEY` como secreto de la app.
+
+La conversación permanece en memoria del navegador. Las opiniones van a D1, sin historial del chat. La API valida origen y mensajes y limita peticiones por instancia.
+
+## Validación
+
+`npm test` comprueba corpus, API y buzón. Consulta `db/README.md` para el esquema.

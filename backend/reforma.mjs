@@ -1,0 +1,56 @@
+/** Solo lectura vía Instinct HTTP de Reforma Digital (sin clave). */
+const BASE='https://reforma-digital.es/mcp';
+const CITIES=['Madrid','Barcelona','Valencia','Sevilla','Zaragoza','Málaga','Malaga','Murcia','Palma','Las Palmas','Bilbao','Alicante','Córdoba','Cordoba','Valladolid','Vigo','Gijón','Gijon','Hospitalet','Vitoria','Granada','Elche','Oviedo','Badalona','Cartagena','Terrassa','Jerez','Sabadell','Móstoles','Mostoles','Alcalá','Alcala','Pamplona','Fuenlabrada','Almería','Almeria','Leganés','Leganes','Santander','Castellón','Castellon','Burgos','Albacete','Getafe','Salamanca','Huelva','Logroño','Logrono','Badajoz','San Sebastián','Donostia','León','Leon','Tarragona','Cádiz','Cadiz','Lleida','Marbella','Santa Cruz','Mataró','Mataro','Dos Hermanas','Torrejón','Torrejon','Parla','Algeciras','León','Jaén','Jaen','Ourense','Reus','Girona','Lugo','Santiago','Cáceres','Caceres','Toledo','Guadalajara','Ávila','Avila','Segovia','Cuenca','Soria','Palencia','Zamora','Pontevedra','Ferrol'];
+
+function yesterday(){const d=new Date();d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10)}
+function pickCity(text){
+ const raw=text||'';
+ for(const city of CITIES){if(new RegExp(`\\b${city.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}\\b`,'i').test(raw))return city}
+ return null;
+}
+async function getJson(path,params={},fetcher=fetch,signal){
+ const url=new URL(BASE+path);
+ for(const [k,v] of Object.entries(params))if(v!=null&&v!=='')url.searchParams.set(k,String(v));
+ const ctrl=new AbortController();
+ const timer=setTimeout(()=>ctrl.abort(),12000);
+ if(signal){if(signal.aborted)ctrl.abort();else signal.addEventListener('abort',()=>ctrl.abort(),{once:true})}
+ try{
+  const res=await fetcher(url,{headers:{Accept:'application/json,text/plain','User-Agent':'Espana.es/1.0'},signal:ctrl.signal});
+  const text=await res.text();
+  if(!res.ok)return {ok:false,error:`${res.status}`,path};
+  let data;try{data=JSON.parse(text)}catch{data=text}
+  return {ok:true,path,url:url.href,data};
+ }catch(err){return {ok:false,error:err.name==='AbortError'?'timeout':String(err.message||err),path}}
+ finally{clearTimeout(timer)}
+}
+function clip(value,max=3500){const s=typeof value==='string'?value:JSON.stringify(value);return s.length>max?s.slice(0,max)+'…':s}
+
+/** Selecciona hasta 2 consultas públicas relevantes al mensaje. */
+export async function gatherReformaContext(question,fetcher=fetch,signal){
+ const q=(question||'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+ const city=pickCity(question);
+ const jobs=[];
+ const push=(label,path,params,source)=>(jobs.length<3)&&jobs.push({label,path,params,source});
+
+ if(/\b(pvpc|precio de la luz|precio luz|electricidad|kwh)\b/.test(q))push('Precio de la luz (PVPC)','/red-electrica/precio_luz',{},{title:'Red Eléctrica · PVPC',url:'https://reforma-digital.es'});
+ if(/\b(alquiler|renta media|serpavi|precio del alquiler)\b/.test(q))push('Alquiler SERPAVI','/serpavi/buscar_municipio',{nombre:city||'Madrid'},{title:'SERPAVI · índice de alquiler',url:'https://reforma-digital.es'});
+ if(/\b(boe|real decreto|bolet[ií]n oficial|ley vigente|normativa)\b/.test(q))push('Sumario BOE','/boe/sumario_boe',{fecha:yesterday()},{title:'BOE · sumario',url:'https://www.boe.es'});
+ if(/\b(ipc|inflacion|paro|poblacion|ine|empleo)\b/.test(q))push('INE','/ine/buscar_operacion',{q:/\bipc\b/.test(q)?'IPC':/\bparo\b/.test(q)?'paro':'población'},{title:'INE',url:'https://www.ine.es'});
+ if(/\b(renfe|ave|cercanias|retraso(s)? de tren|trenes con retraso)\b/.test(q))push('Retrasos Renfe','/renfe/list_delays',{},{title:'Renfe · retrasos',url:'https://reforma-digital.es'});
+ if(/\b(trafico|retenci[oó]n|accidente|dgt|atasco)\b/.test(q))push('Tráfico DGT','/trafico/buscar_incidencias',{provincia:city||'Madrid',limite:8},{title:'DGT · incidencias',url:'https://reforma-digital.es'});
+ if(/\b(subvenci[oó]n|subvenciones|ayuda(s)? p[uú]blica|convocatoria)\b/.test(q))push('Subvenciones','/subvenciones/buscar_convocatorias',{texto:/\bvivienda\b/.test(q)?'vivienda':(/\bempleo\b/.test(q)?'empleo':'ayuda'),abiertas:'true'},{title:'Subvenciones · BDNS',url:'https://reforma-digital.es'});
+ if(/\b(licitaci[oó]n|contrato p[uú]blico|contrataci[oó]n)\b/.test(q))push('Licitaciones','/contratacion/buscar_licitaciones',{texto:/\bvivienda\b/.test(q)?'vivienda':'obra',limite:5},{title:'Contratación del Sector Público',url:'https://reforma-digital.es'});
+ if(/\b(presupuesto(s)? (del )?estado|pge|igae)\b/.test(q))push('Presupuestos','/presupuestos/resumen_presupuesto',{},{title:'Presupuestos Generales del Estado',url:'https://reforma-digital.es'});
+ if(/\b(gasolina|diesel|gas[oó]leo|carburante|gasolinera)\b/.test(q))push('Carburantes','/carburantes/buscar_municipio',{nombre:city||'Madrid'},{title:'Precios de carburantes',url:'https://reforma-digital.es'});
+ if(/\b(votaci[oó]n|congreso|diputad|pleno)\b/.test(q))push('Congreso','/congreso/buscar_votaciones',{q:/\bvivienda\b/.test(q)?'vivienda':(/\bsanidad\b/.test(q)?'sanidad':'ley'),limite:5},{title:'Congreso · Escaño Abierto',url:'https://reforma-digital.es'});
+ if(/\b(ayuntamiento|deuda municipal|pago a proveedores|sueldo alcalde)\b/.test(q))push('Municipios','/municipios/clasificacion',{municipio:city||'Madrid'},{title:'Ayuntamientos',url:'https://reforma-digital.es'});
+ if(/\b(borme|registro mercantil|constituci[oó]n de empresa)\b/.test(q))push('BORME','/borme/sumario_borme',{fecha:yesterday()},{title:'BORME',url:'https://www.boe.es'});
+
+ if(!jobs.length)return null;
+ const results=await Promise.all(jobs.slice(0,2).map(j=>getJson(j.path,j.params,fetcher,signal).then(r=>({...j,...r}))));
+ const ok=results.filter(r=>r.ok);
+ if(!ok.length)return null;
+ const text=ok.map(r=>`### ${r.label}\nFuente: ${r.source.title}\n${clip(r.data)}`).join('\n\n');
+ const sources=ok.map(r=>({title:r.source.title,url:r.source.url}));
+ return {text,sources};
+}

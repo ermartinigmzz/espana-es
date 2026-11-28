@@ -4,7 +4,7 @@ export async function* simulateChat({messages,signal}){
  const text=messages.at(-1)?.content||'';
  if(!/\bsimulador\b/i.test(text)&&globalThis.EspanaPropuestas.retrieve(messages)){yield* globalThis.EspanaPropuestas.answer({messages,signal});return;}
  if(!/\bsimulador\b/i.test(text)){
-  yield {type:'delta',text:'Puedo explicarte las propuestas de CASA47, Mi Carpeta Ciudadana y ePadrón. Prueba «¿Qué propone CASA47?» o escribe «simulador» para explorar la guía de Salamanca. La consulta general con IA todavía no está conectada.'};return;
+  yield {type:'delta',text:'Puedo explicarte las propuestas de CASA47, Mi Carpeta Ciudadana y ePadrón. Prueba «¿Qué propone CASA47?» o escribe «simulador» para explorar la guía de Salamanca. Para activar la conversación general con Grok, configura el secreto XAI_API_KEY en el servidor.'};return;
  }
  yield {type:'identity',name:'Ayuntamiento de Salamanca · Simulador',logo:'assets/logos-gub/ayuntamiento-salamanca.png'};
  yield {type:'status',text:'Preparando la guía de demostración…'};
