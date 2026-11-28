@@ -56,3 +56,5 @@ html[data-theme=dark]{color-scheme:dark;--page:#0b0d10;--ink:#f4f4f2;--muted:#a4
 @media(prefers-reduced-motion:reduce){.orbit-particle{display:none}}
 
 .page-hero .title-flag{transform:translateY(-.18em)}
+
+.welfare>a{display:block;flex:none;border-radius:8px}.welfare>a:focus-visible{outline-offset:6px}.welfare>a img{width:105px;height:auto}
