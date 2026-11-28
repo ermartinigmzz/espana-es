@@ -1,7 +1,35 @@
 import {simulateChat} from './simulator.mjs';
 import {gatherReformaContext,reformaLikely,REFORMA_LOGO,REFORMA_STATUS} from './reforma.mjs';
 import {gatherSedesContext,prefersOfficialSedes} from './sedes.mjs';
-import {cacheAgeLabel,lookupCachedResponse,upsertCachedResponse} from './response-cache.mjs';
+import {cacheAgeLabel,isCacheableAnswer,lookupCachedResponse,upsertCachedResponse} from './response-cache.mjs';
+
+/** Persistencia tras cualquier respuesta usable; no depende del AbortSignal del cliente. */
+async function persistUsableAnswer(env,{question,response,sources=[],intent=null},fetcher){
+ if(!isCacheableAnswer(response,sources)){
+  console.error(JSON.stringify({
+   event:'chat_cache_upsert_skip',
+   reason:'not_usable',
+   answer_len:typeof response==='string'?response.trim().length:0
+  }));
+  return {ok:false,reason:'not_usable'};
+ }
+ try{
+  const saved=await upsertCachedResponse(env,{question,response,sources,intent},{fetcher});
+  if(!saved?.ok){
+   console.error(JSON.stringify({
+    event:'chat_cache_upsert_result',
+    ok:false,
+    reason:saved?.reason||'unknown',
+    status:saved?.status||null,
+    query_hash:saved?.query_hash||null
+   }));
+  }
+  return saved;
+ }catch(err){
+  console.error(JSON.stringify({event:'chat_cache_upsert_exception',name:err?.name,message:String(err?.message||'').slice(0,160)}));
+  return {ok:false,reason:'exception'};
+ }
+}
 
 const instructions=`Eres el asistente de España.es, un proyecto independiente de Alex Martín que no pertenece al Gobierno de España ni sustituye sedes oficiales.
 
@@ -60,7 +88,6 @@ function streamCachedHit(hit,signal){
    emit({type:'status',text:'Respuesta reciente reutilizada…'});
    emit({type:'delta',text:hit.response});
    if(hit.sources?.length)emit({type:'sources',sources:hit.sources});
-   emit({type:'notice',text:'Respuesta reciente (caché).'});
    emit({type:'done'});
    controller.close();
   }catch(error){controller.error(error)}
@@ -138,6 +165,8 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
   const webSources=new Map();
   let reforma=null;
   try{
+   // Miss explícito para UX (hit ya emite cache:true vía streamCachedHit).
+   emit({type:'cache',hit:false});
    const proceduralEarly=isAdministrativeProcedure(question);
    // Preview local rápido (NO es la respuesta final).
    emit({type:'thinking',step:'preview',text:'Vista previa rápida del inventario…'});
@@ -243,8 +272,17 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
    if(!receivedText){
     // Último recurso: solo datos YA obtenidos en vivo (Reforma), nunca catálogo local fingido.
     if(reforma?.text){
-     emit({type:'delta',text:'## Datos obtenidos en vivo\n\n'+reforma.text+'\n\n'});
-     finishSources(emit,{proposal,sedes:null,reforma,webSources});
+     const reformaAnswer='## Datos obtenidos en vivo\n\n'+reforma.text+'\n\n';
+     emit({type:'delta',text:reformaAnswer});
+     const reformaSources=[...(reforma?.sources||[]),...webSources.values()];
+     const uniqueReforma=[...new Map(reformaSources.map(s=>[s.url,{...s,title:/^\d+$/.test(s.title||'')?new URL(s.url,'https://example.test').hostname:s.title}])).values()];
+     if(uniqueReforma.length)emit({type:'sources',sources:uniqueReforma});
+     await persistUsableAnswer(env,{
+      question,
+      response:reformaAnswer,
+      sources:uniqueReforma,
+      intent:buildIntent({willFetch,proposalTitle,sedes,officialSedes})
+     },fetcher);
      emit({type:'done'});
      controller.close();
      return;
@@ -263,12 +301,7 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
    const intentText=buildIntent({willFetch,proposalTitle,sedes,officialSedes});
    // Persistencia independiente del AbortSignal del cliente: si el navegador cierra el
    // stream tras el texto, el write a Supabase debe completarse igual.
-   try{
-    const saved=await upsertCachedResponse(env,{question,response:answerText,sources:uniqueFinal,intent:intentText},{fetcher});
-    if(!saved?.ok)console.error(JSON.stringify({event:'chat_cache_upsert_result',ok:false,reason:saved?.reason||'unknown',status:saved?.status||null}));
-   }catch(err){
-    console.error(JSON.stringify({event:'chat_cache_upsert_exception',name:err?.name,message:String(err?.message||'').slice(0,160)}));
-   }
+   await persistUsableAnswer(env,{question,response:answerText,sources:uniqueFinal,intent:intentText},fetcher);
    emit({type:'done'});
    controller.close();
   }catch(error){
@@ -276,8 +309,11 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
    try{
     if(signal?.aborted&&!receivedText){controller.close();return}
     if(receivedText){
-     // Parcial YA buscado en vivo: cerrar con eso, sin relleno local.
+     // Parcial YA buscado en vivo: cerrar con eso y persistir si es usable.
+     const partialSources=[...(proposal?.sources||[]),...(sedes?.sources||[]),...(reforma?.sources||[]),...webSources.values()];
+     const uniquePartial=[...new Map(partialSources.map(s=>[s.url,{...s,title:/^\d+$/.test(s.title||'')?new URL(s.url,'https://example.test').hostname:s.title}])).values()];
      finishSources(emit,{proposal,sedes,reforma:null,webSources});
+     await persistUsableAnswer(env,{question,response:answerText,sources:uniquePartial,intent:null},fetcher);
      emit({type:'done'});
      controller.close();
      return;
@@ -308,7 +344,10 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
      console.error(JSON.stringify({event:'xai_retry_failed',name:err2?.name,message:String(err2?.message||'').slice(0,200)}));
     }
     if(receivedText){
+     const retrySources=[...(proposal?.sources||[]),...(sedes?.sources||[]),...webSources.values()];
+     const uniqueRetry=[...new Map(retrySources.map(s=>[s.url,{...s,title:/^\d+$/.test(s.title||'')?new URL(s.url,'https://example.test').hostname:s.title}])).values()];
      finishSources(emit,{proposal,sedes,reforma:null,webSources});
+     await persistUsableAnswer(env,{question,response:answerText,sources:uniqueRetry,intent:null},fetcher);
      emit({type:'done'});
      controller.close();
      return;

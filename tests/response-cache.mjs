@@ -3,6 +3,7 @@ import {
  CACHE_TTL_DAYS_DEFAULT,
  CACHE_TTL_MS,
  cacheConfigured,
+ cacheSkipReason,
  cacheStatus,
  clearMemoryCache,
  decideCacheRow,
@@ -25,7 +26,13 @@ clearMemoryCache();
 
 assert.equal(normalizeQuery('  ¿Qué propone CASA47?  '), 'que propone casa47');
 assert.ok(isVolatileQuery('¿Hay retrasos de Renfe hoy?'));
+assert.ok(isVolatileQuery('¿Cuál es el PVPC ahora?'));
+assert.ok(isVolatileQuery('precio de la luz hoy'));
 assert.equal(isVolatileQuery('¿Qué propone CASA47?'), false);
+assert.equal(isVolatileQuery('¿Puedo renovar el pasaporte ahora?'), false,'«ahora» solo no es volátil');
+assert.equal(isVolatileQuery('¿Qué dice el programa del euro digital?'), false,'«euro» solo no es volátil');
+assert.equal(isVolatileQuery('trámites que puedo hacer hoy online'), false);
+assert.equal(cacheSkipReason('¿Hay retrasos de Renfe hoy?','Respuesta larga suficiente para cachear '.repeat(3)),'volatile');
 assert.equal(requiresSupabaseCache({VERCEL:'1'}), true);
 assert.equal(requiresSupabaseCache({NODE_ENV:'production'}), true);
 assert.equal(requiresSupabaseCache({VERCEL:'1',ESPANA_CACHE_ALLOW_MEMORY:'1'}), false);
@@ -84,9 +91,10 @@ assert.equal(blocked.ok,false);
 assert.equal(blocked.reason,'unconfigured');
 assert.equal(await lookupCachedResponse({VERCEL:'1'},q),null);
 
-// REST mock: schema-aligned upsert + lookup
+// REST mock: schema-aligned upsert + lookup + reintentos
 clearMemoryCache();
 const store=new Map();
+let postFailsLeft=2;
 const supabaseEnv={SUPABASE_URL:'https://vwejghgsnibjbqkuhklv.supabase.co',SUPABASE_SERVICE_ROLE_KEY:'test-service-role',VERCEL:'1'};
 const restFetcher=async(url,{method='GET',body,headers}={})=>{
  const u=new URL(url);
@@ -96,6 +104,10 @@ const restFetcher=async(url,{method='GET',body,headers}={})=>{
  if(method==='POST'){
   assert.match(u.search,/on_conflict=query_hash/);
   assert.match(headers.Prefer,/merge-duplicates/);
+  if(postFailsLeft>0){
+   postFailsLeft--;
+   return new Response(JSON.stringify({message:'temporary'}),{status:503});
+  }
   const row=JSON.parse(body);
   assert.equal(typeof row.query_hash,'string');
   assert.equal(typeof row.query_normalized,'string');
@@ -122,6 +134,8 @@ const restFetcher=async(url,{method='GET',body,headers}={})=>{
 const restSaved=await upsertCachedResponse(supabaseEnv,{question:q,response:longAnswer,sources:[{title:'CASA47',url:'https://example.test/casa47'}],intent:'intent'},{fetcher:restFetcher});
 assert.equal(restSaved.ok,true);
 assert.equal(restSaved.from,'supabase');
+assert.equal(restSaved.attempt,3,'reintentos tras 2×503');
+assert.equal(postFailsLeft,0);
 const restHit=await lookupCachedResponse(supabaseEnv,q,{fetcher:restFetcher});
 assert.ok(restHit);
 assert.equal(restHit.from,'supabase');
@@ -165,7 +179,8 @@ const first=await handleChat(new Request('https://example.test/api/chat',{
 assert.equal(first.status,200);
 const firstText=await first.text();
 assert.match(firstText,/"type":"delta"/);
-assert.doesNotMatch(firstText,/"type":"cache"/);
+assert.match(firstText,/"type":"cache","hit":false/);
+assert.doesNotMatch(firstText,/"hit":true/);
 assert.ok(grokCalls>=1);
 
 await new Promise(r=>setTimeout(r,20));
@@ -177,6 +192,7 @@ const second=await handleChat(new Request('https://example.test/api/chat',{
 }),{XAI_API_KEY:'test-key'},fetcher);
 const secondText=await second.text();
 assert.match(secondText,/"type":"cache"/);
+assert.match(secondText,/"hit":true/);
 assert.match(secondText,/Respuesta reciente/);
 assert.equal(grokCalls,1,'el segundo hit fresco no debe llamar a Grok');
 
@@ -198,7 +214,8 @@ const third=await handleChat(new Request('https://example.test/api/chat',{
  body:JSON.stringify({messages:[{role:'user',content:'Explícame con detalle qué propone CASA47 en España.es'}]})
 }),{XAI_API_KEY:'test-key'},fetcher);
 const thirdText=await third.text();
-assert.doesNotMatch(thirdText,/"type":"cache"/,'stale no sirve caché');
+assert.match(thirdText,/"hit":false/,'stale fuerza miss + live');
+assert.doesNotMatch(thirdText,/"hit":true/);
 assert.ok(grokCalls>beforeStale,'stale lanza búsqueda live');
 
 const hashA=queryHash(normalizeQuery('hola mundo'),null);
@@ -212,5 +229,6 @@ assert.ok(cacheSvc);
 assert.equal(cacheSvc.backend,'unconfigured');
 assert.equal(cacheSvc.state,'unavailable');
 assert.equal(cacheSvc.ttlDays,180);
+assert.ok(cacheSvc.ttlMs>0);
 
 console.log('response-cache: ok');

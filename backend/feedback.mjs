@@ -56,9 +56,9 @@ export async function handleFeedback(request,env={}){
  let feedbackOk=false;try{if(env.FEEDBACK_STORAGE==='supabase'){const r=await fetch(supabaseInbox.url,{headers:{Authorization:'Bearer '+env.SUPABASE_FEEDBACK_ANON_KEY,apikey:env.SUPABASE_FEEDBACK_ANON_KEY},signal:AbortSignal.timeout(5000)});feedbackOk=r.ok;}else if(env.DB){await env.DB.prepare('SELECT id FROM feedback LIMIT 1').first();feedbackOk=true}}catch{}
  const cache=cacheStatus(env);
  const cacheState=cache.backend==='supabase'?'operational':cache.backend==='memory'?'unknown':'unavailable';
- const ttlNote=`TTL servir caché: ~${cache.ttlDays} días; más antiguo → live + update.`;
+ const ttlNote=`TTL servir caché: ~${cache.ttlDays} días (~6 meses); más antiguo → live + update.`;
  const cacheDescription=cache.backend==='supabase'
-  ?`Caché en Supabase (espana_chat_cache vía ${cache.urlEnv}/${cache.keyEnv}). ${ttlNote} No valida escritura en este panel.`
+  ?`Caché en Supabase (espana_chat_cache vía ${cache.urlEnv}/${cache.keyEnv}). Upsert tras respuesta usable con reintentos. ${ttlNote} Este panel no valida escritura.`
   :cache.backend==='memory'
    ?`Sin URL/service_role resolubles: mock en memoria local. ${ttlNote}`
    :`Faltan secretos de Supabase en el runtime (URL y/o service_role). ${ttlNote}`;
@@ -67,7 +67,7 @@ export async function handleFeedback(request,env={}){
   {name:'Buscador de propuestas',description:'Respuestas locales basadas en el programa de este proyecto.',state:'operational'},
   {name:'Enviar opinión',description:feedbackOk?'Recepción, guardado y aviso al Project de comentarios del prototipo.':'El buzón no puede confirmar el guardado de comentarios.',state:feedbackOk?'operational':'unavailable'},
   {name:'Asistente con Grok',description:env.XAI_API_KEY?.trim()?'Clave configurada. Esta comprobación no valida el saldo, el modelo ni la disponibilidad de xAI.':'Sin clave configurada: se utiliza el modo local.',state:env.XAI_API_KEY?.trim()?'unknown':'inactive'},
-  {name:'Caché de respuestas',description:cacheDescription,state:cacheState,backend:cache.backend,ttlDays:cache.ttlDays},
+  {name:'Caché de respuestas',description:cacheDescription,state:cacheState,backend:cache.backend,ttlDays:cache.ttlDays,ttlMs:cache.ttlMs},
   {name:'Directorio de sedes',description:'Inventario disponible para orientar consultas; cobertura parcial y enlaces pendientes de validación.',state:'operational'},
   {name:'Reforma Digital · MCP',description:'Consultas HTTP de solo lectura integradas. La disponibilidad de cada fuente se comprueba al preguntar, no en este panel.',state:'unknown'},
   {name:'Catálogos municipales',description:'Consultas integradas para Salamanca, Madrid, Barcelona y Tarragona, además de OAGER. Las conexiones externas no se verifican en este panel.',state:'unknown'},
