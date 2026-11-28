@@ -310,6 +310,18 @@
   pill.onclick=()=>{const open=panel.hidden;panel.hidden=!open;pill.setAttribute('aria-expanded',String(open))};
   footer.prepend(pill);article.append(panel);
  }
+ function lastUserQuestion(){
+  for(let i=history.length-1;i>=0;i--)if(history[i].role==='user')return String(history[i].content||'');
+  return '';
+ }
+ function reportAnswer(article,{preferProblem=false}={}){
+  const bot=plainText(article).slice(0,8000);
+  const user=lastUserQuestion().slice(0,6000);
+  window.EspanaUI.openFeedback({
+   category:preferProblem?'problem':'answer',
+   context:{user_message:user,bot_response:bot}
+  });
+ }
  function tools(article){
   let footer=article.querySelector('.chat-footer');
   if(!footer){footer=document.createElement('div');footer.className='chat-footer';article.append(footer)}
@@ -330,10 +342,18 @@
      a.href=URL.createObjectURL(blob);a.download='espana-es-respuesta.txt';a.click();
      setTimeout(()=>URL.revokeObjectURL(a.href),1500);
      status.textContent='Respuesta descargada.';
-    }else window.EspanaUI.openFeedback('answer');
+    }else reportAnswer(article,{preferProblem:key==='thumb-down'});
    };
    bar.append(b);
   }
+  const report=document.createElement('button');
+  report.type='button';
+  report.className='chat-report';
+  report.textContent='Reportar error';
+  report.title='Enviar esta respuesta a revisión';
+  report.setAttribute('aria-label','Reportar error en esta respuesta');
+  report.onclick=()=>reportAnswer(article,{preferProblem:true});
+  bar.append(report);
   footer.append(bar);
  }
  function busy(value){send.disabled=!value&&!input.value.trim();send.innerHTML=value?icon('close'):icon('send');send.setAttribute('aria-label',value?'Detener respuesta':'Enviar pregunta');list.setAttribute('aria-busy',String(value))}

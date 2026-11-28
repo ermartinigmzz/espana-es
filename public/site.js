@@ -16,15 +16,38 @@ function icon(name){if(!iconNames.has(name))name='circle';return `<svg class="ui
  menu.querySelector('[data-close-menu]').onclick=()=>menu.close();
  menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.close()));
  const form=document.getElementById('feedbackForm'),message=document.getElementById('feedbackMessage'),category=document.getElementById('feedbackCategory'),counter=document.getElementById('feedbackCount'),error=document.getElementById('feedbackError'),send=document.getElementById('feedbackSend'),success=document.getElementById('feedbackSuccess');
- let pendingId=null,lastPayload='',sending=false;
- function syncFeedbackCategory(){form.querySelector('.field-meta small').textContent=category.value==='join'?'Facilita solo el contacto que quieras compartir. No incluyas datos sensibles.':'No incluyas datos personales ni contraseñas.';message.placeholder=category.value==='join'?'Cuéntanos cómo te gustaría participar y deja un correo o usuario de contacto…':'Cuéntanos qué mejorarías…';form.querySelector('.form-note').textContent=category.value==='join'?'Solicitud para participar en el conjunto del proyecto España.es. Incluye solo el contacto que quieras facilitar para que podamos responderte.':'El comentario se guarda para mejorar este proyecto.'}
+ let pendingId=null,lastPayload='',sending=false,chatContext=null;
+ function syncFeedbackCategory(){form.querySelector('.field-meta small').textContent=category.value==='join'?'Facilita solo el contacto que quieras compartir. No incluyas datos sensibles.':'No incluyas datos personales ni contraseñas.';message.placeholder=category.value==='join'?'Cuéntanos cómo te gustaría participar y deja un correo o usuario de contacto…':category.value==='answer'?'Describe el error o qué falló en la respuesta…':'Cuéntanos qué mejorarías…';form.querySelector('.form-note').textContent=category.value==='join'?'Solicitud para participar en el conjunto del proyecto España.es. Incluye solo el contacto que quieras facilitar para que podamos responderte.':category.value==='answer'?'Se enviará con el contexto del chat (pregunta, respuesta, URL) para revisión automática.':'El comentario se guarda para mejorar este proyecto.'}
  category.addEventListener('change',syncFeedbackCategory);syncFeedbackCategory();
- function openFeedback(value){if(menu.open)menu.close();if(success.hidden===false){success.hidden=true;form.hidden=false;form.reset();counter.textContent='0 / 3000';pendingId=null;lastPayload=''}if(value)category.value=value;syncFeedbackCategory();error.hidden=true;show(feedback);message.focus()}
+ function openFeedback(value){
+  if(menu.open)menu.close();
+  if(success.hidden===false){success.hidden=true;form.hidden=false;form.reset();counter.textContent='0 / 3000';pendingId=null;lastPayload=''}
+  chatContext=null;
+  if(value&&typeof value==='object'){
+   if(value.category)category.value=value.category;
+   if(value.context&&typeof value.context==='object')chatContext={
+    user_message:typeof value.context.user_message==='string'?value.context.user_message.slice(0,6000):'',
+    bot_response:typeof value.context.bot_response==='string'?value.context.bot_response.slice(0,8000):''
+   };
+  }else if(typeof value==='string'&&value)category.value=value;
+  syncFeedbackCategory();error.hidden=true;show(feedback);message.focus()
+ }
  feedback.querySelectorAll('[data-close-feedback]').forEach(b=>b.onclick=()=>feedback.close());
  message.addEventListener('input',()=>{counter.textContent=`${message.value.length} / 3000`;message.setCustomValidity('');error.hidden=true});
  form.addEventListener('submit',async e=>{e.preventDefault();if(sending)return;const text=message.value.trim();if(text.length<10){message.setCustomValidity('Escribe al menos 10 caracteres.');message.reportValidity();return}message.setCustomValidity('');if(!form.reportValidity())return;
-  const payload={category:category.value==='join'?'idea':category.value,message:category.value==='join'?'[UNIRME AL PROYECTO COMPLETO] '+text:text,page:location.pathname,website:form.elements.website.value};const serialized=JSON.stringify(payload);if(serialized!==lastPayload||!pendingId){pendingId=crypto.randomUUID();lastPayload=serialized}sending=true;send.disabled=true;send.textContent='Enviando…';error.hidden=true;
-  try{const response=await fetch('/api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({...payload,id:pendingId}),signal:AbortSignal.timeout(15000)});let data;try{data=await response.json()}catch{throw Error('No hemos recibido confirmación. Vuelve a intentarlo.')}if(!response.ok||!data.id)throw Error(data.error||'No se ha podido guardar tu comentario. Vuelve a intentarlo.');form.hidden=true;success.hidden=false;document.getElementById('feedbackReference').textContent=`Referencia: ${data.id}`;success.focus();document.getElementById('announcement').textContent='Tu opinión se ha guardado correctamente.'}
+  const payload={
+   category:category.value==='join'?'idea':category.value,
+   message:category.value==='join'?'[UNIRME AL PROYECTO COMPLETO] '+text:text,
+   page:location.pathname,
+   url:location.href.slice(0,500),
+   user_agent:navigator.userAgent.slice(0,500),
+   timestamp:new Date().toISOString(),
+   website:form.elements.website.value
+  };
+  if(chatContext?.user_message)payload.user_message=chatContext.user_message;
+  if(chatContext?.bot_response)payload.bot_response=chatContext.bot_response;
+  const serialized=JSON.stringify(payload);if(serialized!==lastPayload||!pendingId){pendingId=crypto.randomUUID();lastPayload=serialized}sending=true;send.disabled=true;send.textContent='Enviando…';error.hidden=true;
+  try{const response=await fetch('/api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({...payload,id:pendingId}),signal:AbortSignal.timeout(20000)});let data;try{data=await response.json()}catch{throw Error('No hemos recibido confirmación. Vuelve a intentarlo.')}if(!response.ok||!data.id)throw Error(data.error||'No se ha podido guardar tu comentario. Vuelve a intentarlo.');form.hidden=true;success.hidden=false;document.getElementById('feedbackReference').textContent=`Referencia: ${data.id}`;success.focus();document.getElementById('announcement').textContent='Tu opinión se ha guardado correctamente.';chatContext=null}
   catch(err){error.textContent=err.name==='TimeoutError'?'La confirmación ha tardado demasiado. Puedes reintentar el envío sin duplicarlo.':err.message||'No se ha podido enviar. Comprueba la conexión.';error.hidden=false}
   finally{sending=false;send.disabled=false;send.textContent='Enviar opinión'}
  });

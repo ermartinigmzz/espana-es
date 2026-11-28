@@ -12,7 +12,7 @@ El transporte del navegador (`public/transport.js`) llama a `/api/chat`.
 
 No guardar claves en el repositorio. Usa `.env.example` como plantilla. En Vercel, declara `XAI_API_KEY` (y opcionalmente `XAI_MODEL=grok-4.7`) en Environment Variables (Production/Preview) y redespliega. Las funciones viven en `/api` (`api/chat.js`); `vercel.json` incluye `data/` para el inventario. El inventario está incompleto: no scrapear hosts con `listed_host_not_live_checked`.
 
-La conversación permanece en memoria del navegador. Las opiniones van a D1, sin historial del chat. La API valida origen y mensajes y limita peticiones por instancia.
+La conversación permanece en memoria del navegador. Las opiniones van a Supabase (`espana_feedback`) o a SQLite/D1 en local. Los reportes desde el chat adjuntan pregunta, respuesta, URL, user-agent y timestamp para revisión del Project (issue `user-feedback` / webhook). La API valida origen y mensajes y limita peticiones por instancia.
 
 ## Validación
 
