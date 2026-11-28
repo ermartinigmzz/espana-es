@@ -1,0 +1,1320 @@
+{
+  "version": 1,
+  "date": "2026-11-28",
+  "complete": false,
+  "notes": "Hosts extraídos de directorios; las rutas exactas y la titularidad deben validarse antes de activar una fuente. No contiene un inventario individual de todos los municipios. No autoriza automáticamente dominios compartidos ni subdominios.",
+  "salamanca_catalog_example": "https://www.aytosalamanca.gob.es/sta/CarpetaPublic/doEvent?APP_CODE=STA&PAGE_CODE=CATALOGO",
+  "sources": [
+    {
+      "name": "Agricultura",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.mapa.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "FEGA",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://www.sede.fega.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Exteriores",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.maec.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "AECID",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://www.aecid.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Instituto Cervantes",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://cervantes.sede.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Ciencia",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://ciencia.sede.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "CIEMAT",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.ciemat.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "IAC",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://iac.sede.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Instituto de Salud Carlos III",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.isciii.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "CSIC",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.csic.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "UNED",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.uned.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "CDTI",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.cdti.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Agencia Espacial",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.aee.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Cultura",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://cultura.sede.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Biblioteca Nacional",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.bne.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Reina Sofía",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://museoreinasofia.sede.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Defensa",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.defensa.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "ISFAS",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.isfas.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Derechos Sociales",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://dsca.sede.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "IMSERSO",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.imserso.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Juego",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.ordenacionjuego.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Economía",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.mineco.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "INE",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.ine.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "ICO",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sedeico.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "ICAC",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://icac.sede.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Tesoro",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://www.tesoropublico.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "CNMV",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.cnmv.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Seguros y Pensiones",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://www.sededgsfp.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "CNMC",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.cnmc.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Comercio",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.comercio.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Educación",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.educacion.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "CSD",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.csd.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "AEAT",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.agenciatributaria.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "AIReF",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://airef.sede.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Fondos Europeos",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sedefondoscomunitarios.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Catastro",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://www.sedecatastro.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "FNMT",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://www.sede.fnmt.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Tabacos",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.cmt.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Hacienda",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.hacienda.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Tribunales Económico-Administrativos",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.tea.hacienda.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Igualdad",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://igualdad.sede.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Inclusión",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.inclusion.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Seguridad Social",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.seg-social.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Juventud",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://juventudeinfancia.sede.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Industria",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.minetur.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Patentes y Marcas",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.oepm.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Interior",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.mir.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Policía",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.policia.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "DGT",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.dgt.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Guardia Civil",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.guardiacivil.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Política Territorial",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://mptmd.sede.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Presidencia",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://mpr.sede.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Justicia",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.mjusticia.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "BOE",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://www.boe.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "MUGEJU",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sedemugeju.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Protección del Informante",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://proteccioninformante.sede.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Sanidad",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.mscbs.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "AEMPS",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.aemps.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Trabajo",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.mites.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "SEPE",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.sepe.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "FOGASA",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://www.mites.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "INSST",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.insst.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Transformación Digital",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://digital.sede.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Digitalización y Telecomunicaciones",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sedediatid.digital.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "INAP",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.inap.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Punto de Acceso General",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.administracion.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Transparencia",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.transparencia.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Consejo de Transparencia",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.consejodetransparencia.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Funciona",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.funciona.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Red.es",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.red.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Transición Ecológica",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.miteco.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "AEMET",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.aemet.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Transición Justa",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.transicionjusta.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "CSN",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.csn.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Transportes",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.mitma.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "ADIF",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.adif.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "ENAIRE",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://enaire.sede.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "AESA",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.seguridadaerea.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Puertos",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://sede.puertos.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Vivienda",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://mivau.sede.gob.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "CASA 47",
+      "scope": "estatal",
+      "kind": "sede_o_portal",
+      "url": "https://www.casa47.es",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Andalucía (Justicia)",
+      "scope": "autonomico_sectorial",
+      "kind": "sede_o_portal",
+      "url": "https://sede.justicia.juntadeandalucia.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Aragón",
+      "scope": "autonomico",
+      "kind": "sede_o_portal",
+      "url": "https://www.aragon.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Asturias",
+      "scope": "autonomico",
+      "kind": "sede_o_portal",
+      "url": "https://sede.asturias.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Cantabria",
+      "scope": "autonomico",
+      "kind": "sede_o_portal",
+      "url": "https://sede.cantabria.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Castilla y León",
+      "scope": "autonomico",
+      "kind": "sede_o_portal",
+      "url": "https://www.tramitacastillayleon.jcyl.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Castilla-La Mancha",
+      "scope": "autonomico",
+      "kind": "sede_o_portal",
+      "url": "https://www.jccm.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Canarias",
+      "scope": "autonomico",
+      "kind": "sede_o_portal",
+      "url": "https://sede.gobiernodecanarias.org",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Cataluña",
+      "scope": "autonomico",
+      "kind": "sede_o_portal",
+      "url": "https://web.gencat.cat",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Extremadura",
+      "scope": "autonomico",
+      "kind": "sede_o_portal",
+      "url": "https://sede.gobex.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Galicia",
+      "scope": "autonomico",
+      "kind": "sede_o_portal",
+      "url": "https://sede.xunta.gal",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "La Rioja",
+      "scope": "autonomico",
+      "kind": "sede_o_portal",
+      "url": "https://web.larioja.org",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Madrid",
+      "scope": "autonomico",
+      "kind": "sede_o_portal",
+      "url": "https://www.comunidad.madrid",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Murcia (portal autonómico)",
+      "scope": "autonomico",
+      "kind": "sede_o_portal",
+      "url": "https://www.carm.es",
+      "source": "https://www.gobiernodecanarias.org/otros/autonomias/",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Navarra",
+      "scope": "autonomico",
+      "kind": "sede_o_portal",
+      "url": "https://www.navarra.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Illes Balears",
+      "scope": "autonomico",
+      "kind": "sede_o_portal",
+      "url": "https://www.caib.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "País Vasco",
+      "scope": "autonomico",
+      "kind": "sede_o_portal",
+      "url": "https://www.euskadi.eus",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Comunitat Valenciana",
+      "scope": "autonomico",
+      "kind": "sede_o_portal",
+      "url": "https://sede.gva.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Ceuta",
+      "scope": "autonomico",
+      "kind": "sede_o_portal",
+      "url": "https://sede.ceuta.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Melilla",
+      "scope": "autonomico",
+      "kind": "sede_o_portal",
+      "url": "https://sede.melilla.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Almería",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://www.dipalme.org",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Cádiz",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://sede.dipucadiz.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Córdoba",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://sede.dipucordoba.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Granada",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://sede.dipgra.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Huelva",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://sede.diphuelva.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Jaén",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://sede.dipujaen.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Málaga",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://sede.malaga.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Sevilla",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://sedeelectronicadipusevilla.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Huesca",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://dphuesca.sedipualba.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Teruel",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://dpteruel.sedelectronica.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Zaragoza",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://dpz.sedelectronica.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Ávila",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://www.diputacionavila.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Burgos",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://www.burgos.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "León",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://sede.dipuleon.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Palencia",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://sede.diputaciondepalencia.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Salamanca",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://sede.diputaciondesalamanca.gob.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Segovia",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://www.dipsegovia.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Soria",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://portaltramitador.dipsoria.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Valladolid",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://www.sede.diputaciondevalladolid.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Zamora",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://diputaciondezamora.sedelectronica.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Albacete",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://sede.dipualba.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Ciudad Real",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://sede.dipucr.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Cuenca",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://www.dipucuenca.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Guadalajara",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://dguadalajara.sedelectronica.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Toledo",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://diputacion.toledo.gob.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "El Hierro",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://elhierro.sedelectronica.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Fuerteventura",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://sede.cabildofuer.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "La Gomera",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://lagomera.sedelectronica.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "La Palma",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://sedeelectronica.cabildodelapalma.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Lanzarote",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://cabildodelanzarote.sedelectronica.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Tenerife",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://sede.tenerife.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Barcelona",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://seuelectronica.diba.cat",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Girona",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://seu.ddgi.cat",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Lleida",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://seuelectronica.diputaciolleida.cat",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Tarragona",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://seuelectronica.dipta.cat",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Badajoz",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://sede.dip-badajoz.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Cáceres",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://sede.dip-caceres.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "A Coruña",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://sede.dacoruna.gal",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Lugo",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://sede.deputacionlugo.org",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Ourense",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://sede.depourense.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Pontevedra",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://sede.depo.gal",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Menorca",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://seuelectronica.cime.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Mallorca",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://seu.conselldemallorca.net",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Eivissa",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://seu.conselldeivissa.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Formentera",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://ovac.conselldeformentera.cat",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Álava",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://egoitza.araba.eus",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Gipuzkoa",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://egoitza.gipuzkoa.eus",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Bizkaia",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://www.ebizkaia.eus",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Alicante",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://diputacionalicante.sedelectronica.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Castellón",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://dipcas.sedelectronica.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Valencia",
+      "scope": "provincial_insular",
+      "kind": "sede_o_portal",
+      "url": "https://www.sede.dival.es",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "age",
+      "scope": "transversal",
+      "kind": "directorio_o_catalogo",
+      "url": "https://sede.administracion.gob.es/sedes-electronicas",
+      "source": "https://sede.administracion.gob.es/sedes-electronicas",
+      "verification": "source_page_found"
+    },
+    {
+      "name": "territorial",
+      "scope": "transversal",
+      "kind": "directorio_o_catalogo",
+      "url": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
+      "verification": "source_page_found"
+    },
+    {
+      "name": "municipal",
+      "scope": "transversal",
+      "kind": "directorio_o_catalogo",
+      "url": "https://administracion.gob.es/informacion/sedes-electronicas-y-portales-de-internet-publicos/portales/entidades-locales/ayuntamientos",
+      "source": "https://administracion.gob.es/informacion/sedes-electronicas-y-portales-de-internet-publicos/portales/entidades-locales/ayuntamientos",
+      "verification": "source_page_found"
+    },
+    {
+      "name": "Portales autonómicos",
+      "scope": "transversal",
+      "kind": "directorio_o_catalogo",
+      "url": "https://administracion.gob.es/informacion/sedes-electronicas-y-portales-de-internet-publicos/portales/comunidades-autonomas",
+      "source": "https://administracion.gob.es/informacion/sedes-electronicas-y-portales-de-internet-publicos/portales/comunidades-autonomas",
+      "verification": "source_page_found"
+    },
+    {
+      "name": "DIR3",
+      "scope": "transversal",
+      "kind": "directorio_o_catalogo",
+      "url": "https://datos.gob.es/es/catalogo/e05251701-directorio-comun-de-unidades-organicas-y-oficinas-dir3",
+      "source": "https://datos.gob.es/es/catalogo/e05251701-directorio-comun-de-unidades-organicas-y-oficinas-dir3",
+      "verification": "source_page_found"
+    },
+    {
+      "name": "BDGEL",
+      "scope": "transversal",
+      "kind": "directorio_o_catalogo",
+      "url": "https://serviciostelematicosext.hacienda.gob.es/sgcief/InventarioBDGEL/Home/ConsultaBDGEL",
+      "source": "https://serviciostelematicosext.hacienda.gob.es/sgcief/InventarioBDGEL/Home/ConsultaBDGEL",
+      "verification": "source_page_found"
+    },
+    {
+      "name": "SIA",
+      "scope": "transversal",
+      "kind": "directorio_o_catalogo",
+      "url": "https://administracion.gob.es/espanaadmon/sia",
+      "source": "https://administracion.gob.es/espanaadmon/sia",
+      "verification": "source_page_found"
+    },
+    {
+      "name": "Buscador de trámites",
+      "scope": "transversal",
+      "kind": "directorio_o_catalogo",
+      "url": "https://administracion.gob.es/tramites-electronicos/resultados-actuaciones",
+      "source": "https://administracion.gob.es/tramites-electronicos/resultados-actuaciones",
+      "verification": "source_page_found"
+    },
+    {
+      "name": "Sedes judiciales",
+      "scope": "transversal",
+      "kind": "directorio_o_catalogo",
+      "url": "https://www.administraciondejusticia.gob.es/sedes-judiciales-electronicas",
+      "source": "https://www.administraciondejusticia.gob.es/sedes-judiciales-electronicas",
+      "verification": "source_page_found"
+    },
+    {
+      "name": "BOE",
+      "scope": "transversal",
+      "kind": "directorio_o_catalogo",
+      "url": "https://www.boe.es/",
+      "source": "https://www.boe.es/",
+      "verification": "source_page_found"
+    },
+    {
+      "name": "Andalucía (portal general)",
+      "scope": "autonomico",
+      "kind": "portal",
+      "url": "https://www.juntadeandalucia.es",
+      "source": "https://administracion.gob.es/informacion/sedes-electronicas-y-portales-de-internet-publicos/portales/comunidades-autonomas",
+      "verification": "listed_host_not_live_checked"
+    },
+    {
+      "name": "Ayuntamiento de Salamanca",
+      "scope": "municipal",
+      "kind": "sede_electronica",
+      "url": "https://www.aytosalamanca.gob.es",
+      "catalog_url": "https://www.aytosalamanca.gob.es/sta/CarpetaPublic/doEvent?APP_CODE=STA&PAGE_CODE=CATALOGO",
+      "source": "https://www.aytosalamanca.gob.es/sta/CarpetaPublic/doEvent?APP_CODE=STA&PAGE_CODE=CATALOGO",
+      "verification": "live_catalog_read_enabled",
+      "aliases": [
+        "Salamanca capital",
+        "Ayto Salamanca",
+        "empadronamiento Salamanca"
+      ]
+    }
+  ],
+  "notes_repo": "Inventario incompleto. Solo las fuentes con verification=live_catalog_read_enabled se leen en vivo; el resto se ofrece como enlace atribuido sin scraping."
+}

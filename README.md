@@ -36,13 +36,14 @@ La compilación genera `dist/server/index.js`, un Worker con los recursos incorp
 | `public/chat.js` | Interfaz de conversación |
 | `public/transport.js` | Cliente de `/api/chat` |
 | `public/assets/` | Fotos, logotipos y fuentes locales |
-| `backend/` | Servidor, Grok, propuestas y Reforma Digital |
+| `backend/` | Servidor, Grok, propuestas, sedes y Reforma Digital |
+| `data/admin-sedes-sources.json` | Inventario incompleto de sedes/portales (enrutado del chat) |
 | `scripts/build.mjs` | Compilación para Sites |
-| `tests/` | Pruebas de propuestas, API, persistencia e idempotencia |
+| `tests/` | Pruebas de propuestas, sedes, API, persistencia e idempotencia |
 | `drizzle/` | Migraciones de la base de opiniones |
 | `.cursor/mcp.json` | Servidores MCP de Reforma Digital (Cursor Desktop) |
 
-El buscador llama a `/api/chat`. Con el secreto `XAI_API_KEY` responde con Grok, el programa propuesto y datos públicos de Reforma Digital. Sin clave, usa el corpus local y la guía de Salamanca. No introducir claves en los archivos.
+El buscador llama a `/api/chat`. Con el secreto `XAI_API_KEY` responde con Grok, el programa propuesto, coincidencias del inventario de sedes (lectura en vivo solo donde esté activada, p. ej. catálogo de Salamanca) y datos públicos de Reforma Digital. Sin clave, usa el corpus local, el inventario de sedes y la guía de Salamanca. No introducir claves en los archivos.
 
 ## Despliegue en Vercel
 
