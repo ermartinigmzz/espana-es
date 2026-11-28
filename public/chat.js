@@ -75,11 +75,24 @@
   try{const url=new URL(logo,location.href);if(url.origin===location.origin)return url.href}catch{}
   return null;
  }
+ function provisionalSedeLogos(text){
+  const q=(text||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const logos=[];
+  if(/\bsalamanca\b/.test(q)||/\boager\b/.test(q))logos.push('https://www.aytosalamanca.gob.es');
+  if(/\boager\b/.test(q)||(/\bsalamanca\b/.test(q)&&/\b(ibi|plusvalia|recaudacion|impuesto|tributo)\b/.test(q)))logos.push('https://www.oager.com/');
+  if(/\bbarcelona\b/.test(q))logos.push('https://www.barcelona.cat','https://seuelectronica.ajuntament.barcelona.cat');
+  if(/\bmadrid\b/.test(q))logos.push('https://sede.madrid.es');
+  if(/\btarragona\b/.test(q))logos.push('https://seu.tarragona.cat');
+  if(/\baeat\b/.test(q))logos.push('https://sede.agenciatributaria.gob.es');
+  if(/\bdgt\b|\btrafico\b/.test(q))logos.push('https://sede.dgt.gob.es');
+  if(/\bsepe\b/.test(q))logos.push('https://sede.sepe.gob.es');
+  return logos;
+ }
  function provisionalIntent(text){
   const q=(text||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   if(/\b(renfe|ave|cercanias|retraso)/.test(q))return 'Voy a consultar los datos públicos de Renfe y retrasos.';
   if(/\boager\b/.test(q)||(/\bsalamanca\b/.test(q)&&/\b(ibi|plusvalia|recaudacion|impuesto|tributo)\b/.test(q)))return 'Voy a consultar OAGER y la recaudación municipal de Salamanca.';
-  if(/\b(sede|sedes|aeat|dgt|sepe|catastro|ayuntamiento|salamanca)\b/.test(q)&&/\b(tramite|sede|catalogo|portal|empadron)\b/.test(q))return 'Voy a consultar sedes y portales del inventario público.';
+  if(/\b(sede|sedes|aeat|dgt|sepe|catastro|ayuntamiento|salamanca|barcelona|madrid|tarragona)\b/.test(q)&&/\b(tramite|sede|catalogo|portal|empadron)\b/.test(q))return 'Voy a consultar sedes y portales del inventario público.';
   if(/\b(epadron|padron|empadron|domicilio|mudanz)/.test(q))return 'Voy a consultar la propuesta de ePadrón y las fuentes oficiales del padrón.';
   if(/\b(casa\s?47|vpo|vivienda)/.test(q))return 'Voy a consultar la propuesta de CASA47 en el programa de España.es.';
   if(/\b(carpeta|enacion)/.test(q))return 'Voy a consultar la propuesta de Mi Carpeta Ciudadana.';
@@ -98,7 +111,7 @@
   intentEl.textContent=intent;
   const row=document.createElement('div');
   row.className='chat-preparing';
-  row.append(faviconStack(logos&&logos.length?logos:['favicon.svg','assets/reforma-digital.svg','escudo-dorado.svg']));
+  row.append(faviconStack(logos&&logos.length?logos:['assets/reforma-digital.svg']));
   const label=document.createElement('p');
   label.className='chat-preparing-label';
   label.textContent='Preparando tu respuesta…';
@@ -215,7 +228,11 @@
   message('user',text);
   history.push({role:'user',content:text});history=history.slice(-20);
   input.value='';input.style.height='';busy(true);
-  const waiting=waitingMessage(provisionalIntent(text),['favicon.svg','assets/reforma-digital.svg','escudo-dorado.svg']);
+  const provisionalLogos=provisionalSedeLogos(text);
+  const waiting=waitingMessage(
+   provisionalIntent(text),
+   provisionalLogos.length?provisionalLogos:['assets/reforma-digital.svg']
+  );
   let answer=null,identity=null,reforma=null,buffer='',pendingSources=null;
   try{
    if(!transport)throw Error('El buscador no está disponible en este momento. Vuelve a intentarlo.');
@@ -225,10 +242,10 @@
      setWaiting(waiting,{intent:String(event.text||'')});
     }else if(event.type==='identity'){
      const logo=safeLogo(event.logo);
-     if(logo){identity={name:String(event.name),logo};setWaiting(waiting,{logos:[logo,'assets/reforma-digital.svg','favicon.svg']})}
+     if(logo){identity={name:String(event.name),logo};setWaiting(waiting,{logos:[logo]})}
     }else if(event.type==='reforma'){
      const logo=safeLogo(event.logo);
-     if(logo){reforma={name:String(event.name||'Reforma Digital'),logo};setWaiting(waiting,{logos:[logo,'favicon.svg'],text:event.status||'Obteniendo datos de Reforma Digital…'})}
+     if(logo){reforma={name:String(event.name||'Reforma Digital'),logo};setWaiting(waiting,{logos:[logo],text:event.status||'Obteniendo datos de Reforma Digital…'})}
     }else if(event.type==='status'){
      setWaiting(waiting,{text:event.text,logos:event.logos});
     }else if(event.type==='delta'){
