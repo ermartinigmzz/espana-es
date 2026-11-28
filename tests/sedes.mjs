@@ -1,14 +1,23 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {gatherSedesContext,parseSalamancaCatalog,matchInventory,loadInventory} from '../backend/sedes.mjs';
+import {
+ gatherSedesContext,parseSalamancaCatalog,parseStaCatalog,parseBarcelonaTramits,parseMadridTramites,
+ matchInventory,loadInventory,isStaErrorPage
+} from '../backend/sedes.mjs';
 import {handleChat} from '../backend/chat.mjs';
 
 const inventory=loadInventory();
 assert.equal(inventory.complete,false);
 assert.ok(Array.isArray(inventory.sources)&&inventory.sources.length>50);
-assert.ok(inventory.salamanca_catalog_example.includes('CATALOGO'));
+assert.ok(inventory.salamanca_catalog_example.includes('APP_CODE=STA'));
+assert.ok(inventory.salamanca_catalog_example.includes('PAGE_CODE=CATALOGO'));
+assert.ok(!/doEvent\/?$/.test(inventory.salamanca_catalog_example.split('?')[0]),'Salamanca no debe apuntar a doEvent sin query');
 assert.ok(inventory.sources.some(s=>s.verification==='live_catalog_read_enabled'));
+assert.ok(inventory.sources.filter(s=>s.verification==='live_catalog_read_enabled').length>=4,'Salamanca+Barcelona+Madrid+Tarragona');
 assert.ok(inventory.sources.some(s=>/oager/i.test(s.name)),'OAGER debe estar en el inventario');
+assert.ok(inventory.sources.some(s=>/Barcelona/i.test(s.name)&&s.verification==='live_catalog_read_enabled'));
+assert.ok(inventory.sources.some(s=>/Madrid/i.test(s.name)&&s.verification==='live_catalog_read_enabled'));
+assert.ok(inventory.sources.some(s=>/Tarragona/i.test(s.name)&&s.verification==='live_catalog_read_enabled'));
 assert.ok(inventory.sources.length>=162,'inventario completo de sedes (lista admin)');
 
 const aeat=matchInventory('¿Cuál es la sede electrónica de la AEAT?',inventory);
@@ -23,12 +32,47 @@ var dataset_CATSERV = [{"dboid":"1","code":"0100","name":"Volante de empadronami
 </script></body></html>`;
 const parsed=parseSalamancaCatalog(fakeCatalog);
 assert.equal(parsed.length,2);
+assert.equal(parseStaCatalog(fakeCatalog).length,2);
 assert.equal(parsed[0].name,'Volante de empadronamiento');
 
+assert.ok(isStaErrorPage('<div class="error">Faltan parámetros necesarios para procesar la petición.</div>'));
+assert.equal(isStaErrorPage(fakeCatalog),false);
+
+const bcnHtml=`<ul><li><a href="https://seuelectronica.ajuntament.barcelona.cat/oficinavirtual/ca/tramit/20200001402" aria-label="En termini. Alta en el Padrón municipal"><span></span> Alta</a></li>
+<li><a href="https://seuelectronica.ajuntament.barcelona.cat/oficinavirtual/ca/tramit/20230001597" aria-label="Dentro de plazo. Certificado de empadronamiento">Cert</a></li>
+<li><a href="https://seuelectronica.ajuntament.barcelona.cat/oficinavirtual/ca/tramit/99" aria-label="En termini. Licencia de terraza">Terraza</a></li></ul>`;
+const bcn=parseBarcelonaTramits(bcnHtml);
+assert.equal(bcn.length,3);
+assert.ok(bcn.some(i=>/Padrón|empadronamiento/i.test(i.name)));
+
+const madHtml=`<a href="/portal/site/tramites/menuitem.62876cb64654a55e2dbd7003a8a409a0/?vgnextoid=23ccdd9d6baed010VgnVCM2000000c205a0aRCRD&amp;vgnextchannel=d6e537c190180210VgnVCM100000c90da8c0RCRD" title="Padrón municipal. Solicitud de certificados de empadronamiento en línea">Padrón municipal. Solicitud…</a>
+<a href="/portal/site/tramites/menuitem.62876cb64654a55e2dbd7003a8a409a0/?vgnextoid=abc" title="Multas de circulación">Multas…</a>`;
+const mad=parseMadridTramites(madHtml);
+assert.equal(mad.length,2);
+assert.ok(mad[0].url.startsWith('https://sede.madrid.es/'));
+assert.match(mad[0].name,/empadronamiento/i);
+
 const catalogHtml=fakeCatalog;
-const fetcher=async(url)=>{
- if(String(url).includes('aytosalamanca.gob.es'))return new Response(catalogHtml,{status:200,headers:{'Content-Type':'text/html'}});
- if(String(url).includes('api.x.ai')){
+const tgnHtml=`<!DOCTYPE html><html><body><script>
+var dataset_CATSERV = [{"dboid":"6269","code":"X1","name":"Volant d'empadronament individual","descriptionExt":"<div>Volante</div>"},{"dboid":"6270","code":"X2","name":"Llicència d'obres","descriptionExt":"<div>Obres</div>"}];
+</script></body></html>`;
+const bcnPage=bcnHtml;
+const madPage=madHtml;
+const staError=`<!DOCTYPE html><div class="error">Faltan parámetros necesarios para procesar la petición.</div>`;
+
+const fetcher=async(url,{method,body}={})=>{
+ const u=String(url);
+ if(u.includes('aytosalamanca.gob.es')&&u.includes('doEvent')&&!u.includes('APP_CODE=')){
+  return new Response(staError,{status:400,headers:{'Content-Type':'text/html'}});
+ }
+ if(u.includes('aytosalamanca.gob.es'))return new Response(catalogHtml,{status:200,headers:{'Content-Type':'text/html'}});
+ if(u.includes('seu.tarragona.cat'))return new Response(tgnHtml,{status:200,headers:{'Content-Type':'text/html'}});
+ if(u.includes('ajuntament.barcelona.cat'))return new Response(bcnPage,{status:200,headers:{'Content-Type':'text/html'}});
+ if(u.includes('sede.madrid.es')){
+  if(method==='POST'||u.includes('text='))return new Response(madPage,{status:200,headers:{'Content-Type':'text/html'}});
+  return new Response(madPage,{status:200,headers:{'Content-Type':'text/html'}});
+ }
+ if(u.includes('api.x.ai')){
   return new Response(new ReadableStream({start(c){
    const enc=new TextEncoder();
    c.enqueue(enc.encode(`data: ${JSON.stringify({choices:[{delta:{content:'La sede de AEAT es la oficial.'}}]})}\n\n`));
@@ -36,7 +80,7 @@ const fetcher=async(url)=>{
    c.close();
   }}),{status:200,headers:{'Content-Type':'text/event-stream'}});
  }
- throw new Error('unexpected '+url);
+ throw new Error('unexpected '+url+(body?` body=${body}`:''));
 };
 
 const ctx=await gatherSedesContext('trámites de empadronamiento en Salamanca',fetcher);
@@ -44,11 +88,34 @@ assert.ok(ctx,'debe devolver contexto para Salamanca');
 assert.match(ctx.text,/Ayuntamiento de Salamanca|Catálogo/);
 assert.match(ctx.text,/Volante de empadronamiento/);
 assert.ok(ctx.sources.some(s=>/aytosalamanca\.gob\.es/.test(s.url)));
+assert.ok(ctx.logos?.some(l=>/aytosalamanca\.gob\.es/.test(l)),'logos de sede Salamanca');
+assert.ok(!ctx.logos?.some(l=>/favicon\.svg|escudo-dorado/.test(l)),'sin sellos genéricos');
 
 const aeatCtx=await gatherSedesContext('¿dónde está la sede AEAT?',fetcher);
 assert.ok(aeatCtx);
 assert.match(aeatCtx.text,/AEAT/);
 assert.ok(aeatCtx.sources.some(s=>/agenciatributaria/.test(s.url)));
+
+const bcnCtx=await gatherSedesContext('trámites de empadronamiento en Barcelona',fetcher);
+assert.ok(bcnCtx);
+assert.match(bcnCtx.text,/Barcelona/);
+assert.match(bcnCtx.text,/Padrón|empadronamiento/i);
+assert.ok(bcnCtx.sources.some(s=>/barcelona\.cat|ajuntament\.barcelona/.test(s.url)));
+assert.ok(bcnCtx.logos?.some(l=>/barcelona\.cat/.test(l)));
+
+const madCtx=await gatherSedesContext('catálogo de trámites empadronamiento Madrid',fetcher);
+assert.ok(madCtx);
+assert.match(madCtx.text,/Madrid/);
+assert.match(madCtx.text,/empadronamiento/i);
+assert.ok(madCtx.sources.some(s=>/sede\.madrid\.es/.test(s.url)));
+assert.ok(madCtx.logos?.some(l=>/madrid\.es/.test(l)));
+
+const tgnCtx=await gatherSedesContext('trámites padrón Tarragona',fetcher);
+assert.ok(tgnCtx);
+assert.match(tgnCtx.text,/Tarragona/);
+assert.match(tgnCtx.text,/empadronament|Volant/i);
+assert.ok(tgnCtx.sources.some(s=>/tarragona\.cat/.test(s.url)));
+assert.ok(tgnCtx.logos?.some(l=>/tarragona\.cat/.test(l)));
 
 // Sin clave: simulador local usa inventario/catálogo.
 const local=await handleChat(new Request('https://example.test/api/chat',{
@@ -60,6 +127,7 @@ assert.equal(local.status,200);
 const localText=await local.text();
 assert.match(localText,/Volante de empadronamiento|inventario/i);
 assert.match(localText,/"type":"sources"/);
+assert.match(localText,/aytosalamanca\.gob\.es/);
 
 // Con Grok: inyecta sedes en el system prompt.
 const grok=await handleChat(new Request('https://example.test/api/chat',{
@@ -102,4 +170,4 @@ const oagerGrok=await handleChat(new Request('https://example.test/api/chat',{
 assert.equal(oagerGrok.status,200);
 assert.match(await oagerGrok.text(),/OAGER|oager|"type":"done"/i);
 
-console.log('Inventario, catálogo Salamanca, OAGER y chat de sedes verificados.');
+console.log('Inventario, catálogos Salamanca/Barcelona/Madrid/Tarragona, OAGER, favicons y chat de sedes verificados.');

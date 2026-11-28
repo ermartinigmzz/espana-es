@@ -10,7 +10,8 @@ export async function* simulateChat({messages,signal,fetcher=fetch}){
   let sedes=null;
   try{sedes=await gatherSedesContext(text,fetcher,signal)}catch{}
   if(sedes){
-   yield {type:'status',text:'Consultando inventario de sedes…'};
+   const sedeLogos=(sedes.logos?.length?sedes.logos:sedes.sources?.map(s=>s.url).filter(Boolean)||[]).slice(0,5);
+   yield {type:'status',text:'Consultando inventario de sedes…',logos:sedeLogos};
    const body=`Según el inventario local de sedes y portales (incompleto; la mayoría de hosts no están validados en vivo):\n\n${sedes.text}\n\nPara la guía de empadronamiento de demostración en Salamanca, escribe «simulador». Con XAI_API_KEY el chat también puede combinar esto con Grok y Reforma Digital.`;
    for(const paragraph of body.split('\n\n')){
     if(signal?.aborted)throw new DOMException('Cancelado','AbortError');
@@ -24,7 +25,7 @@ export async function* simulateChat({messages,signal,fetcher=fetch}){
  }
  yield {type:'intent',text:'Voy a consultar la guía de demostración del empadronamiento en Salamanca.'};
  yield {type:'identity',name:'Ayuntamiento de Salamanca · Simulador',logo:'assets/logos-gub/ayuntamiento-salamanca.png'};
- yield {type:'status',text:'Preparando tu respuesta…',logos:['assets/logos-gub/ayuntamiento-salamanca.png','favicon.svg']};
+ yield {type:'status',text:'Preparando tu respuesta…',logos:['assets/logos-gub/ayuntamiento-salamanca.png','https://www.aytosalamanca.gob.es']};
  const guide=`Voy a consultar la guía de demostración del empadronamiento en Salamanca.
 
 ## Cómo empadronarte en Salamanca capital
@@ -57,5 +58,5 @@ Consulta los formularios y requisitos vigentes en los enlaces oficiales antes de
   yield {type:'delta',text:paragraph+'\n\n'};
   await new Promise((resolve,reject)=>{const abort=()=>{clearTimeout(timer);reject(new DOMException('Cancelado','AbortError'))};const timer=setTimeout(()=>{signal.removeEventListener('abort',abort);resolve()},110);signal.addEventListener('abort',abort,{once:true})});
  }
- yield {type:'sources',sources:[{title:'Formularios · Ayuntamiento de Salamanca',url:'https://www.aytosalamanca.gob.es/sta/CarpetaPublic/doEvent?APP_CODE=STA&PAGE_CODE=ASAL_DES_FOR'},{title:'Hoja de inscripción y documentación (PDF)',url:'https://aytosalamanca.es/documents/20119/671211/Hoja%2Bde%2Binscripcion/a89eccd8-6d8f-b531-8afb-c6eaf45525cf?t=1715620718481'},{title:'Catálogo de procedimientos · Salamanca',url:'https://www.aytosalamanca.gob.es/sta/CarpetaPublic/doEvent?APP_CODE=STA&PAGE_CODE=CATALOGO'}]};
+ yield {type:'sources',sources:[{title:'Formularios · Ayuntamiento de Salamanca',url:'https://www.aytosalamanca.gob.es/sta/CarpetaPublic/doEvent?APP_CODE=STA&PAGE_CODE=ASAL_DES_FOR'},{title:'Hoja de inscripción y documentación (PDF)',url:'https://aytosalamanca.es/documents/20119/671211/Hoja%2Bde%2Binscripcion/a89eccd8-6d8f-b531-8afb-c6eaf45525cf?t=1715620718481'},{title:'Catálogo de procedimientos · Salamanca',url:'https://www.aytosalamanca.gob.es/sta/CarpetaPublic/?APP_CODE=STA&PAGE_CODE=CATALOGO'}]};
 }

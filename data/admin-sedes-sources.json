@@ -3,7 +3,7 @@
   "date": "2026-11-28",
   "complete": false,
   "notes": "Hosts extraídos de directorios; las rutas exactas y la titularidad deben validarse antes de activar una fuente. No contiene un inventario individual de todos los municipios. No autoriza automáticamente dominios compartidos ni subdominios.",
-  "salamanca_catalog_example": "https://www.aytosalamanca.gob.es/sta/CarpetaPublic/doEvent?APP_CODE=STA&PAGE_CODE=CATALOGO",
+  "salamanca_catalog_example": "https://www.aytosalamanca.gob.es/sta/CarpetaPublic/?APP_CODE=STA&PAGE_CODE=CATALOGO",
   "sources": [
     {
       "name": "Agricultura",
@@ -1306,13 +1306,67 @@
       "scope": "municipal",
       "kind": "sede_electronica",
       "url": "https://www.aytosalamanca.gob.es",
-      "catalog_url": "https://www.aytosalamanca.gob.es/sta/CarpetaPublic/doEvent?APP_CODE=STA&PAGE_CODE=CATALOGO",
-      "source": "https://www.aytosalamanca.gob.es/sta/CarpetaPublic/doEvent?APP_CODE=STA&PAGE_CODE=CATALOGO",
+      "catalog_url": "https://www.aytosalamanca.gob.es/sta/CarpetaPublic/?APP_CODE=STA&PAGE_CODE=CATALOGO",
+      "favicon_url": "https://www.aytosalamanca.gob.es",
+      "source": "https://www.aytosalamanca.gob.es/sta/CarpetaPublic/?APP_CODE=STA&PAGE_CODE=CATALOGO",
       "verification": "live_catalog_read_enabled",
+      "catalog_kind": "sta",
       "aliases": [
         "Salamanca capital",
         "Ayto Salamanca",
         "empadronamiento Salamanca"
+      ]
+    },
+    {
+      "name": "Ayuntamiento de Barcelona",
+      "scope": "municipal",
+      "kind": "sede_electronica",
+      "url": "https://seuelectronica.ajuntament.barcelona.cat",
+      "catalog_url": "https://seuelectronica.ajuntament.barcelona.cat/es/tramites-telematicos",
+      "favicon_url": "https://www.barcelona.cat",
+      "source": "https://seuelectronica.ajuntament.barcelona.cat/ca/tramits-telematics",
+      "verification": "live_catalog_read_enabled",
+      "catalog_kind": "barcelona_tramits",
+      "aliases": [
+        "Ajuntament de Barcelona",
+        "Barcelona capital",
+        "trámites Barcelona",
+        "empadronamiento Barcelona"
+      ]
+    },
+    {
+      "name": "Ayuntamiento de Madrid",
+      "scope": "municipal",
+      "kind": "sede_electronica",
+      "url": "https://sede.madrid.es/portal/site/tramites",
+      "catalog_url": "https://sede.madrid.es/portal/site/tramites/menuitem.eb8b2522792ec841a1c1a1c184f1a5a0/?vgnextoid=d6e537c190180210VgnVCM100000c90da8c0RCRD&vgnextchannel=d6e537c190180210VgnVCM100000c90da8c0RCRD&vgnextfmt=default",
+      "favicon_url": "https://sede.madrid.es",
+      "source": "https://sede.madrid.es/portal/site/tramites",
+      "verification": "live_catalog_read_enabled",
+      "catalog_kind": "madrid_sede",
+      "aliases": [
+        "Madrid capital",
+        "Ayto Madrid",
+        "trámites Madrid",
+        "empadronamiento Madrid",
+        "Padrón Municipal Madrid"
+      ]
+    },
+    {
+      "name": "Ayuntamiento de Tarragona",
+      "scope": "municipal",
+      "kind": "sede_electronica",
+      "url": "https://seu.tarragona.cat",
+      "catalog_url": "https://seu.tarragona.cat/sta/CarpetaPublic/doEvent?APP_CODE=STA&PAGE_CODE=CATALOGO",
+      "favicon_url": "https://seu.tarragona.cat",
+      "source": "https://seu.tarragona.cat/sta/CarpetaPublic/doEvent?APP_CODE=STA&PAGE_CODE=CATALOGO",
+      "verification": "live_catalog_read_enabled",
+      "catalog_kind": "sta",
+      "aliases": [
+        "Ajuntament de Tarragona",
+        "Tarragona capital",
+        "trámites Tarragona",
+        "empadronamiento Tarragona"
       ]
     },
     {
@@ -1321,6 +1375,7 @@
       "kind": "organismo_recaudacion",
       "url": "https://www.oager.com/",
       "sede_url": "https://oager.net",
+      "favicon_url": "https://www.oager.com/",
       "related_urls": [
         "https://www.oager.com/ciudadano/calendario-tributo.aspx",
         "https://www.oager.com/oficinavirtual/autoliquidaciones.aspx?ID=35",
@@ -1342,5 +1397,5 @@
       ]
     }
   ],
-  "notes_repo": "Inventario incompleto. Solo las fuentes con verification=live_catalog_read_enabled se leen en vivo; el resto se ofrece como enlace atribuido sin scraping. OAGER se enlaza (portal + sede) sin scrapear áreas privadas."
+  "notes_repo": "Inventario incompleto. Solo las fuentes con verification=live_catalog_read_enabled se leen en vivo (Salamanca/Tarragona STA, Barcelona trámites telemáticos, Madrid sede ciudadanía+búsqueda). El resto se ofrece como enlace atribuido sin scraping. OAGER se enlaza (portal + sede) sin scrapear áreas privadas. El catálogo STA de Salamanca usa CarpetaPublic/?APP_CODE=STA&PAGE_CODE=CATALOGO (doEvent sin params devuelve «Faltan parámetros…»)."
 }

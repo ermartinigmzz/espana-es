@@ -7,7 +7,7 @@ const instructions=`Eres el asistente de España.es, un proyecto independiente d
 Responde siempre en español claro y directo.
 Prioriza, en este orden:
 1) el programa propuesto de España.es (CASA47, Mi Carpeta Ciudadana, ePadrón) cuando la pregunta trate de esas propuestas;
-2) las sedes/portales del inventario y, si hay, el catálogo público de Salamanca u otras lecturas oficiales activadas;
+2) las sedes/portales del inventario y, si hay, catálogos públicos activados (Salamanca, Barcelona, Madrid, Tarragona) u otras lecturas oficiales;
 3) los datos públicos de Reforma Digital u otras fuentes oficiales que te den en el contexto;
 4) una aclaración honesta si no puedes verificar un dato.
 
@@ -65,15 +65,16 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
    emit({type:'intent',text:buildIntent({willFetch,proposalTitle,sedes,officialSedes})});
 
    if(willFetch){
-    emit({type:'status',text:REFORMA_STATUS,logos:[REFORMA_LOGO,'favicon.svg']});
+    emit({type:'status',text:REFORMA_STATUS,logos:[REFORMA_LOGO]});
     try{reforma=await gatherReformaContext(question,fetcher,signal)}catch{}
    }else if(sedes){
-    emit({type:'status',text:'Consultando inventario de sedes…',logos:['favicon.svg','escudo-dorado.svg']});
+    const sedeLogos=(sedes.logos?.length?sedes.logos:sedes.sources?.map(s=>s.url).filter(Boolean)||[]).slice(0,5);
+    emit({type:'status',text:'Consultando inventario de sedes…',logos:sedeLogos.length?sedeLogos:undefined});
    }else{
     const logos=proposal
-     ?[(globalThis.EspanaPropuestas?.groups?.[proposal.group]?.logo||'favicon.svg'),'favicon.svg']
-     :['favicon.svg'];
-    emit({type:'status',text:'Preparando tu respuesta…',logos});
+     ?[globalThis.EspanaPropuestas?.groups?.[proposal.group]?.logo].filter(Boolean)
+     :[];
+    emit({type:'status',text:'Preparando tu respuesta…',logos:logos.length?logos:undefined});
    }
 
    let system=instructions;

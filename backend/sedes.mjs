@@ -1,4 +1,4 @@
-/** Inventario de sedes/portales + lectura acotada del catálogo de Salamanca. */
+/** Inventario de sedes/portales + lectura acotada de catálogos municipales activados. */
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {dirname,join} from 'node:path';
@@ -8,6 +8,58 @@ const FETCH_MS=12000;
 const MAX_BODY=900_000;
 const MAX_MATCHES=5;
 const MAX_CATALOG_HITS=6;
+
+const STA_SALAMANCA_URLS=[
+ 'https://www.aytosalamanca.gob.es/sta/CarpetaPublic/?APP_CODE=STA&PAGE_CODE=CATALOGO',
+ 'https://www.aytosalamanca.gob.es/sta/CarpetaPublic/doEvent?APP_CODE=STA&PAGE_CODE=CATALOGO'
+];
+
+const CITY_CATALOGS={
+ salamanca:{
+  id:'salamanca',
+  label:'Ayuntamiento de Salamanca',
+  kind:'sta',
+  host:'www.aytosalamanca.gob.es',
+  portal:'https://www.aytosalamanca.gob.es',
+  favicon:'https://www.aytosalamanca.gob.es',
+  urls:STA_SALAMANCA_URLS,
+  detail:(dboid)=>`https://www.aytosalamanca.gob.es/sta/CarpetaPublic/?APP_CODE=STA&PAGE_CODE=CATALOGO&DETALLE=${encodeURIComponent(dboid)}`,
+  cityRe:/\bsalamanca\b/
+ },
+ tarragona:{
+  id:'tarragona',
+  label:'Ajuntament de Tarragona',
+  kind:'sta',
+  host:'seu.tarragona.cat',
+  portal:'https://seu.tarragona.cat',
+  favicon:'https://seu.tarragona.cat',
+  urls:['https://seu.tarragona.cat/sta/CarpetaPublic/doEvent?APP_CODE=STA&PAGE_CODE=CATALOGO','https://seu.tarragona.cat/sta/CarpetaPublic/?APP_CODE=STA&PAGE_CODE=CATALOGO'],
+  detail:(dboid)=>`https://seu.tarragona.cat/sta/CarpetaPublic/doEvent?APP_CODE=STA&PAGE_CODE=CATALOGO&DETALLE=${encodeURIComponent(dboid)}`,
+  cityRe:/\btarragona\b/
+ },
+ barcelona:{
+  id:'barcelona',
+  label:'Ajuntament de Barcelona',
+  kind:'barcelona_tramits',
+  host:'seuelectronica.ajuntament.barcelona.cat',
+  portal:'https://seuelectronica.ajuntament.barcelona.cat',
+  favicon:'https://www.barcelona.cat',
+  urls:['https://seuelectronica.ajuntament.barcelona.cat/es/tramites-telematicos','https://seuelectronica.ajuntament.barcelona.cat/ca/tramits-telematics'],
+  cityRe:/\bbarcelona\b/
+ },
+ madrid:{
+  id:'madrid',
+  label:'Ayuntamiento de Madrid',
+  kind:'madrid_sede',
+  host:'sede.madrid.es',
+  portal:'https://sede.madrid.es/portal/site/tramites',
+  favicon:'https://sede.madrid.es',
+  urls:['https://sede.madrid.es/portal/site/tramites/menuitem.eb8b2522792ec841a1c1a1c184f1a5a0/?vgnextoid=d6e537c190180210VgnVCM100000c90da8c0RCRD&vgnextchannel=d6e537c190180210VgnVCM100000c90da8c0RCRD&vgnextfmt=default'],
+  searchUrl:'https://sede.madrid.es/portal/site/tramites/menuitem.55349e3f0da533d9ed03ed030514a5a0/',
+  searchVgn:'d4968173cec9c410VgnVCM100000171f5a0aRCRD',
+  cityRe:/\bmadrid\b/
+ }
+};
 
 function loadInventory(){
  if(globalThis.ADMIN_SEDES_INVENTORY)return globalThis.ADMIN_SEDES_INVENTORY;
@@ -46,22 +98,39 @@ function stripHtml(html){
   .trim();
 }
 
+function decodeEntities(s){
+ return String(s||'')
+  .replace(/&amp;/g,'&')
+  .replace(/&quot;/g,'"')
+  .replace(/&#39;|&apos;/g,"'")
+  .replace(/&lt;/g,'<')
+  .replace(/&gt;/g,'>')
+  .replace(/&#(\d+);/g,(_,n)=>String.fromCharCode(Number(n)))
+  .replace(/&nbsp;/g,' ');
+}
+
+function cityMentioned(question){
+ const q=normalize(question);
+ return Object.values(CITY_CATALOGS).filter(c=>c.cityRe.test(q)).map(c=>c.id);
+}
+
 function wantsSedes(question){
  const q=normalize(question);
  return /\b(sede|sedes|portal|portales|tramite|tramites|procedimiento|procedimientos|catalogo|ayuntamiento|diputacion|administracion electronica|carpeta ciudadana|donde tramit|donde presentar|organismo|ministerio)\b/.test(q)
   ||/\b(aeat|dgt|sepe|inss|seguridad social|catastro|boe|fnmt|imserso|oager)\b/.test(q)
   ||/\b(recaudacion|impuestos?|tributos?|ibi|plusvalia|autoliquidacion|pago a la carta)\b/.test(q)
-  ||/\bsalamanca\b/.test(q);
+  ||cityMentioned(question).length>0;
 }
 
 /** Preguntas de enrutado a sedes oficiales: no deben competir con el corpus de propuestas. */
 export function prefersOfficialSedes(question){
  const q=normalize(question);
  if(/\b(propone|propuesta|casa\s?47|epadron|mi carpeta)\b/.test(q))return false;
+ const cities=cityMentioned(question);
  return /\b(sede electronica|sedes electronicas|catalogo|donde tramit|donde presentar)\b/.test(q)
-  ||(/\bsede\b/.test(q)&&/\b(aeat|dgt|sepe|inss|seguridad social|catastro|boe|fnmt|imserso|salamanca|ayuntamiento|oager)\b/.test(q))
+  ||(/\bsede\b/.test(q)&&/\b(aeat|dgt|sepe|inss|seguridad social|catastro|boe|fnmt|imserso|ayuntamiento|oager|salamanca|barcelona|madrid|tarragona)\b/.test(q))
   ||/\boager\b/.test(q)
-  ||(/\bsalamanca\b/.test(q)&&/\b(tramite|tramites|catalogo|procedimiento|ayuntamiento|empadron|padron|volante|recaudacion|impuesto|tributo|ibi|plusvalia)\b/.test(q));
+  ||(cities.length>0&&/\b(tramite|tramites|catalogo|procedimiento|ayuntamiento|empadron|padron|volante|recaudacion|impuesto|tributo|ibi|plusvalia|sede)\b/.test(q));
 }
 
 function wantsOager(question){
@@ -77,19 +146,32 @@ function scoreSource(source,queryTokens,raw){
   if(hay.split(/[^a-z0-9]+/).includes(t))score+=3;
   else if(t.length>3&&hay.includes(t))score+=1;
  }
- // Prefer exact name mentions in the free text.
  const name=normalize(source.name);
  if(name.length>3&&raw.includes(name))score+=4;
  if(source.verification==='live_catalog_read_enabled')score+=0.5;
  return score;
 }
 
+function sourceCityIds(source){
+ const hay=normalize([source.name,...(source.aliases||[])].join(' '));
+ return Object.values(CITY_CATALOGS).filter(c=>c.cityRe.test(hay)).map(c=>c.id);
+}
+
 function matchInventory(question,inventory){
  const raw=normalize(question);
+ const mentioned=cityMentioned(question);
  const queryTokens=tokens(question).filter(t=>!['sede','sedes','portal','donde','como','tramite','tramites','electronica','administracion','publica'].includes(t));
- if(!queryTokens.length&&!/\bsalamanca\b/.test(raw))return [];
+ if(!queryTokens.length&&!mentioned.length)return [];
  const scored=(inventory.sources||[]).map(source=>({source,score:scoreSource(source,queryTokens,raw)}))
-  .filter(x=>x.score>=3)
+  .filter(x=>{
+   if(x.score<3)return false;
+   if(/oager/i.test(x.source.name)&&!wantsOager(question))return false;
+   // Sedes municipales con ciudad en el nombre: no colarlas por un alias genérico («empadronamiento»).
+   const cities=sourceCityIds(x.source);
+   if(!cities.length)return true;
+   if(cities.some(c=>mentioned.includes(c)))return true;
+   return raw.includes(normalize(x.source.name));
+  })
   .sort((a,b)=>b.score-a.score||a.source.name.localeCompare(b.source.name,'es'));
  return scored.slice(0,MAX_MATCHES).map(x=>x.source);
 }
@@ -100,14 +182,17 @@ function catalogUrlFor(source,inventory){
  return null;
 }
 
-function wantsSalamancaCatalog(question,matches){
- const q=normalize(question);
- if(!/\bsalamanca\b/.test(q))return false;
- if(/\b(catalogo|tramite|tramites|procedimiento|empadron|padron|volante|ayuntamiento|sede)\b/.test(q))return true;
- return matches.some(s=>s.verification==='live_catalog_read_enabled'||/ayuntamiento de salamanca/i.test(s.name));
+function faviconForSource(source){
+ if(source.favicon_url)return source.favicon_url;
+ try{return new URL(source.url).origin}catch{return null}
 }
 
-async function fetchText(url,fetcher,signal){
+function isStaErrorPage(text){
+ return /Faltan par[aá]metros necesarios para procesar la petici[oó]n/i.test(text)
+  ||(/Mensaje de Error/i.test(text)&&!/dataset_CATSERV/i.test(text));
+}
+
+async function fetchText(url,fetcher,signal,{method='GET',headers={},body}={}){
  const ctrl=new AbortController();
  const timer=setTimeout(()=>ctrl.abort(),FETCH_MS);
  if(signal){
@@ -116,16 +201,22 @@ async function fetchText(url,fetcher,signal){
  }
  try{
   const res=await fetcher(url,{
-   headers:{Accept:'text/html,application/json;q=0.9,*/*;q=0.8','User-Agent':'Espana.es/1.0 (consulta publica; sin credenciales)'},
+   method,
+   headers:{
+    Accept:'text/html,application/json;q=0.9,*/*;q=0.8',
+    'User-Agent':'Espana.es/1.0 (consulta publica; sin credenciales)',
+    ...headers
+   },
+   body,
    signal:ctrl.signal,
    redirect:'follow'
   });
-  if(!res.ok)return {ok:false,error:`HTTP ${res.status}`};
+  if(!res.ok)return {ok:false,error:`HTTP ${res.status}`,status:res.status};
   const reader=res.body?.getReader?.();
   if(!reader){
    const text=await res.text();
    if(text.length>MAX_BODY)return {ok:false,error:'respuesta demasiado grande'};
-   return {ok:true,text};
+   return {ok:true,text,status:res.status};
   }
   const chunks=[];
   let size=0;
@@ -139,14 +230,14 @@ async function fetchText(url,fetcher,signal){
   const merged=new Uint8Array(size);
   let offset=0;
   for(const chunk of chunks){merged.set(chunk,offset);offset+=chunk.byteLength}
-  return {ok:true,text:new TextDecoder().decode(merged)};
+  return {ok:true,text:new TextDecoder().decode(merged),status:res.status};
  }catch(err){
   return {ok:false,error:err.name==='AbortError'?'timeout':String(err.message||err)};
  }finally{clearTimeout(timer)}
 }
 
-/** Extrae dataset_CATSERV embebido en la página pública del catálogo STA. */
-export function parseSalamancaCatalog(html){
+/** Extrae dataset_CATSERV embebido en páginas STA (Salamanca, Tarragona, …). */
+export function parseStaCatalog(html){
  const marker='var dataset_CATSERV = ';
  const start=html.indexOf(marker);
  if(start<0)return [];
@@ -174,51 +265,174 @@ export function parseSalamancaCatalog(html){
  return [];
 }
 
+/** @deprecated alias de parseStaCatalog */
+export function parseSalamancaCatalog(html){return parseStaCatalog(html)}
+
+export function parseBarcelonaTramits(html){
+ const items=[];
+ const re=/<a href="(https:\/\/seuelectronica\.ajuntament\.barcelona\.cat\/oficinavirtual\/(?:ca|es)\/tramit\/\d+)"[^>]*aria-label="([^"]*)"/gi;
+ let m;
+ while((m=re.exec(html))){
+  const url=m[1];
+  const label=decodeEntities(m[2]);
+  const name=label.replace(/^(En termini|Fora de termini|Dentro de plazo|Fuera de plazo)\.\s*/i,'').trim();
+  const id=url.split('/').pop();
+  if(!name||!id)continue;
+  items.push({id,name,url,dboid:id});
+ }
+ const seen=new Set();
+ return items.filter(it=>{if(seen.has(it.id))return false;seen.add(it.id);return true});
+}
+
+export function parseMadridTramites(html,base='https://sede.madrid.es'){
+ const items=[];
+ const re=/href=["']([^"']*menuitem\.62876cb64654a55e2dbd7003a8a409a0[^"']*)["']([^>]*)>([\s\S]*?)<\/a>/gi;
+ let m;
+ while((m=re.exec(html))){
+  const href=decodeEntities(m[1]);
+  const attrs=m[2]||'';
+  const titleAttr=(attrs.match(/title=["']([^"']+)["']/i)||[])[1];
+  const text=stripHtml(m[3]);
+  const name=decodeEntities(titleAttr||text).replace(/\s+/g,' ').trim();
+  if(!name||/^ver todos/i.test(name))continue;
+  let url;
+  try{url=new URL(href,base).href}catch{continue}
+  items.push({id:url,name,url,dboid:url});
+ }
+ const seen=new Set();
+ return items.filter(it=>{if(seen.has(it.url))return false;seen.add(it.url);return true});
+}
+
 function expandAdminToken(token){
- if(token.startsWith('empadron')||token.startsWith('padron'))return ['empadron','padron','volante'];
- if(token.startsWith('volante'))return ['volante','empadron','padron'];
+ if(token.startsWith('empadron')||token.startsWith('padron'))return ['empadron','padron','volante','volant'];
+ if(token.startsWith('volante')||token.startsWith('volant'))return ['volante','volant','empadron','padron'];
  return [token];
 }
 
-function searchCatalog(items,question){
- const qTokens=[...new Set(tokens(question)
-  .filter(t=>!['salamanca','ayuntamiento','catalogo','sede','tramite','tramites','procedimiento','procedimientos','donde','como','solicitud','solicitar'].includes(t))
-  .flatMap(expandAdminToken))];
+function catalogStopwords(extra=[]){
+ return new Set(['salamanca','barcelona','madrid','tarragona','ayuntamiento','ajuntament','catalogo','sede','tramite','tramites','procedimiento','procedimientos','donde','como','solicitud','solicitar','telematic','telematico','telematics',...extra]);
+}
+
+function searchCatalog(items,question,{extraStop=[]}={}){
+ const stop=catalogStopwords(extraStop);
+ const qTokens=[...new Set(tokens(question).filter(t=>!stop.has(t)).flatMap(expandAdminToken))];
  const scored=items.map(item=>{
   const name=normalize(`${item.name||''} ${item.code||''}`);
-  const desc=normalize(stripHtml(item.descriptionExt||''));
+  const desc=normalize(stripHtml(item.descriptionExt||item.description||''));
   const nameParts=name.split(/[^a-z0-9]+/);
   let score=0;
   for(const t of qTokens){
    if(nameParts.includes(t)||nameParts.some(p=>p.startsWith(t)&&t.length>=5))score+=6;
    else if(t.length>3&&name.includes(t))score+=4;
-   else if(desc.split(/[^a-z0-9]+/).includes(t))score+=1; // requisito en ficha ≠ tema del trámite
+   else if(desc.split(/[^a-z0-9]+/).includes(t))score+=1;
   }
   return {item,score};
  }).filter(x=>x.score>=4).sort((a,b)=>b.score-a.score||String(a.item.name).localeCompare(String(b.item.name),'es'));
  if(scored.length)return scored.slice(0,MAX_CATALOG_HITS).map(x=>x.item);
- // Sin términos específicos: devolver una muestra alfabética corta.
  return [...items].sort((a,b)=>String(a.name).localeCompare(String(b.name),'es')).slice(0,MAX_CATALOG_HITS);
 }
 
-function detailUrl(dboid){
- return `https://www.aytosalamanca.gob.es/sta/CarpetaPublic/?APP_CODE=STA&PAGE_CODE=CATALOGO&DETALLE=${encodeURIComponent(dboid)}`;
+function wantsCityCatalog(question,cityId,matches){
+ const q=normalize(question);
+ const city=CITY_CATALOGS[cityId];
+ if(!city?.cityRe.test(q))return false;
+ if(/\b(catalogo|tramite|tramites|procedimiento|empadron|padron|volante|volant|ayuntamiento|ajuntament|sede)\b/.test(q))return true;
+ return matches.some(s=>s.verification==='live_catalog_read_enabled'&&city.cityRe.test(normalize(s.name+' '+(s.aliases||[]).join(' '))));
 }
 
-async function readSalamancaCatalog(question,fetcher,signal,inventory){
- const url=inventory.salamanca_catalog_example
-  ||'https://www.aytosalamanca.gob.es/sta/CarpetaPublic/doEvent?APP_CODE=STA&PAGE_CODE=CATALOGO';
- const fetched=await fetchText(url,fetcher,signal);
- if(!fetched.ok)return {ok:false,error:fetched.error,url};
- const items=parseSalamancaCatalog(fetched.text);
- if(!items.length)return {ok:false,error:'catálogo no parseable',url};
+async function readStaCatalog(city,question,fetcher,signal,inventory){
+ const preferred=city.id==='salamanca'
+  ?(inventory.salamanca_catalog_example?[inventory.salamanca_catalog_example,...city.urls.filter(u=>u!==inventory.salamanca_catalog_example)]:city.urls)
+  :city.urls;
+ const tried=[];
+ for(const url of preferred){
+  // Nunca llamar doEvent/CarpetaPublic sin APP_CODE+PAGE_CODE (error «Faltan parámetros…»).
+  if(/CarpetaPublic\/(?:doEvent)?\/?$/i.test(url.split('?')[0])&&!/[?&]APP_CODE=/.test(url)){
+   tried.push({url,error:'faltan APP_CODE/PAGE_CODE'});
+   continue;
+  }
+  const fetched=await fetchText(url,fetcher,signal);
+  if(!fetched.ok){tried.push({url,error:fetched.error});continue}
+  if(isStaErrorPage(fetched.text)){tried.push({url,error:'faltan parámetros / página de error STA'});continue}
+  const items=parseStaCatalog(fetched.text);
+  if(!items.length){tried.push({url,error:'catálogo no parseable'});continue}
+  const hits=searchCatalog(items,question);
+  return {ok:true,url,total:items.length,hits,city,logos:[city.favicon,city.portal]};
+ }
+ return {ok:false,error:tried.map(t=>`${t.url}: ${t.error}`).join(' | ')||'sin URL',url:preferred[0],city,logos:[city.favicon]};
+}
+
+async function readBarcelonaCatalog(question,fetcher,signal){
+ const city=CITY_CATALOGS.barcelona;
+ let lastErr='';
+ for(const url of city.urls){
+  const fetched=await fetchText(url,fetcher,signal);
+  if(!fetched.ok){lastErr=fetched.error;continue}
+  const items=parseBarcelonaTramits(fetched.text);
+  if(!items.length){lastErr='catálogo no parseable';continue}
+  const hits=searchCatalog(items,question,{extraStop:['ajuntament']});
+  return {ok:true,url,total:items.length,hits,city,logos:[city.favicon,city.portal]};
+ }
+ return {ok:false,error:lastErr||'sin URL',url:city.urls[0],city,logos:[city.favicon]};
+}
+
+async function readMadridCatalog(question,fetcher,signal){
+ const city=CITY_CATALOGS.madrid;
+ const logos=[city.favicon,city.portal];
+ const stop=catalogStopwords(['ayuntamiento','ciudadania']);
+ const qTokens=tokens(question).filter(t=>!stop.has(t));
+ const searchText=(qTokens.slice(0,4).join(' ')||'padron').slice(0,80);
+ const body=new URLSearchParams({
+  vgnextoid:city.searchVgn,
+  btn1:'buscar',
+  text:searchText,
+  channelPath:'',
+  tipo:''
+ }).toString();
+ const searched=await fetchText(city.searchUrl,fetcher,signal,{
+  method:'POST',
+  headers:{'Content-Type':'application/x-www-form-urlencoded'},
+  body
+ });
+ let items=[];
+ let url=city.urls[0];
+ if(searched.ok){
+  items=parseMadridTramites(searched.text);
+  url=city.searchUrl+`?text=${encodeURIComponent(searchText)}`;
+ }
+ if(items.length<3){
+  const listing=await fetchText(city.urls[0],fetcher,signal);
+  if(listing.ok){
+   const more=parseMadridTramites(listing.text);
+   const seen=new Set(items.map(i=>i.url));
+   for(const it of more){if(!seen.has(it.url))items.push(it)}
+   if(!searched.ok)url=city.urls[0];
+  }else if(!searched.ok){
+   return {ok:false,error:searched.error||listing.error,url:city.urls[0],city,logos};
+  }
+ }
+ if(!items.length)return {ok:false,error:'catálogo no parseable',url,city,logos};
  const hits=searchCatalog(items,question);
- return {ok:true,url,total:items.length,hits};
+ return {ok:true,url,total:items.length,hits,city,logos};
+}
+
+function formatCatalogBlock(result){
+ const {city,url,total,hits}=result;
+ const lines=hits.map(h=>{
+  const link=city.detail?city.detail(h.dboid):(h.url||url);
+  const desc=clip(stripHtml(h.descriptionExt||h.description||''),180);
+  return `- ${h.name}${h.code?` (código ${h.code})`:''}\n  ${link}${desc?`\n  ${desc}`:''}`;
+ });
+ return {
+  text:`### Catálogo de procedimientos · ${city.label}\nFuente pública leída con timeout: ${url}\nProcedimientos indexados en la página: ${total}. Coincidencias o muestra:\n`+lines.join('\n'),
+  sources:hits.map(h=>({title:`${city.label.split(' ').pop()} · ${h.name}`,url:city.detail?city.detail(h.dboid):(h.url||url)})),
+  logos:result.logos||[city.favicon]
+ };
 }
 
 /**
- * Contexto atribuido para el chat: coincidencias del inventario y, si procede,
- * lectura pública del catálogo de Salamanca. No scrapea hosts no activados.
+ * Contexto atribuido para el chat: coincidencias del inventario y lecturas
+ * públicas de catálogos activados. No scrapea hosts no activados.
  */
 export async function gatherSedesContext(question,fetcher=fetch,signal){
  if(!wantsSedes(question))return null;
@@ -226,8 +440,8 @@ export async function gatherSedesContext(question,fetcher=fetch,signal){
  const matches=matchInventory(question,inventory);
  const parts=[];
  const sources=[];
+ const logos=[];
 
- // Si la pregunta es de recaudación/OAGER y no entró por score, forzar la entrada del inventario.
  if(wantsOager(question)){
   const oager=(inventory.sources||[]).find(s=>/oager/i.test(s.name)||/oager\.com/i.test(s.url));
   if(oager&&!matches.some(s=>s.url===oager.url))matches.unshift(oager);
@@ -243,6 +457,8 @@ export async function gatherSedesContext(question,fetcher=fetch,signal){
     if(catalog)sources.push({title:`${s.name} · catálogo`,url:catalog});
     if(s.sede_url)sources.push({title:`${s.name} · sede electrónica`,url:s.sede_url});
     for(const rel of s.related_urls||[])sources.push({title:`${s.name} · recurso`,url:rel});
+    const icon=faviconForSource(s);
+    if(icon)logos.push(icon);
     const related=(s.related_urls||[]).length?`\n  Recursos públicos: ${(s.related_urls||[]).join(' | ')}`:'';
     const sede=s.sede_url?`\n  Sede electrónica: ${s.sede_url}`:'';
     return `- ${s.name} (${s.scope||'n/d'}, ${s.kind||'n/d'})\n  URL: ${s.url}\n  Verificación: ${verify}${catalog?`\n  Catálogo: ${catalog}`:''}${sede}${related}\n  Fuente del inventario: ${s.source||'n/d'}`;
@@ -264,36 +480,44 @@ export async function gatherSedesContext(question,fetcher=fetch,signal){
    {title:'OAGER · sede electrónica',url:'https://oager.net'},
    {title:'OAGER · calendario del contribuyente',url:'https://www.oager.com/ciudadano/calendario-tributo.aspx'}
   );
+  logos.push('https://www.oager.com/','https://oager.net');
  }
 
- if(wantsSalamancaCatalog(question,matches)){
-  const catalog=await readSalamancaCatalog(question,fetcher,signal,inventory);
+ const catalogReaders={
+  salamanca:()=>readStaCatalog(CITY_CATALOGS.salamanca,question,fetcher,signal,inventory),
+  tarragona:()=>readStaCatalog(CITY_CATALOGS.tarragona,question,fetcher,signal,inventory),
+  barcelona:()=>readBarcelonaCatalog(question,fetcher,signal),
+  madrid:()=>readMadridCatalog(question,fetcher,signal)
+ };
+
+ for(const cityId of Object.keys(catalogReaders)){
+  if(!wantsCityCatalog(question,cityId,matches))continue;
+  const catalog=await catalogReaders[cityId]();
   if(catalog.ok){
-   parts.push(`### Catálogo de procedimientos · Ayuntamiento de Salamanca\nFuente pública leída con timeout: ${catalog.url}\nProcedimientos indexados en la página: ${catalog.total}. Coincidencias o muestra:\n`+
-    catalog.hits.map(h=>{
-     const url=detailUrl(h.dboid);
-     sources.push({title:`Salamanca · ${h.name}`,url});
-     const desc=clip(stripHtml(h.descriptionExt||''),180);
-     return `- ${h.name}${h.code?` (código ${h.code})`:''}\n  ${url}${desc?`\n  ${desc}`:''}`;
-    }).join('\n'));
+   const block=formatCatalogBlock(catalog);
+   parts.push(block.text);
+   sources.push(...block.sources);
+   logos.push(...(block.logos||[]));
   }else{
-   parts.push(`### Catálogo de Salamanca\nNo se pudo leer el catálogo en vivo (${catalog.error}). Enlace oficial: ${catalog.url}`);
-   sources.push({title:'Catálogo · Ayuntamiento de Salamanca',url:catalog.url});
+   const city=catalog.city||CITY_CATALOGS[cityId];
+   parts.push(`### Catálogo · ${city.label}\nNo se pudo leer el catálogo en vivo (${catalog.error}). Enlace oficial: ${catalog.url}`);
+   sources.push({title:`Catálogo · ${city.label}`,url:catalog.url});
+   logos.push(...(catalog.logos||[city.favicon]));
   }
  }
 
  if(!parts.length){
-  // Pregunta genérica de sedes: apuntar a directorios transversales verificados.
   const dirs=(inventory.sources||[]).filter(s=>s.scope==='transversal'&&s.verification==='source_page_found').slice(0,4);
   if(!dirs.length)return null;
   parts.push('### Directorios oficiales de sedes\nNo hay coincidencia concreta en el inventario local. Consulta estos directorios públicos:\n'+
    dirs.map(s=>{
     sources.push({title:s.name,url:s.url});
+    const icon=faviconForSource(s);
+    if(icon)logos.push(icon);
     return `- ${s.name}: ${s.url}`;
    }).join('\n'));
  }
 
- // Deduplicate sources by URL
  const seen=new Set();
  const unique=[];
  for(const s of sources){
@@ -302,8 +526,17 @@ export async function gatherSedesContext(question,fetcher=fetch,signal){
   unique.push(s);
  }
 
+ const logoSeen=new Set();
+ const uniqueLogos=[];
+ for(const logo of logos){
+  if(!logo||logoSeen.has(logo))continue;
+  logoSeen.add(logo);
+  uniqueLogos.push(logo);
+  if(uniqueLogos.length>=5)break;
+ }
+
  const disclaimer='\n\nAtribución: enlaces de administraciones públicas. España.es no presenta trámites ni sustituye la sede competente. Inventario completo: '+String(!!inventory.complete)+'.';
- return {text:parts.join('\n\n')+disclaimer,sources:unique.slice(0,12)};
+ return {text:parts.join('\n\n')+disclaimer,sources:unique.slice(0,12),logos:uniqueLogos};
 }
 
-export {loadInventory,matchInventory,wantsSedes,wantsSalamancaCatalog,wantsOager};
+export {loadInventory,matchInventory,wantsSedes,wantsOager,CITY_CATALOGS,isStaErrorPage};
