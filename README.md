@@ -6,7 +6,7 @@ Incluye las propuestas de Alex Martín para CASA47, Mi Carpeta Ciudadana y ePadr
 
 ## Ejecutar y comprobar
 
-Requiere Node.js 22 o superior. No necesita instalar dependencias de terceros.
+Requiere Node.js 24 o superior (SQLite integrado). No necesita instalar dependencias de terceros.
 
 ```sh
 git clone https://github.com/ermartinigmzz/espana-es.git
@@ -17,7 +17,7 @@ npm run dev
 Abre `http://localhost:3000`. Para validar y compilar:
 
 ```sh
-node tests/proposals.mjs
+npm test
 npm run build
 ```
 
@@ -28,17 +28,18 @@ La compilación genera `dist/server/index.js`, un Worker con los recursos incorp
 | Archivo o carpeta | Contenido |
 | --- | --- |
 | `public/index.html` | Portada y secciones |
-| `public/renewal.css` | Diseño actual y adaptación a móvil |
-| `public/style.css` | Estilos base y animaciones |
+| `public/site.css` | Diseño compartido, cristal, temas y adaptación a móvil |
+| `public/*.html` | Privacidad, funcionamiento, preguntas, proyecto y próximos servicios |
+| `public/site.js` | Menú, apariencia, opiniones y estado |
 | `public/proposals.js` | Propuestas y recuperación de respuestas |
 | `public/proposals-ui.js` | Medidas desplegables y vista de Mi Carpeta Ciudadana |
 | `public/chat.js` | Interfaz de conversación |
 | `public/transport.js` | Buscador local y guía de demostración |
-| `public/theme.js` | Apariencia clara, oscura o del sistema |
 | `public/assets/` | Fotos, logotipos y fuentes locales |
 | `backend/` | Servidor de desarrollo y API de demostración |
 | `scripts/build.mjs` | Compilación para Sites |
-| `tests/proposals.mjs` | Pruebas del contenido, contexto y API |
+| `tests/` | Pruebas de propuestas, API, persistencia e idempotencia |
+| `drizzle/` | Migraciones de la base de opiniones |
 
 El buscador utiliza contenido preparado y cita las medidas del proyecto. La consulta general con IA está inactiva. No introducir claves API en los archivos; antes de activar una integración real hay que revisar el transporte y los textos de privacidad.
 
@@ -47,7 +48,7 @@ El buscador utiliza contenido preparado y cita las medidas del proyecto. La cons
 ```sh
 git pull --ff-only origin main
 # Editar los archivos
-node tests/proposals.mjs
+npm test
 npm run build
 git add .
 git commit -m "Describe el cambio"
@@ -65,3 +66,9 @@ La publicación automática se activa al fusionar una pull request en `main`: un
 `.openai/hosting.json` conserva el identificador del proyecto existente. No crear otro proyecto al actualizar. El repositorio comienza con una copia de la versión publicada cuyo commit de origen es `f49556372ff44e2cbea0a5ee97a352e377149157`.
 
 Los logotipos y otros recursos de terceros conservan sus derechos y licencias correspondientes.
+
+## Opiniones y estado
+
+El formulario `Enviar opinión` usa `POST /api/feedback` y guarda los comentarios en D1 (`DB`) sin recopilar identidad, IP ni conversaciones. Devuelve una referencia al confirmar el guardado y permite reintentar sin duplicados. Los errores de almacenamiento no se muestran como éxitos. Los comentarios solo son accesibles con los permisos actuales del Site; no se mandan correos ni mensajes externos.
+
+`GET /api/status` comprueba el acceso al buzón y distingue las funciones disponibles de las integraciones futuras. El servidor de desarrollo aplica las migraciones en SQLite local, dentro de `.local/`, que no se sube. El despliegue aplica el mismo esquema a D1. Consulta `db/README.md`.
