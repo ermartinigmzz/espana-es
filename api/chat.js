@@ -1,7 +1,7 @@
 import {handleChat} from '../backend/chat.mjs';
 import {readBody,toWebRequest,sendWebResponse} from './_lib/http.mjs';
 
-export const config={maxDuration:60,supportsResponseStreaming:true};
+export const config={maxDuration:300,supportsResponseStreaming:true};
 
 const buckets=new Map();
 

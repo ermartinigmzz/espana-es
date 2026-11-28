@@ -340,8 +340,11 @@
    provisionalLogos.length?provisionalLogos:['favicon.svg']
   );
   const slowTimer=setTimeout(()=>{
-   if(waiting.isConnected)setWaiting(waiting,{thinking:'Esto puede tardar un poco…'});
+   if(waiting.isConnected)setWaiting(waiting,{thinking:'Sigo buscando en fuentes oficiales… Esto puede tardar'});
   },2800);
+  const slowerTimer=setTimeout(()=>{
+   if(waiting.isConnected)setWaiting(waiting,{thinking:'La búsqueda sigue en curso…'});
+  },12000);
   let answer=null,identity=null,reforma=null,buffer='',pendingSources=null;
   try{
    if(!transport)throw Error('El buscador no está disponible en este momento. Vuelve a intentarlo.');
@@ -402,7 +405,7 @@
     fail.classList.add('chat-message-error');
    }
   }finally{
-   clearTimeout(slowTimer);
+   clearTimeout(slowTimer);clearTimeout(slowerTimer);
    waiting.remove();
    if(ownRun===run){controller=null;busy(false);if(view.open)input.focus();bottom()}
   }

@@ -81,13 +81,21 @@ async function* fromApi({messages,signal}){
 
 window.EspanaChat.setTransport(async function*({messages,signal}){
  let started=false;
- try{
-  for await(const event of fromApi({messages,signal})){if(event.type==='delta')started=true;yield event;}
- }catch(err){
-  if(err.name==='AbortError')throw err;
-  if(started){yield {type:'notice',text:err.message||'La respuesta puede estar incompleta. Vuelve a intentarlo si lo necesitas.'};return}
-  yield {type:'delta',text:'La conexión no está disponible. Esta es la información local del proyecto.\n\n'};
-  // API ausente, Sites sin Worker actualizado, o Grok caído → corpus local.
-  yield* localDemo({messages,signal});
+ // Reintenta /api/chat: no sustituir una búsqueda fallida por inventario estático.
+ for(let attempt=1;attempt<=3;attempt++){
+  try{
+   for await(const event of fromApi({messages,signal})){if(event.type==='delta')started=true;yield event;}
+   return;
+  }catch(err){
+   if(err.name==='AbortError')throw err;
+   if(started){yield {type:'notice',text:err.message||'La respuesta puede estar incompleta. Vuelve a intentarlo si lo necesitas.'};return}
+   if(attempt<3){
+    yield {type:'thinking',text:`Sigo intentando la búsqueda… (${attempt}/3)`};
+    yield {type:'status',text:'La conexión falló; reintento en fuentes oficiales…'};
+    await new Promise((r,j)=>{const t=setTimeout(r,600*attempt);signal?.addEventListener('abort',()=>{clearTimeout(t);j(new DOMException('Cancelado','AbortError'))},{once:true})});
+    continue;
+   }
+   yield {type:'delta',text:'No he podido completar la búsqueda en vivo ahora. Vuelve a intentarlo; no sustituyo el resultado por un inventario estático.\n\n'};
+  }
  }
 });
