@@ -12,11 +12,16 @@ Prioriza, en este orden:
 4) una aclaración honesta si no puedes verificar un dato.
 
 Formato de respuesta (obligatorio, estilo america.gov):
-1) Contesta directamente a la pregunta. No repitas los avisos de búsqueda ni empieces por «Voy a consultar». Usa la conversación para interpretar seguimientos breves, pero respeta un cambio de tema.
+1) Contesta directamente a la pregunta. No repitas los avisos de búsqueda ni empieces por «Voy a consultar», «Voy a comprobar» ni narres el proceso de búsqueda.
 2) Después estructura el contenido con encabezados cortos (## o **Título**), párrafos breves y listas con viñetas.
 3) Los enlaces van en markdown [título claro](https://url-completa). Usa siempre https:// y la URL completa. Nunca pegues URLs peladas, dominios a medias ni bloques de código.
 4) Distingue con claridad «propuesta del programa» de «dato oficial vigente».
 5) No escribas secciones «Fuentes leídas», «Fuentes» ni listados finales de enlaces: el sistema muestra las fuentes automáticamente.
+
+Contexto del hilo:
+- Interpreta seguimientos breves («y el volante?», «plazos», «¿y online?») con el tema y el municipio del historial reciente.
+- No mezcles trámites distintos: un volante de padrón no es un alta/empadronamiento ni una presentación en el Registro General.
+- Si el usuario corrige el trámite, abandona el anterior y responde solo al corregido.
 
 Reglas:
 - No inventes importes, plazos, requisitos ni derechos. Si faltan en el contexto, dilo y sugiere la sede competente.
@@ -67,14 +72,16 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
  let timedSignal=signal;
  const stream=new ReadableStream({async start(controller){
   const emit=x=>controller.enqueue(encoder.encode(JSON.stringify(x)+'\n'));
-  let receivedText=false;
+  let receivedText=false,answerText='';
   const webSources=new Map();
   try{
-   // Vercel maxDuration=60; dejar margen al cierre del stream.
-   const budget=AbortSignal.timeout(52000);timedSignal=signal?AbortSignal.any([signal,budget]):budget;
+   // Presupuesto corto solo para contexto previo; el stream de Grok usa otro reloj.
+   const gatherBudget=AbortSignal.timeout(7000);
+   const gatherSignal=signal?AbortSignal.any([signal,gatherBudget]):gatherBudget;
    let reforma=null;
-   emit({type:'status',text:'Buscando fuentes relevantes…'});
-   if(!sedes){try{sedes=await gatherSedesContext(question,fetcher,timedSignal)}catch{}}
+   emit({type:'status',text:'Pensando…'});
+   emit({type:'thinking',step:'context',text:'Revisando el hilo y fuentes locales…'});
+   if(!sedes){try{sedes=await gatherSedesContext(question,fetcher,gatherSignal)}catch{}}
    officialSedes=!!(sedes&&prefersOfficialSedes(question))||(isAdministrativeProcedure(question)&&!/(casa\s?47|epadron|e-padr[oó]n|mi carpeta ciudadana|propuestas?|programa de espa[nñ]a)/i.test(question));if(officialSedes)proposal=null;
    const willFetch=reformaLikely(question);
    const proposalTitle=proposal?globalThis.EspanaPropuestas?.groups?.[proposal.group]?.title:null;
@@ -82,7 +89,8 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
 
    if(willFetch){
     emit({type:'status',text:REFORMA_STATUS,logos:[REFORMA_LOGO]});
-    try{reforma=await gatherReformaContext(question,fetcher,timedSignal)}catch{}
+    emit({type:'thinking',step:'sources',text:'Consultando datos públicos…'});
+    try{reforma=await gatherReformaContext(question,fetcher,gatherSignal)}catch{}
    }else if(sedes){
     const sedeLogos=(sedes.logos?.length?sedes.logos:sedes.sources?.map(s=>s.url).filter(Boolean)||[]).slice(0,5);
     emit({type:'status',text:'Consultando inventario de sedes…',logos:sedeLogos.length?sedeLogos:undefined});
@@ -98,15 +106,20 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
    if(sedes)system+=`\n\n## Sedes electrónicas / portales (inventario + lecturas públicas activadas)\n${sedes.text}\nCita estas sedes cuando las uses. No inventes trámites ni digas haber leído hosts no activados.\n`;
    if(reforma)system+=`\n\n## Datos públicos consultados (Reforma Digital / fuentes oficiales)\n${reforma.text}\nCita estas fuentes cuando uses los datos. No inventes cifras fuera de este bloque.\n`;
    const procedural=isAdministrativeProcedure(question);
-   const needsSearch=!proposal&&(procedural||(!reforma&&!sedes?.liveRead))&&!/^(hola[!,. ¿?]*|gracias[!. ]*|buenos dias[!. ]*|buenas tardes[!. ]*)$/i.test(question.normalize('NFD').replace(/[\u0300-\u036f]/g,''));
-   if(needsSearch){emit({type:'status',text:'Buscando con Grok en la web…'});system+='\nPara esta pregunta necesitas verificar el procedimiento concreto, no basta con identificar el organismo o leer un catálogo. Consulta los enlaces oficiales indexados y busca la ficha con requisitos, pasos, canales y plazos aplicables. No delegues la investigación al usuario ni te limites a enlazar una portada. Si un dominio devuelve 403, CAPTCHA o error, no intentes eludirlo: busca una fuente oficial alternativa o resultados indexados, identificándolos como tales. No presentes fragmentos indexados como lectura en vivo. Contrasta contradicciones con normativa vigente; si no se resuelven, explica la discrepancia sin elegir un plazo arbitrario. Usa web_search para abrir los enlaces indexados proporcionados y, si fallan o no bastan, buscar fuentes primarias alternativas relevantes. Cita solo lo que hayas comprobado. No confundas un enlace del directorio con una página leída.';}
+   // Si ya hay ficha/servicio conocido (p. ej. volante Salamanca), evita web_search lento.
+   const needsSearch=!proposal&&!sedes?.knownService&&(procedural||(!reforma&&!sedes?.liveRead))&&!/^(hola[!,. ¿?]*|gracias[!. ]*|buenos dias[!. ]*|buenas tardes[!. ]*)$/i.test(question.normalize('NFD').replace(/[\u0300-\u036f]/g,''));
+   if(needsSearch){emit({type:'status',text:'Buscando con Grok en la web…'});emit({type:'thinking',step:'search',text:'Comprobando fichas oficiales…'});system+='\nPara esta pregunta necesitas verificar el procedimiento concreto, no basta con identificar el organismo o leer un catálogo. Consulta los enlaces oficiales indexados y busca la ficha con requisitos, pasos, canales y plazos aplicables. No delegues la investigación al usuario ni te limites a enlazar una portada. Si un dominio devuelve 403, CAPTCHA o error, no intentes eludirlo: busca una fuente oficial alternativa o resultados indexados, identificándolos como tales. No presentes fragmentos indexados como lectura en vivo. Contrasta contradicciones con normativa vigente; si no se resuelven, explica la discrepancia sin elegir un plazo arbitrario. Usa web_search para abrir los enlaces indexados proporcionados y, si fallan o no bastan, buscar fuentes primarias alternativas relevantes. Cita solo lo que hayas comprobado. No confundas un enlace del directorio con una página leída.';}
+   else emit({type:'thinking',step:'draft',text:'Redactando la respuesta…'});
    const input=[{role:'system',content:system},...messages.map(m=>({role:m.role,content:m.content}))];
 
+   // Reloj fresco para Grok (no compartido con el gather); Vercel maxDuration=60.
+   const streamBudget=AbortSignal.timeout(50000);
+   timedSignal=signal?AbortSignal.any([signal,streamBudget]):streamBudget;
    try{
     upstream=await fetcher(needsSearch?'https://api.x.ai/v1/responses':'https://api.x.ai/v1/chat/completions',{
      method:'POST',
      headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'},
-     body:JSON.stringify(needsSearch?{model:env.XAI_SEARCH_MODEL||model,input,stream:true,store:false,tools:[{type:'web_search'}],max_output_tokens:2500}:{model,messages:input,stream:true,temperature:0.3,max_tokens:2500}),
+     body:JSON.stringify(needsSearch?{model:env.XAI_SEARCH_MODEL||model,input,stream:true,store:false,tools:[{type:'web_search'}],max_output_tokens:1800}:{model,messages:input,stream:true,temperature:0.3,max_tokens:1600}),
      signal:timedSignal
     });
    }catch{
@@ -165,7 +178,7 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
      }
      if(sourcesChanged)emit({type:'sources',sources:[...webSources.values()]});
      const delta=event.type==='response.output_text.delta'?event.delta:event.choices?.[0]?.delta?.content;
-     if(typeof delta==='string'&&delta){receivedText=true;emit({type:'delta',text:delta});}
+     if(typeof delta==='string'&&delta){receivedText=true;answerText+=delta;emit({type:'delta',text:delta});}
      const finish=event.choices?.[0]?.finish_reason;
      if(finish==='content_filter')throw new Error('Grok ha filtrado esta respuesta. Reformula la pregunta.');
      if(finish)sawFinish=true;
@@ -173,8 +186,7 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
     if(done)break;
    }
    if(!receivedText)throw Error('Grok no ha devuelto una respuesta. Inténtalo de nuevo.');
-   // La API de responses a veces corta el evento completed tras devolver texto útil:
-   // no castigar al usuario con «conexión perdida» si ya hay respuesta.
+   // Sin response.completed a veces es normal: cerrar en silencio si ya hay texto útil.
    if(needsSearch&&!completed&&!sawFinish){
     console.error(JSON.stringify({event:'xai_search_incomplete_but_usable'}));
    }
@@ -187,7 +199,15 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
    try{
     if(receivedText){
      finishSources(emit,{proposal,sedes,reforma:null,webSources});
-     emit({type:'notice',text:'La consulta se ha cerrado antes de confirmar todas las fuentes. Revisa los enlaces oficiales si necesitas el detalle exacto.'});
+     const trimmed=answerText.trim();
+     const endsClean=/[.!?…»"'”’)\]:]\s*$/u.test(trimmed);
+     const hasLinks=webSources.size>0||!!(proposal?.sources?.length||sedes?.sources?.length);
+     // Solo avisar si el corte es real (timeout/abort a mitad de frase sin cierre limpio).
+     if(aborted&&!signal?.aborted&&(!endsClean||trimmed.length<48)&&!hasLinks){
+      emit({type:'notice',text:'La respuesta se ha cortado antes de terminar. Puedes volver a preguntar para completar el detalle.'});
+     }else if(aborted&&!signal?.aborted&&!endsClean&&trimmed.length>=48){
+      emit({type:'notice',text:'La respuesta puede haberse cortado al final. Revisa los enlaces oficiales si falta algún detalle.'});
+     }
      emit({type:'done'});
      controller.close();
      return;
@@ -225,6 +245,7 @@ export async function handleChat(request,env,fetcher=fetch){
  if(!Array.isArray(messages)||messages.length<1||messages.length>20||messages.some(m=>!['user','assistant'].includes(m.role)||typeof m.content!=='string'||!m.content.trim()||m.content.length>6000)||messages.at(-1).role!=='user')return json({error:'Mensajes inválidos.'},400);
 
  const text=messages.at(-1).content||'';
+ const focus=conversationFocus(messages);
  if(/\bsimulador\b/i.test(text)||!env.XAI_API_KEY?.trim()){
   return new Response(demoStream(messages,request.signal),{headers:ndjsonHeaders()});
  }
@@ -232,13 +253,22 @@ export async function handleChat(request,env,fetcher=fetch){
  let proposal=globalThis.EspanaPropuestas?.retrieve?.(messages)||null;
  let sedes=null;
 
- const officialSedes=!!(sedes&&prefersOfficialSedes(text));
+ const officialSedes=!!(sedes&&prefersOfficialSedes(focus));
  // Enrutado a sedes oficiales: no mezclar identidad/fuentes del corpus de propuestas.
  if(officialSedes)proposal=null;
 
  return streamGrok({
-  messages,env,fetcher,signal:request.signal,proposal,sedes,question:text,officialSedes
+  messages,env,fetcher,signal:request.signal,proposal,sedes,question:focus,officialSedes
  });
+}
+
+/** Une las últimas preguntas del usuario para seguimientos cortos (volante, plazos…). */
+export function conversationFocus(messages){
+ const users=messages.filter(m=>m.role==='user').map(m=>String(m.content||'').trim()).filter(Boolean);
+ if(!users.length)return '';
+ const last=users.at(-1);
+ if(users.length===1||last.length>=80)return last;
+ return users.slice(-4).join('\n');
 }
 
 /** Aplica a todas las administraciones, no solo a un municipio o ejemplo. */

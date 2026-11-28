@@ -930,6 +930,7 @@
       "scope": "provincial_insular",
       "kind": "sede_o_portal",
       "url": "https://sede.diputaciondesalamanca.gob.es",
+      "favicon_url": "https://www.aytosalamanca.gob.es",
       "source": "https://conectemos.digital.gob.es/es/informacion-practica/sedes-electronicas/sedes-electronicas-autonomicas-provinciales",
       "verification": "listed_host_not_live_checked"
     },

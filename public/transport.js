@@ -72,7 +72,8 @@ async function* fromApi({messages,signal}){
    if(done)break;
   }
   if(!completed){
-   if(started){yield {type:'notice',text:'La respuesta se ha cerrado antes de tiempo. Puedes volver a preguntar si falta algún detalle.'};return}
+   // Sin evento done: solo avisar si el corte parece real; el backend ya mitiga el soft-warning.
+   if(started)return;
    throw Error('La respuesta se ha interrumpido. Vuelve a intentarlo.');
   }
  }finally{await reader.cancel().catch(()=>{})}

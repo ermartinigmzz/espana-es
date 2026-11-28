@@ -117,7 +117,9 @@ const incompleteOut=await incomplete.text();
 assert.match(incompleteOut,/citapreviadnie/);
 assert.match(incompleteOut,/"type":"done"/);
 assert.doesNotMatch(incompleteOut,/perdido la conexión con Grok/);
+assert.doesNotMatch(incompleteOut,/cerrado antes de confirmar todas las fuentes/);
 assert.doesNotMatch(incompleteOut,/"type":"error"/);
+assert.doesNotMatch(incompleteOut,/"type":"notice"/);
 
 const {callReformaMcp,REFORMA_SERVERS}=await import('../backend/reforma.mjs');
 assert.equal(REFORMA_SERVERS.length,17);

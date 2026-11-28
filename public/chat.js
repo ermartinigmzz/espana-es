@@ -21,13 +21,39 @@
   }catch{}
   return null;
  }
+ const LOCAL_FAVICONS={
+  'aytosalamanca.gob.es':'assets/logos-gub/ayuntamiento-salamanca.png',
+  'www.aytosalamanca.gob.es':'assets/logos-gub/ayuntamiento-salamanca.png',
+  'sede.diputaciondesalamanca.gob.es':'assets/logos-gub/ayuntamiento-salamanca.png',
+  'diputaciondesalamanca.gob.es':'assets/logos-gub/ayuntamiento-salamanca.png',
+  'oager.com':'assets/logos-gub/ayuntamiento-salamanca.png',
+  'www.oager.com':'assets/logos-gub/ayuntamiento-salamanca.png',
+  'oager.net':'assets/logos-gub/ayuntamiento-salamanca.png',
+  'sede.agenciatributaria.gob.es':'assets/logos-gub/AEAT.webp',
+  'agenciatributaria.gob.es':'assets/logos-gub/AEAT.webp',
+  'sede.dgt.gob.es':'assets/logos-gub/DGT.png',
+  'dgt.es':'assets/logos-gub/DGT.png',
+  'sede.sepe.gob.es':'assets/logos-gub/icon-SEPE.jpg',
+  'sepe.es':'assets/logos-gub/icon-SEPE.jpg',
+  'seg-social.es':'assets/logos-gub/TGSS.png',
+  'www.seg-social.es':'assets/logos-gub/TGSS.png',
+  'sede.seg-social.gob.es':'assets/logos-gub/TGSS.png',
+  'reforma-digital.es':'assets/reforma-digital.svg'
+ };
  function resolveIcon(href){
   try{
    const url=new URL(href,location.href);
-   if(url.origin===location.origin)return url.href;
-   if(/reforma-digital\.es$/i.test(url.hostname)||url.hostname.endsWith('.reforma-digital.es'))return new URL('assets/reforma-digital.svg',location.href).href;
-   return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(url.hostname)}&sz=64`;
-  }catch{return null}
+   if(url.origin===location.origin){
+    if(/\.(svg|png|jpe?g|webp|ico)(\?|$)/i.test(url.pathname))return url.href;
+    return new URL('favicon.svg',location.href).href;
+   }
+   const host=url.hostname.replace(/^www\./i,'').toLowerCase();
+   const mapped=LOCAL_FAVICONS[url.hostname.toLowerCase()]||LOCAL_FAVICONS[host]||[...Object.entries(LOCAL_FAVICONS)].find(([k])=>host===k.replace(/^www\./,'')||host.endsWith('.'+k.replace(/^www\./,'')))?.[1];
+   if(mapped)return new URL(mapped,location.href).href;
+   if(/reforma-digital\.es$/i.test(host))return new URL('assets/reforma-digital.svg',location.href).href;
+   // DuckDuckGo Icons (https) evita el 404 ruidoso de gstatic/faviconV2 con http.
+   return `https://icons.duckduckgo.com/ip3/${encodeURIComponent(host)}.ico`;
+  }catch{return new URL('favicon.svg',location.href).href}
  }
  function linkHtml(href,label){
   const safe=safeHref(href);if(!safe)return escapeHtml(label||href);
@@ -70,6 +96,7 @@
   const wrap=document.createElement('div');
   wrap.className='chat-favicons';
   const seen=new Set();
+  const fallback=new URL('favicon.svg',location.href).href;
   for(const href of urls||[]){
    const src=resolveIcon(href);
    if(!src||seen.has(src))continue;
@@ -77,7 +104,12 @@
    if(seen.size>5)break;
    const img=document.createElement('img');
    img.src=src;img.alt='';img.width=22;img.height=22;img.loading='lazy';img.decoding='async';
-   img.onerror=()=>img.remove();
+   img.referrerPolicy='no-referrer';
+   img.onerror=()=>{
+    if(img.dataset.fallback==='1'){img.remove();return}
+    img.dataset.fallback='1';
+    img.src=fallback;
+   };
    wrap.append(img);
   }
   const pulse=document.createElement('span');
@@ -120,10 +152,13 @@
   welcome.hidden=true;
   const article=document.createElement('article');
   article.className='chat-message assistant chat-wait';
-  article.setAttribute('aria-label','España.es');
+  article.setAttribute('aria-label','España.es está pensando');
   const intentEl=document.createElement('p');
   intentEl.className='chat-intent';
   intentEl.textContent=intent;
+  const think=document.createElement('div');
+  think.className='chat-thinking';
+  think.innerHTML='<span class="chat-thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span><p class="chat-thinking-label">Pensando</p>';
   const row=document.createElement('div');
   row.className='chat-preparing';
   row.append(faviconStack(logos&&logos.length?logos:['favicon.svg']));
@@ -131,14 +166,18 @@
   label.className='chat-preparing-label';
   label.textContent='Preparando tu respuesta…';
   row.append(label);
-  article.append(intentEl,row);
+  article.append(intentEl,think,row);
   list.append(article);
   bottom();
   return article;
  }
- function setWaiting(article,{intent,text,logos}={}){
+ function setWaiting(article,{intent,text,logos,thinking}={}){
   if(intent){const el=article.querySelector('.chat-intent');if(el)el.textContent=intent}
   if(text){const el=article.querySelector('.chat-preparing-label');if(el)el.textContent=text}
+  if(thinking){
+   const el=article.querySelector('.chat-thinking-label');
+   if(el)el.textContent=thinking;
+  }
   if(logos?.length){
    const row=article.querySelector('.chat-preparing');
    const old=row?.querySelector('.chat-favicons');
@@ -222,8 +261,8 @@
   for(const source of sources){
    const url=new URL(source.url),internal=url.origin===location.origin;
    const a=document.createElement('a');a.className='chat-source-item';
-   const img=document.createElement('img');img.src=resolveIcon(url.href)||'favicon.svg';img.alt='';img.width=16;img.height=16;
-   img.onerror=()=>{img.onerror=null;img.src='favicon.svg'};
+   const img=document.createElement('img');img.src=resolveIcon(url.href)||'favicon.svg';img.alt='';img.width=16;img.height=16;img.referrerPolicy='no-referrer';
+   img.onerror=()=>{if(img.dataset.fallback==='1'){img.remove();return}img.dataset.fallback='1';img.src='favicon.svg'};
    const text=document.createElement('span');text.className='chat-source-text';
    const title=document.createElement('span');title.textContent=source.title;
    const domain=document.createElement('small');domain.textContent=url.hostname+(source.origin==='web'?' · Búsqueda de Grok':'');
@@ -270,9 +309,10 @@
   followOutput=true;message('user',text);
   history.push({role:'user',content:text});history=history.slice(-20);
   input.value='';input.style.height='';busy(true);
-  const provisionalLogos=provisionalSedeLogos(text);
+  const focusText=[...history.filter(m=>m.role==='user').slice(-4).map(m=>m.content),text].filter(Boolean).join(' ');
+  const provisionalLogos=provisionalSedeLogos(focusText);
   const waiting=waitingMessage(
-   provisionalIntent(text),
+   provisionalIntent(focusText),
    provisionalLogos.length?provisionalLogos:['favicon.svg']
   );
   let answer=null,identity=null,reforma=null,buffer='',pendingSources=null;
@@ -281,15 +321,17 @@
    for await(const event of transport({messages:history.map(x=>({...x})),signal})){
     if(signal.aborted)throw new DOMException('Cancelado','AbortError');
     if(event.type==='intent'){
-     setWaiting(waiting,{intent:String(event.text||'')});
+     setWaiting(waiting,{intent:String(event.text||''),thinking:'Orientando la consulta'});
+    }else if(event.type==='thinking'){
+     setWaiting(waiting,{thinking:String(event.text||'Pensando'),text:event.text});
     }else if(event.type==='identity'){
      const logo=safeLogo(event.logo);
      if(logo){identity={name:String(event.name),logo};setWaiting(waiting,{logos:[logo]})}
     }else if(event.type==='reforma'){
      const logo=safeLogo(event.logo);
-     if(logo){reforma={name:String(event.name||'Reforma Digital'),logo};setWaiting(waiting,{logos:[logo],text:event.status||'Obteniendo datos de Reforma Digital…'})}
+     if(logo){reforma={name:String(event.name||'Reforma Digital'),logo};setWaiting(waiting,{logos:[logo],text:event.status||'Obteniendo datos de Reforma Digital…',thinking:'Consultando fuentes'})}
     }else if(event.type==='status'){
-     setWaiting(waiting,{text:event.text,logos:event.logos});
+     setWaiting(waiting,{text:event.text,logos:event.logos,thinking:event.text});
     }else if(event.type==='delta'){
      if(!answer){
       waiting.remove();

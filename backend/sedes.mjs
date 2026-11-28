@@ -187,8 +187,10 @@ function catalogUrlFor(source,inventory){
 }
 
 function faviconForSource(source){
- if(source.favicon_url)return source.favicon_url;
- try{return new URL(source.url).origin}catch{return null}
+ if(source.favicon_url){
+  try{const u=new URL(source.favicon_url);u.protocol='https:';return u.origin}catch{return source.favicon_url}
+ }
+ try{const u=new URL(source.url);u.protocol='https:';return u.origin}catch{return null}
 }
 
 function isStaErrorPage(text){
@@ -459,6 +461,8 @@ export async function gatherSedesContext(question,fetcher=fetch,signal){
  }
  const logos=[];
  let liveRead=false;
+ let knownService=false;
+ let skipSalamancaCatalog=false;
  // Accesos municipales conocidos: no seguir autenticación ni guardar instancias personales.
  if(/\bsalamanca\b/.test(normalize(question))){
   const q=normalize(question);
@@ -466,9 +470,12 @@ export async function gatherSedesContext(question,fetcher=fetch,signal){
   const registro=/\b(registro|registrar|instancia|instancias)\b/.test(q)&&!padron;
   if(padron||registro){
    const service=padron?SALAMANCA_SERVICES.padron:SALAMANCA_SERVICES.registro;
-   parts.unshift(`### ${service.title}\n${service.description}\nFicha pública: ${service.infoUrl}${service.startUrl?`\nAcceso actualizado: ${service.startUrl}`:''}\nComprobado el ${service.checkedAt}: catálogo público y carga de la aplicación de acceso; no se ha iniciado sesión ni presentado una solicitud. No afirmar descarga inmediata, éxito de autenticación ni emisión del documento. No pedir credenciales en el chat.`);
+   parts.unshift(`### ${service.title}\n${service.description}\nFicha pública: ${service.infoUrl}${service.startUrl?`\nAcceso actualizado: ${service.startUrl}`:''}\nComprobado el ${service.checkedAt}: catálogo público y carga de la aplicación de acceso; no se ha iniciado sesión ni presentado una solicitud. No afirmar descarga inmediata, éxito de autenticación ni emisión del documento. No pedir credenciales en el chat.\nImportante: volante/padrón ≠ Registro General / «alta» de instancia.`);
    sources.unshift({title:service.title+' · ficha oficial',url:service.infoUrl});
    if(service.startUrl)sources.unshift({title:service.title+' · acceso digital',url:service.startUrl});
+   logos.push(CITY_CATALOGS.salamanca.favicon,'assets/logos-gub/ayuntamiento-salamanca.png');
+   knownService=true;
+   skipSalamancaCatalog=true; // evita el timeout del catálogo STA cuando ya hay ficha canónica
   }
  }
 
@@ -523,6 +530,7 @@ export async function gatherSedesContext(question,fetcher=fetch,signal){
  };
 
  for(const cityId of Object.keys(catalogReaders)){
+  if(cityId==='salamanca'&&skipSalamancaCatalog)continue;
   if(!wantsCityCatalog(question,cityId,matches))continue;
   const catalog=await catalogReaders[cityId]();
   if(catalog.ok){
@@ -574,7 +582,7 @@ export async function gatherSedesContext(question,fetcher=fetch,signal){
  }
 
  const disclaimer='\n\nAtribución: enlaces de administraciones públicas. España.es no presenta trámites ni sustituye la sede competente. Inventario completo: '+String(!!inventory.complete)+'.';
- return {text:parts.join('\n\n')+disclaimer,sources:unique.slice(0,12),logos:uniqueLogos,liveRead};
+ return {text:parts.join('\n\n')+disclaimer,sources:unique.slice(0,12),logos:uniqueLogos,liveRead,knownService};
 }
 
 export {loadInventory,matchInventory,wantsSedes,wantsOager,CITY_CATALOGS,isStaErrorPage};

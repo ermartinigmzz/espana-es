@@ -85,11 +85,12 @@ const fetcher=async(url,{method,body}={})=>{
 
 const ctx=await gatherSedesContext('trámites de empadronamiento en Salamanca',fetcher);
 assert.ok(ctx,'debe devolver contexto para Salamanca');
-assert.match(ctx.text,/Ayuntamiento de Salamanca|Catálogo/);
-assert.match(ctx.text,/Volante de empadronamiento/);
+assert.match(ctx.text,/Ayuntamiento de Salamanca|Catálogo|Padrón/);
+assert.match(ctx.text,/Volantes? de empadronamiento|Volante o\/y certificado/i);
 assert.ok(ctx.sources.some(s=>/aytosalamanca\.gob\.es/.test(s.url)));
-assert.ok(ctx.logos?.some(l=>/aytosalamanca\.gob\.es/.test(l)),'logos de sede Salamanca');
+assert.ok(ctx.logos?.some(l=>/aytosalamanca\.gob\.es|ayuntamiento-salamanca/.test(l)),'logos de sede Salamanca');
 assert.ok(!ctx.logos?.some(l=>/favicon\.svg|escudo-dorado/.test(l)),'sin sellos genéricos');
+assert.equal(ctx.knownService,true);
 
 const aeatCtx=await gatherSedesContext('¿dónde está la sede AEAT?',fetcher);
 assert.ok(aeatCtx);
@@ -179,6 +180,8 @@ assert.ok(volantes.sources.some(s=>s.url===SALAMANCA_SERVICES.padron.startUrl));
 assert.ok(!volantes.sources.some(s=>s.url===SALAMANCA_SERVICES.registro.infoUrl));
 assert.match(volantes.text,/Padrón.*Volantes de empadronamiento/);
 assert.equal(volantes.liveRead,false,'El acceso a autenticación no acredita un trámite leído');
+assert.equal(volantes.knownService,true,'ficha canónica de volante disponible');
+assert.ok(!/No se pudo leer el catálogo en vivo/.test(volantes.text),'no forzar catálogo STA si ya hay ficha');
 const registro=await gatherSedesContext('Presentar un escrito en el registro de Salamanca',async()=>new Response('Unavailable',{status:503}));
 assert.ok(registro.sources.some(s=>s.url===SALAMANCA_SERVICES.registro.infoUrl));
 assert.ok(!registro.sources.some(s=>s.url===SALAMANCA_SERVICES.padron.startUrl));
