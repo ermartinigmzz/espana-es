@@ -2,7 +2,7 @@
 
 El Worker utiliza la base D1 lógica `DB`, declarada en `.openai/hosting.json`. Sites provisiona el recurso y aplica las migraciones de `drizzle/` antes de publicar. No se crea ninguna tabla durante las peticiones.
 
-Esquema inicial: `drizzle/0000_feedback.sql`. Guarda únicamente referencia aleatoria, categoría, comentario, ruta de la página y fecha. No guarda IP, identidad, cabeceras ni conversaciones. La referencia hace idempotentes los reintentos del formulario. El acceso a los datos mantiene los permisos privados del Site.
+Esquema inicial: `drizzle/0000_feedback.sql`. Extensión de contexto de chat: `drizzle/0001_feedback_context.sql`. Guarda referencia aleatoria, categoría, comentario, ruta, fecha y, si el envío viene del chat, pregunta/respuesta, URL, user-agent y timestamp del cliente. No guarda IP ni identidad. La referencia hace idempotentes los reintentos. En Supabase (mgzsocial) el espejo es `public.espana_feedback` (`db/espana-feedback.sql`).
 
 La vista previa aplica las mismas migraciones a SQLite en `.local/feedback.sqlite`, fuera de Git. Nunca copia estos datos al despliegue. Las migraciones ya aplicadas son inmutables: los cambios futuros se añaden en archivos nuevos y en el diario.
 
