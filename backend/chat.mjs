@@ -35,7 +35,7 @@ function ndjsonHeaders(){return {'Content-Type':'application/x-ndjson; charset=u
 
 async function streamGrok({messages,env,fetcher,signal,proposal,reforma}){
  const encoder=new TextEncoder();
- const model=env.XAI_MODEL||'grok-3-mini';
+ const model=env.XAI_MODEL||'grok-4.7';
  const key=env.XAI_API_KEY.trim();
  let system=instructions;
  if(proposal)system+=`\n\n## Programa propuesto de España.es (atribución obligatoria)\n${proposal.text}\n`;

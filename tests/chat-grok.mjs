@@ -14,6 +14,7 @@ function sse(chunks){
 const fetcher=async(url,{body}={})=>{
  if(String(url).includes('api.x.ai')){
   const payload=JSON.parse(body);
+  assert.equal(payload.model,'grok-4.7');
   assert.match(payload.messages[0].content,/España\.es/);
   assert.ok(payload.messages.some(m=>m.role==='user'));
   return new Response(sse(['Hola. ','Según el programa, ' ,'CASA47 propone VPO.']),{status:200,headers:{'Content-Type':'text/event-stream'}});
