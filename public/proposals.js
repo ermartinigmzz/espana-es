@@ -22,7 +22,7 @@ const stop=new Set('que como para por una unos unas del las los con desde esta e
 function retrieve(messages){
  const query=normalize(messages.at(-1)?.content||'').replace(/^[^a-z0-9]+/,'');
  const ministry=/ministerio|reto digital|transformacion nacional/.test(query);
- if(ministry)return {text:'El proyecto España.es se presenta bajo Transformación Nacional, Reto Digital, Juvenil y de la Vivienda. Esta denominación pertenece al prototipo conceptual.',sources:[{url:'#propuestas',title:'Marco del proyecto'}],group:'carpeta'};
+ if(ministry)return {text:'El proyecto España.es se presenta bajo Transformación Nacional, Reto Digital, Juvenil y de la Vivienda. Esta denominación pertenece al prototipo conceptual.',sources:[{url:'acerca-de.html',title:'Marco del proyecto'}],group:'carpeta'};
  const tokens=query.match(/[a-z0-9]+/g)?.filter(t=>t.length>2&&!stop.has(t))||[];
  const broad=/todas las propuestas|todo el programa|resumen del programa/.test(query);
  let explicit=/epadron|padron|mudanza|mudarm|domicilio|empadron/.test(query)?'epadron':/carpeta|enacion/.test(query)?'carpeta':/casa\s?47|vpo|vivienda/.test(query)?'casa47':null;
@@ -42,7 +42,7 @@ function retrieve(messages){
  const asksCurrent=/vigente|es ley|aprobado|aprobada|ya puedo|puedo solicitar|solicitarlo|en vigor|actualmente|hoy/.test(query);
  const intro=asksCurrent?'Estas son propuestas del proyecto de Alex Martín, no derechos ni ayudas vigentes acreditados por este buscador. Esta web no permite solicitar ayudas ni presentar trámites.\n\n':'Según el programa propuesto de España.es por Alex Martín:\n\n';
  const text=intro+chosen.map(m=>m.title+'\n'+m.text).join('\n\n');
- return {text,group:explicit||chosen[0].group,sources:chosen.map(m=>({url:'#'+m.id,title:m.title+' · Propuesta'}))};
+ return {text,group:explicit||chosen[0].group,sources:chosen.map(m=>({url:({casa47:'casa47.html',carpeta:'mi-carpeta-ciudadana.html',epadron:'epadron.html'}[m.group])+'#'+m.id,title:m.title+' · Propuesta'}))};
 }
 async function* answer({messages,signal}){const result=retrieve(messages);if(!result)return;const g=groups[result.group];if(signal?.aborted)throw new DOMException('Cancelado','AbortError');yield {type:'identity',name:g.title+' · Propuesta',logo:g.logo};for(const paragraph of result.text.split('\n\n')){if(signal?.aborted)throw new DOMException('Cancelado','AbortError');yield {type:'delta',text:paragraph+'\n\n'};}yield {type:'sources',sources:result.sources};}
 globalThis.EspanaPropuestas=Object.freeze({groups,measures,retrieve,answer});
