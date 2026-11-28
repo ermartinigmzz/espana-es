@@ -15,6 +15,9 @@ const STA_SALAMANCA_URLS=[
 ];
 
 const CITY_CATALOGS={
+ bilbao:{id:'bilbao',label:'Ayuntamiento de Bilbao',kind:'bilbao',host:'www.bilbao.eus',portal:'https://www.bilbao.eus',favicon:'https://www.bilbao.eus',
+ urls:['https://www.bilbao.eus/cs/Satellite?c=Page&cid=1272990094999&language=es&pageid=1272990094999&pagename=Bilbaonet%2FPage%2FBIO_CatalogoTramites&perfil=ciudadano'],
+ padronUrl:'https://www.bilbao.eus/cs/Satellite?c=Page&categoria=temas&cid=1279127425574&language=es&menuAcordeonActivo=-1&pageid=1279127425574&pagename=Bilbaonet%2FPage%2FBIO_ListadoServiciosSrvTram&perfil=ciudadano',cityRe:/\b(bilbao|bilbo)\b/},
  salamanca:{
   id:'salamanca',
   label:'Ayuntamiento de Salamanca',
@@ -119,18 +122,18 @@ function wantsSedes(question){
  return /\b(sede|sedes|portal|portales|tramite|tramites|procedimiento|procedimientos|catalogo|ayuntamiento|diputacion|administracion electronica|carpeta ciudadana|donde tramit|donde presentar|organismo|ministerio)\b/.test(q)
   ||/\b(aeat|dgt|sepe|inss|seguridad social|catastro|boe|fnmt|imserso|oager)\b/.test(q)
   ||/\b(recaudacion|impuestos?|tributos?|ibi|plusvalia|autoliquidacion|pago a la carta)\b/.test(q)
-  ||cityMentioned(question).length>0;
+  ||cityMentioned(question).length>0 || matchMunicipalities(question,loadInventory()).length>0 || /\b(seg[.]?\s*social|tgss|sistema red)\b/.test(q);
 }
 
 /** Preguntas de enrutado a sedes oficiales: no deben competir con el corpus de propuestas. */
 export function prefersOfficialSedes(question){
  const q=normalize(question);
  if(/\b(propone|propuesta|casa\s?47|epadron|mi carpeta)\b/.test(q))return false;
- const cities=cityMentioned(question);
+ const cities=[...cityMentioned(question),...matchMunicipalities(question,loadInventory())];
  return /\b(sede electronica|sedes electronicas|catalogo|donde tramit|donde presentar)\b/.test(q)
   ||(/\bsede\b/.test(q)&&/\b(aeat|dgt|sepe|inss|seguridad social|catastro|boe|fnmt|imserso|ayuntamiento|oager|salamanca|barcelona|madrid|tarragona)\b/.test(q))
-  ||/\boager\b/.test(q)
-  ||(cities.length>0&&/\b(tramite|tramites|catalogo|procedimiento|ayuntamiento|empadron|padron|volante|recaudacion|impuesto|tributo|ibi|plusvalia|sede)\b/.test(q));
+  ||/\b(oager|seguridad social|seg[.]?\s*social|tgss|sistema red)\b/.test(q)
+  ||(cities.length>0&&/\b(tramite|tramites|catalogo|procedimiento|ayuntamiento|empadronamiento|empadronar|padron|volante|recaudacion|impuesto|tributo|ibi|plusvalia|sede)\b/.test(q));
 }
 
 function wantsOager(question){
@@ -167,6 +170,7 @@ function matchInventory(question,inventory){
    if(x.score<3)return false;
    if(/oager/i.test(x.source.name)&&!wantsOager(question))return false;
    // Sedes municipales con ciudad en el nombre: no colarlas por un alias genérico («empadronamiento»).
+   if(x.source.scope==='municipal'&&!sourceCityIds(x.source).length&&!raw.includes(normalize(x.source.name))&&!(x.source.aliases||[]).some(a=>raw.includes(normalize(a))))return false;
    const cities=sourceCityIds(x.source);
    if(!cities.length)return true;
    if(cities.some(c=>mentioned.includes(c)))return true;
@@ -200,7 +204,9 @@ async function fetchText(url,fetcher,signal,{method='GET',headers={},body}={}){
   else signal.addEventListener('abort',()=>ctrl.abort(),{once:true});
  }
  try{
-  const res=await fetcher(url,{
+  let res;let current=url;
+  for(let redirect=0;redirect<=3;redirect++){
+   res=await fetcher(current,{
    method,
    headers:{
     Accept:'text/html,application/json;q=0.9,*/*;q=0.8',
@@ -209,8 +215,13 @@ async function fetchText(url,fetcher,signal,{method='GET',headers={},body}={}){
    },
    body,
    signal:ctrl.signal,
-   redirect:'follow'
+   redirect:'manual'
   });
+   if(![301,302,303,307,308].includes(res.status))break;
+   const next=new URL(res.headers.get('location')||'',current);
+   if(next.protocol!=='https:'||next.host!==new URL(url).host||next.username||next.password||redirect===3)return {ok:false,error:'redirección no autorizada'};
+   current=next.href;
+  }
   if(!res.ok)return {ok:false,error:`HTTP ${res.status}`,status:res.status};
   const reader=res.body?.getReader?.();
   if(!reader){
@@ -329,6 +340,7 @@ function searchCatalog(items,question,{extraStop=[]}={}){
   return {item,score};
  }).filter(x=>x.score>=4).sort((a,b)=>b.score-a.score||String(a.item.name).localeCompare(String(b.item.name),'es'));
  if(scored.length)return scored.slice(0,MAX_CATALOG_HITS).map(x=>x.item);
+ if(qTokens.length)return [];
  return [...items].sort((a,b)=>String(a.name).localeCompare(String(b.name),'es')).slice(0,MAX_CATALOG_HITS);
 }
 
@@ -336,7 +348,7 @@ function wantsCityCatalog(question,cityId,matches){
  const q=normalize(question);
  const city=CITY_CATALOGS[cityId];
  if(!city?.cityRe.test(q))return false;
- if(/\b(catalogo|tramite|tramites|procedimiento|empadron|padron|volante|volant|ayuntamiento|ajuntament|sede)\b/.test(q))return true;
+ if(/\b(catalogo|tramite|tramites|procedimiento|empadronamiento|empadronar|empadron|padron|volante|volant|ayuntamiento|ajuntament|sede)\b/.test(q))return true;
  return matches.some(s=>s.verification==='live_catalog_read_enabled'&&city.cityRe.test(normalize(s.name+' '+(s.aliases||[]).join(' '))));
 }
 
@@ -440,6 +452,11 @@ export async function gatherSedesContext(question,fetcher=fetch,signal){
  const matches=matchInventory(question,inventory);
  const parts=[];
  const sources=[];
+ const municipal=matchMunicipalities(question,inventory);
+ for(const m of municipal){
+  parts.push(`### Identidad territorial · ${m.name} (${m.province})\nCódigo INE: ${m.code}\nDirectorio oficial: ${m.url}\nEs una ficha de organismo, NO un procedimiento leído. Busca la sede municipal y el trámite específico; no extrapoles requisitos de otro municipio. Si hay homónimos pregunta la provincia.`);
+  sources.push({title:`${m.name} · ${m.province} · directorio oficial`,url:m.url});
+ }
  const logos=[];
  let liveRead=false;
 
@@ -485,6 +502,7 @@ export async function gatherSedesContext(question,fetcher=fetch,signal){
  }
 
  const catalogReaders={
+  bilbao:()=>readBilbaoCatalog(question,fetcher,signal),
   salamanca:()=>readStaCatalog(CITY_CATALOGS.salamanca,question,fetcher,signal,inventory),
   tarragona:()=>readStaCatalog(CITY_CATALOGS.tarragona,question,fetcher,signal,inventory),
   barcelona:()=>readBarcelonaCatalog(question,fetcher,signal),
@@ -495,7 +513,7 @@ export async function gatherSedesContext(question,fetcher=fetch,signal){
   if(!wantsCityCatalog(question,cityId,matches))continue;
   const catalog=await catalogReaders[cityId]();
   if(catalog.ok){
-   liveRead=true;
+   liveRead=liveRead||catalog.hits.length>0;
    const block=formatCatalogBlock(catalog);
    parts.push(block.text);
    sources.push(...block.sources);
@@ -506,6 +524,11 @@ export async function gatherSedesContext(question,fetcher=fetch,signal){
    sources.push({title:`Catálogo · ${city.label}`,url:catalog.url});
    logos.push(...(catalog.logos||[city.favicon]));
   }
+ }
+
+ if(/\b(seguridad social|seg[.]?\s*social|tgss|sistema red)\b/.test(normalize(question))){
+  parts.push('### Seguridad Social · fuentes para verificar el trámite\nEl alta por cuenta ajena corresponde a TGSS/Sistema RED; no confundir con RETA o empleo del hogar. Consulta y contrasta estas páginas oficiales, incluyendo la fecha y el régimen; son enlaces de partida, no contenido leído.');
+  for(const x of SOCIAL_SECURITY_SOURCES){sources.push(x);parts.push(`${x.title}: ${x.url}`);}
  }
 
  if(!parts.length){
@@ -542,3 +565,45 @@ export async function gatherSedesContext(question,fetcher=fetch,signal){
 }
 
 export {loadInventory,matchInventory,wantsSedes,wantsOager,CITY_CATALOGS,isStaErrorPage};
+
+// Nomenclátor INE: identidad territorial sin fabricar dominios municipales.
+const municipalIndex=new WeakMap();
+export function matchMunicipalities(question,inventory=loadInventory()){
+ let entries=municipalIndex.get(inventory);
+ if(!entries){
+  entries=(inventory.municipal_directory?.provinces||[]).flatMap(p=>p.entities.filter(e=>/^Ayuntamiento|^Ajuntament|^Concello|^Concejo/i.test(e.name)).map(e=>{
+   const short=e.name.replace(/^(Ayuntamiento|Ajuntament|Concello|Concejo) (de |del |d’|d')?/i,'');
+   const aliases=[short,...short.split('/'),...(short.includes(', ')?[short.split(', ').reverse().join(' ')]:[])].map(n=>normalize(n).replace(/[^a-z0-9]+/g,' ').trim()).filter(n=>n.length>=4);
+   return {...e,province:p.name,aliases,url:`https://administracion.gob.es/espanaadmon/quienesquien/entidades-locales-ayuntamientos-estructuras-y-directorios?idProvincia=${encodeURIComponent(p.code)}&idioma=es`};
+  }));municipalIndex.set(inventory,entries);
+ }
+ const q=' '+normalize(question).replace(/[^a-z0-9]+/g,' ')+' ';
+ const matches=entries.map(e=>({...e,length:Math.max(0,...e.aliases.filter(n=>q.includes(' '+n+' ')).map(n=>n.length))})).filter(e=>e.length>0);
+ const longest=Math.max(0,...matches.map(e=>e.length));
+ const selected=matches.filter(e=>e.length===longest);
+ const provincial=selected.filter(e=>q.includes(' '+normalize(e.province).replace(/[^a-z0-9]+/g,' ')+' '));
+ return (provincial.length?provincial:selected).slice(0,5);
+}
+export const SOCIAL_SECURITY_SOURCES=[
+ {title:'TGSS · alta, baja y variación de datos en Régimen General',url:'https://www.seg-social.es/wps/portal/wss/internet/InformacionUtil/44539/44113/44136/44137'},
+ {title:'TGSS · presentación mediante Sistema RED',url:'https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/Afiliacion/32765/32771'},
+ {title:'TGSS · obligaciones del empresario',url:'https://www.seg-social.es/wps/portal/wss/internet/Empresarios/Inscripcion/30608?changeLanguage=es'}
+];
+export function parseBilbaoCatalog(html){
+ const hits=new Map();
+ for(const m of html.matchAll(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)){
+  let u;try{u=new URL(decodeEntities(m[1]),'https://www.bilbao.eus')}catch{continue}
+  if(u.origin!=='https://www.bilbao.eus'||!/^\/cs\/(Satellite|ContentServer)$/.test(u.pathname)||!/^Bilbaonet\/BIO_(Procedimiento|Tramite)_FA\//.test(u.searchParams.get('pagename')||''))continue;
+  const name=stripHtml(m[2]);if(name.length<8||/^(m[aá]s informaci[oó]n|tramitar|ver detalle)$/i.test(name))continue;
+  hits.set(u.searchParams.get('cid'),{id:u.searchParams.get('cid'),name,url:u.href});
+ }
+ return [...hits.values()];
+}
+async function readBilbaoCatalog(question,fetcher,signal){
+ const city=CITY_CATALOGS.bilbao;
+ const url=/padron|empadron|volante|certificado/i.test(normalize(question))?city.padronUrl:city.urls[0];
+ const result=await fetchText(url,fetcher,signal);
+ const items=result.ok?parseBilbaoCatalog(result.text):[];
+ if(!items.length)return {ok:false,error:result.error||'sin procedimientos legibles; verificar con búsqueda web',url,city};
+ return {ok:true,url,total:items.length,hits:searchCatalog(items,question,{extraStop:['bilbao','bilbo','habitantes']}),city,logos:[city.favicon]};
+}
