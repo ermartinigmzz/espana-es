@@ -42,3 +42,5 @@ html[data-theme=dark]{color-scheme:dark;--page:#0b0d10;--ink:#f4f4f2;--muted:#a4
 .page-hero .title-flag{display:inline-flex;align-items:center;vertical-align:.02em;line-height:1;margin-inline:.1em}.page-hero .title-flag .flag{display:inline-grid;width:.72em;height:.48em;margin:0;vertical-align:initial}
 .seals-inline img{transition:opacity .22s ease,transform .35s ease}.seals-inline.changing img{opacity:0;transform:translateY(6px) scale(.92)}
 @media(prefers-reduced-motion:reduce){.seals-inline img{transition:none}.seals-inline.changing img{opacity:1;transform:none}}
+
+.chat-organism{display:flex;align-items:center;gap:12px;margin-bottom:18px}.chat-organism img{width:44px;height:44px;object-fit:contain;background:#fff;padding:5px;border-radius:12px;border:1px solid #e3e5e8;flex:none}.chat-organism strong{font-size:14px;font-weight:500;color:var(--ink);line-height:1.4}
