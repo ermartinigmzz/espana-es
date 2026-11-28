@@ -40,7 +40,27 @@ const manifesto=document.querySelector('.statement'),text=document.querySelector
 // Word-by-word blur entrance follows the state found in the supplied HTML.
 [...text.childNodes].filter(node=>node.nodeType===Node.TEXT_NODE).forEach(node=>{const frag=document.createDocumentFragment();node.textContent.split(/(\s+)/).forEach(word=>{if(!word.trim())frag.append(document.createTextNode(word));else{const span=document.createElement('span');span.className='word';span.textContent=word;frag.append(span)}});node.replaceWith(frag)});
 text.querySelectorAll('.word').forEach((word,i)=>word.style.setProperty('--delay',`${Math.min(i*25,650)}ms`));
-if(!reducedMotion.matches){manifesto.classList.add('enhanced');const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){manifesto.classList.add('visible');observer.disconnect()}},{threshold:.08,rootMargin:'0px 0px -28% 0px'});observer.observe(text)}
+if(!reducedMotion.matches){
+ manifesto.classList.add('enhanced');
+ const words=[...text.querySelectorAll('.word')];
+ const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){manifesto.classList.add('visible');observer.disconnect()}},{threshold:.08,rootMargin:'0px 0px -28% 0px'});
+ observer.observe(text);
+ // america.gov-style progressive ink as the statement crosses the viewport.
+ let manifestoTick=false;
+ function paintManifesto(){
+  const rect=text.getBoundingClientRect(),vh=innerHeight||1;
+  const start=vh*0.72,end=vh*0.28;
+  words.forEach((word,index)=>{
+   const mid=word.getBoundingClientRect().top+word.offsetHeight*0.35;
+   const local=Math.min(1,Math.max(0,(start-mid)/(start-end)));
+   const stagger=Math.min(1,Math.max(0,local-(index%7)*0.015));
+   word.style.setProperty('--ink-progress',stagger.toFixed(3));
+  });
+  manifestoTick=false;
+ }
+ function queueManifesto(){if(!manifestoTick){manifestoTick=true;requestAnimationFrame(paintManifesto)}}
+ addEventListener('scroll',queueManifesto,{passive:true});addEventListener('resize',queueManifesto);queueManifesto();
+}
 const seals=['assets/logos-gub/AEAT.webp','assets/logos-gub/TGSS.png','assets/logos-gub/DGT.png','assets/logos-gub/INSS.png','assets/logos-gub/clave.png','assets/logos-gub/CATASTRO.png','assets/logos-gub/carpeta-ciudadana.png','assets/logos-gub/icon-SEPE.jpg','assets/logos-gub/icon-age.png'];let sealIndex=0;
 document.querySelector('.seals-inline').addEventListener('click',()=>{sealIndex=(sealIndex+3)%seals.length;document.querySelectorAll('.seals-inline img').forEach((img,i)=>img.src=seals[(sealIndex+i)%seals.length])});
 const dialog=document.getElementById('infoDialog'),title=document.getElementById('dialogTitle'),body=document.getElementById('dialogBody');
@@ -92,6 +112,21 @@ reducedMotion.addEventListener('change',event=>{if(event.matches)document.queryS
 if(!reducedMotion.matches){
  document.querySelectorAll('.future-canvas .float').forEach((element,index)=>element.style.setProperty('--reveal-delay',`${index%3*90}ms`));
  document.querySelectorAll('.footer .wordmark,.footer .meta,.footer .bottom-links').forEach(element=>{element.classList.add('reveal');revealObserver.observe(element)});
+ document.querySelectorAll('.privacy-card').forEach((card,index)=>card.style.setProperty('--reveal-delay',`${index%3*110}ms`));
+}
+
+// Early-2027 share panel: staggered spinners, then one resolves to ready.
+const pendingRows=[...document.querySelectorAll('.share-state.pending')];
+if(pendingRows.length&&!reducedMotion.matches){
+ pendingRows.forEach((row,index)=>row.style.setProperty('--spin-delay',`${index*0.35}s`));
+ const first=pendingRows[0];
+ setTimeout(()=>{
+  first.classList.remove('pending');
+  first.classList.add('ok');
+  first.innerHTML='<span class="dot">✓</span> Listo';
+  const label=first.closest('.share-row')?.querySelector('span');
+  if(label)label.textContent='Información recuperada';
+ },2200);
 }
 
 // Animate each visual only while it is near the viewport.
