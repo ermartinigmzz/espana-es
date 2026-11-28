@@ -1,6 +1,6 @@
 import {simulateChat} from './simulator.mjs';
 import {gatherReformaContext} from './reforma.mjs';
-import {gatherSedesContext} from './sedes.mjs';
+import {gatherSedesContext,prefersOfficialSedes} from './sedes.mjs';
 
 const instructions=`Eres el asistente de España.es, un proyecto independiente de Alex Martín que no pertenece al Gobierno de España ni sustituye sedes oficiales.
 
@@ -128,10 +128,12 @@ export async function handleChat(request,env,fetcher=fetch){
   return new Response(demoStream(messages,request.signal),{headers:ndjsonHeaders()});
  }
 
- const proposal=globalThis.EspanaPropuestas?.retrieve?.(messages)||null;
+ let proposal=globalThis.EspanaPropuestas?.retrieve?.(messages)||null;
  let reforma=null,sedes=null;
  try{sedes=await gatherSedesContext(text,fetcher,request.signal)}catch{}
  try{reforma=await gatherReformaContext(text,fetcher,request.signal)}catch{}
+ // Enrutado a sedes oficiales: no mezclar identidad/fuentes del corpus de propuestas.
+ if(sedes&&prefersOfficialSedes(text))proposal=null;
  const grok=await streamGrok({messages,env,fetcher,signal:request.signal,proposal,reforma,sedes});
  if(grok)return grok;
  // Grok caído o clave inválida → corpus local, sin romper el chat.

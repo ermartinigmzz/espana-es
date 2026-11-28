@@ -53,6 +53,15 @@ function wantsSedes(question){
   ||/\bsalamanca\b/.test(q);
 }
 
+/** Preguntas de enrutado a sedes oficiales: no deben competir con el corpus de propuestas. */
+export function prefersOfficialSedes(question){
+ const q=normalize(question);
+ if(/\b(propone|propuesta|casa\s?47|epadron|mi carpeta)\b/.test(q))return false;
+ return /\b(sede electronica|sedes electronicas|catalogo|donde tramit|donde presentar)\b/.test(q)
+  ||(/\bsede\b/.test(q)&&/\b(aeat|dgt|sepe|inss|seguridad social|catastro|boe|fnmt|imserso|salamanca|ayuntamiento)\b/.test(q))
+  ||(/\bsalamanca\b/.test(q)&&/\b(tramite|tramites|catalogo|procedimiento|ayuntamiento|empadron|padron|volante)\b/.test(q));
+}
+
 function scoreSource(source,queryTokens,raw){
  const hay=normalize([source.name,source.scope,source.kind,...(source.aliases||[])].join(' '));
  let score=0;

@@ -1,16 +1,10 @@
 import '../public/proposals.js';
-import {gatherSedesContext} from './sedes.mjs';
-
-function prefersSedesOverProposals(text){
- const q=String(text||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
- return /\b(sede|sedes|catalogo|ayuntamiento|tramites? oficiales|procedimientos?)\b/.test(q)
-  ||(/\bsalamanca\b/.test(q)&&/\b(tramite|tramites|catalogo|procedimiento|ayuntamiento|sede)\b/.test(q));
-}
+import {gatherSedesContext,prefersOfficialSedes} from './sedes.mjs';
 
 // Temporary local demonstration. No request is sent to the AI service.
 export async function* simulateChat({messages,signal,fetcher=fetch}){
  const text=messages.at(-1)?.content||'';
- const sedesFirst=prefersSedesOverProposals(text);
+ const sedesFirst=prefersOfficialSedes(text);
  if(!/\bsimulador\b/i.test(text)&&!sedesFirst&&globalThis.EspanaPropuestas.retrieve(messages)){yield* globalThis.EspanaPropuestas.answer({messages,signal});return;}
  if(!/\bsimulador\b/i.test(text)){
   let sedes=null;
