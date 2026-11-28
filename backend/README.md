@@ -10,7 +10,7 @@ El transporte del navegador (`public/transport.js`) llama a `/api/chat`.
 - **Sin clave**: responde con el corpus local y la guía de Salamanca (`simulador`).
 - Modelo opcional: `XAI_MODEL` (por defecto `grok-4.7`).
 
-No guardar claves en el repositorio. En Cursor, declara `XAI_API_KEY` como secreto de la app.
+No guardar claves en el repositorio. En Vercel, declara `XAI_API_KEY` en Environment Variables (Production/Preview). Las funciones viven en `/api` (`api/chat.js`).
 
 La conversación permanece en memoria del navegador. Las opiniones van a D1, sin historial del chat. La API valida origen y mensajes y limita peticiones por instancia.
 

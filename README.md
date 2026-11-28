@@ -44,6 +44,17 @@ La compilación genera `dist/server/index.js`, un Worker con los recursos incorp
 
 El buscador llama a `/api/chat`. Con el secreto `XAI_API_KEY` responde con Grok, el programa propuesto y datos públicos de Reforma Digital. Sin clave, usa el corpus local y la guía de Salamanca. No introducir claves en los archivos.
 
+## Despliegue en Vercel
+
+El directorio `public/` es la web estática y `api/` las funciones serverless (`/api/chat`, `/api/status`, `/api/feedback`).
+
+1. Importa el repositorio en Vercel (root del repo, no un subdirectorio).
+2. En **Settings → Environment Variables** añade `XAI_API_KEY` (Production y Preview).
+3. Opcional: `XAI_MODEL` (por defecto `grok-4.7`).
+4. Redesplega. Comprueba `POST /api/chat` (debe devolver NDJSON, no 404).
+
+Sin `XAI_API_KEY` en Vercel el endpoint sigue existiendo y responde con el corpus local.
+
 ## Guardar cambios
 
 ```sh
