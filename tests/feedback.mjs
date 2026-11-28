@@ -24,3 +24,13 @@ test('persiste bytes como datos, conserva reintentos y rechaza conflictos',async
 test('el estado distingue el buzón caído de los servicios futuros',async()=>{const status=await (await handleStatus(new Request('https://example.test/api/status'))).json();assert.equal(status.services.find(s=>s.name==='Enviar opinión').state,'unavailable');assert.ok(Date.parse(status.checked_at));assert.equal((await handleStatus(new Request('https://example.test/api/status',{method:'POST'}))).status,405)});
 
 test('una clave configurada no demuestra disponibilidad de Grok ni de fuentes externas',async()=>{const result=await (await handleStatus(new Request('https://example.test/api/status'),{XAI_API_KEY:'test-not-a-real-key'})).json();assert.equal(result.services.find(s=>s.name==='Asistente con Grok').state,'unknown');assert.equal(result.services.find(s=>s.name==='Reforma Digital · MCP').state,'unknown')});
+
+test('el buzón Supabase conserva referencias y propaga fallo de guardado',async()=>{
+ const original=globalThis.fetch;
+ try{
+  globalThis.fetch=async(url,options)=>{assert.match(url,/functions\/v1\/espana-feedback/);assert.equal(JSON.parse(options.body).id,'11111111-1111-4111-8111-111111111111');return Response.json({id:'11111111-1111-4111-8111-111111111111'},{status:201})};
+  const req=()=>new Request('https://example.test/api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:'11111111-1111-4111-8111-111111111111',category:'idea',message:'Comentario de prueba válido.',page:'/'})});
+  assert.equal((await handleFeedback(req(),{FEEDBACK_STORAGE:'supabase',SUPABASE_FEEDBACK_ANON_KEY:'test'})).status,201);
+  globalThis.fetch=async()=>{throw Error('network')};assert.equal((await handleFeedback(req(),{FEEDBACK_STORAGE:'supabase',SUPABASE_FEEDBACK_ANON_KEY:'test'})).status,503);
+ }finally{globalThis.fetch=original}
+});

@@ -5,7 +5,7 @@ export default async function handler(req,res){
  try{
   const body=['GET','HEAD'].includes(req.method||'')?undefined:await readBody(req,16000);
   const request=toWebRequest(req,body);
-  const response=await handleFeedback(request,process.env);
+  const response=await handleFeedback(request,{...process.env,FEEDBACK_STORAGE:'supabase'});
   await sendWebResponse(res,response);
  }catch(err){
   if(err.code==='too_large'){

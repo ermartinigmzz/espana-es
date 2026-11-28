@@ -1,3 +1,4 @@
+const supabaseInbox={url:'https://vwejghgsnibjbqkuhklv.supabase.co/functions/v1/espana-feedback'};
 const feedbackHeaders={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
 const feedbackCategories=new Set(['idea','problem','design','answer']);
 const feedbackBuckets=new Map();
@@ -14,6 +15,9 @@ export async function handleFeedback(request,env={}){
  const {id,category}=data,message=typeof data.message==='string'?data.message.trim():'';
  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id||'')||!feedbackCategories.has(category)||message.length<10||message.length>3000||data.website)return feedbackResponse({error:'Revisa el comentario: debe tener entre 10 y 3000 caracteres y una categoría válida.'},400);
  let page='/' ;try{const path=new URL(typeof data.page==='string'?data.page:'/',url.origin);if(path.origin!==url.origin||path.pathname.length>200)return feedbackResponse({error:'Página de origen no válida.'},400);page=path.pathname}catch{return feedbackResponse({error:'Página de origen no válida.'},400)}
+ if(env.FEEDBACK_STORAGE==='supabase'){
+  try{const r=await fetch(supabaseInbox.url,{method:'POST',headers:{Authorization:'Bearer '+env.SUPABASE_FEEDBACK_ANON_KEY,apikey:env.SUPABASE_FEEDBACK_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({id,category,message,page,website:''}),signal:AbortSignal.timeout(15000)});const result=await r.json();return feedbackResponse(result,r.status);}catch{return feedbackResponse({error:'No se ha podido confirmar el guardado en Supabase. Reintenta con la misma referencia.'},503);}
+ }
  if(!env.DB)return feedbackResponse({error:'El buzón no está disponible. Tu comentario no se ha enviado. Inténtalo más tarde.'},503);
  try{
   const existing=await env.DB.prepare('SELECT id, category, message, page FROM feedback WHERE id = ?').bind(id).first();
@@ -30,7 +34,7 @@ export async function handleFeedback(request,env={}){
 }
 export async function handleStatus(request,env={}){
  if(request.method!=='GET')return feedbackResponse({error:'Método no permitido.'},405,{'Allow':'GET'});
- let feedbackOk=false;try{if(env.DB){await env.DB.prepare('SELECT id FROM feedback LIMIT 1').first();feedbackOk=true}}catch{}
+ let feedbackOk=false;try{if(env.FEEDBACK_STORAGE==='supabase'){const r=await fetch(supabaseInbox.url,{headers:{Authorization:'Bearer '+env.SUPABASE_FEEDBACK_ANON_KEY,apikey:env.SUPABASE_FEEDBACK_ANON_KEY},signal:AbortSignal.timeout(5000)});feedbackOk=r.ok;}else if(env.DB){await env.DB.prepare('SELECT id FROM feedback LIMIT 1').first();feedbackOk=true}}catch{}
  return feedbackResponse({checked_at:new Date().toISOString(),services:[
   {name:'Web y propuestas',description:'Páginas informativas y programa de CASA47, Mi Carpeta Ciudadana y ePadrón.',state:'operational'},
   {name:'Buscador de propuestas',description:'Respuestas locales basadas en el programa de este proyecto.',state:'operational'},

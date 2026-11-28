@@ -10,21 +10,25 @@ function pickCity(text){
  for(const city of CITIES){if(new RegExp(`\\b${city.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}\\b`,'i').test(raw))return city}
  return null;
 }
-async function getJson(path,params={},fetcher=fetch,signal){
- const url=new URL(BASE+path);
- for(const [k,v] of Object.entries(params))if(v!=null&&v!=='')url.searchParams.set(k,String(v));
- const ctrl=new AbortController();
- const timer=setTimeout(()=>ctrl.abort(),12000);
- if(signal){if(signal.aborted)ctrl.abort();else signal.addEventListener('abort',()=>ctrl.abort(),{once:true})}
- try{
-  const res=await fetcher(url,{headers:{Accept:'application/json,text/plain','User-Agent':'Espana.es/1.0'},signal:ctrl.signal});
-  const text=await res.text();
-  if(!res.ok)return {ok:false,error:`${res.status}`,path};
-  let data;try{data=JSON.parse(text)}catch{data=text}
-  return {ok:true,path,url:url.href,data};
- }catch(err){return {ok:false,error:err.name==='AbortError'?'timeout':String(err.message||err),path}}
- finally{clearTimeout(timer)}
+export const REFORMA_SERVERS=['congreso','renfe','boe','ine','eustat','catastro','municipios','carburantes','red-electrica','alsa','contratacion','subvenciones','trafico','idescat','borme','presupuestos','serpavi'];
+export async function callReformaMcp(server,method,params={},fetcher=fetch,signal){
+ if(!REFORMA_SERVERS.includes(server)||!['tools/list','tools/call'].includes(method))throw Error('Consulta MCP no permitida');
+ const url=BASE+'/'+server;
+ const res=await fetcher(url,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json, text/event-stream'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params}),signal:signal?AbortSignal.any([signal,AbortSignal.timeout(10000)]):AbortSignal.timeout(10000)});
+ if(!res.ok)throw Error('MCP no disponible');const raw=await res.text();let data;
+ try{data=JSON.parse(raw)}catch{const line=raw.split('\n').find(l=>l.startsWith('data:'));if(!line)throw Error('Respuesta MCP inválida');data=JSON.parse(line.slice(5));}
+ if(data.error||data.result?.isError)throw Error('La herramienta MCP no pudo responder');return data.result;
 }
+async function getJson(path,params={},fetcher=fetch,signal){
+ const [server,tool]=path.split('/').filter(Boolean);
+ const rest={indice_congreso:'',buscar_votaciones:'/votaciones',buscar_preguntas:'/preguntas',buscar_sesiones:'/sesiones'};
+ const url=new URL(server==='congreso'&&Object.hasOwn(rest,tool)?'https://reforma-digital.es/api/congreso'+rest[tool]:BASE+path);
+ for(const [k,v] of Object.entries(params))if(v!=null&&v!=='')url.searchParams.set(k,String(v));
+ const scoped=signal?AbortSignal.any([signal,AbortSignal.timeout(12000)]):AbortSignal.timeout(12000);
+ try{const res=await fetcher(url,{headers:{Accept:'application/json'},signal:scoped});if(!res.ok)throw Error('HTTP '+res.status);const data=await res.json();return {ok:true,path,url:url.href,data};}
+ catch{try{const data=await callReformaMcp(server,'tools/call',{name:tool,arguments:params},fetcher,signal);return {ok:true,path,url:BASE+'/'+server,data};}catch{return {ok:false,path,error:'Fuente no disponible'};}}
+}
+
 function clipReforma(value,max=3500){const s=typeof value==='string'?value:JSON.stringify(value);return s.length>max?s.slice(0,max)+'…':s}
 
 /** Planifica hasta 2 consultas públicas relevantes al mensaje. */
@@ -34,6 +38,8 @@ export function planReformaJobs(question){
  const jobs=[];
  const push=(label,path,params,source)=>(jobs.length<3)&&jobs.push({label,path,params,source});
 
+ if(/preguntas? parlamentarias?|preguntas? (al|del) gobierno/.test(q))push('Preguntas parlamentarias','/congreso/buscar_preguntas',{q:/vivienda/.test(q)?'vivienda':undefined,limite:5},{title:'Congreso · Escaño Abierto · CC BY 4.0',url:'https://reforma-digital.es/api/congreso/preguntas'});
+ if(/indice.*congreso|biblioteca.*congreso/.test(q))push('Índice del Congreso','/congreso/indice_congreso',{},{title:'Congreso · Escaño Abierto · CC BY 4.0',url:'https://reforma-digital.es/api/congreso'});
  if(/\b(pvpc|precio de la luz|precio luz|electricidad|kwh)\b/.test(q))push('Precio de la luz (PVPC)','/red-electrica/precio_luz',{},{title:'Red Eléctrica · PVPC',url:'https://reforma-digital.es'});
  if(/\b(alquiler|renta media|serpavi|precio del alquiler)\b/.test(q))push('Alquiler SERPAVI','/serpavi/buscar_municipio',{nombre:city||'Madrid'},{title:'SERPAVI · índice de alquiler',url:'https://reforma-digital.es'});
  if(/\b(boe|real decreto|bolet[ií]n oficial|ley vigente|normativa)\b/.test(q))push('Sumario BOE','/boe/sumario_boe',{fecha:yesterday()},{title:'BOE · sumario',url:'https://www.boe.es'});

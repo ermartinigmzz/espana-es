@@ -1,0 +1,51 @@
+[mcp_servers."congreso"]
+url = "https://reforma-digital.es/mcp/congreso"
+
+[mcp_servers."renfe"]
+url = "https://reforma-digital.es/mcp/renfe"
+
+[mcp_servers."boe"]
+url = "https://reforma-digital.es/mcp/boe"
+
+[mcp_servers."ine"]
+url = "https://reforma-digital.es/mcp/ine"
+
+[mcp_servers."eustat"]
+url = "https://reforma-digital.es/mcp/eustat"
+
+[mcp_servers."catastro"]
+url = "https://reforma-digital.es/mcp/catastro"
+
+[mcp_servers."municipios"]
+url = "https://reforma-digital.es/mcp/municipios"
+
+[mcp_servers."carburantes"]
+url = "https://reforma-digital.es/mcp/carburantes"
+
+[mcp_servers."red-electrica"]
+url = "https://reforma-digital.es/mcp/red-electrica"
+
+[mcp_servers."alsa"]
+url = "https://reforma-digital.es/mcp/alsa"
+
+[mcp_servers."contratacion"]
+url = "https://reforma-digital.es/mcp/contratacion"
+
+[mcp_servers."subvenciones"]
+url = "https://reforma-digital.es/mcp/subvenciones"
+
+[mcp_servers."trafico"]
+url = "https://reforma-digital.es/mcp/trafico"
+
+[mcp_servers."idescat"]
+url = "https://reforma-digital.es/mcp/idescat"
+
+[mcp_servers."borme"]
+url = "https://reforma-digital.es/mcp/borme"
+
+[mcp_servers."presupuestos"]
+url = "https://reforma-digital.es/mcp/presupuestos"
+
+[mcp_servers."serpavi"]
+url = "https://reforma-digital.es/mcp/serpavi"
+

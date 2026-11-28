@@ -104,3 +104,10 @@ const webFetcher=async(url,{body}={})=>{
 };
 const result=await handleChat(new Request('https://example.test/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'user',content:'¿Cómo puedo pedir cita en la sede AEAT?'}]})}),{XAI_API_KEY:'test-key'},webFetcher);
 const output=await result.text();assert.ok(searched);assert.match(output,/Buscando con Grok/);assert.match(output,/sede.agenciatributaria.gob.es/);assert.match(output,/"type":"done"/);
+
+const {callReformaMcp,REFORMA_SERVERS}=await import('../backend/reforma.mjs');
+assert.equal(REFORMA_SERVERS.length,17);
+assert.ok(planReformaJobs('preguntas parlamentarias sobre vivienda').some(j=>j.path==='/congreso/buscar_preguntas'));
+const mcp=await callReformaMcp('congreso','tools/call',{name:'buscar_preguntas',arguments:{limite:1}},async(url,opt)=>{assert.equal(url,'https://reforma-digital.es/mcp/congreso');assert.equal(JSON.parse(opt.body).method,'tools/call');return new Response('event: message\ndata: '+JSON.stringify({jsonrpc:'2.0',id:1,result:{content:[{type:'text',text:'datos públicos'}]}})+'\n\n')});
+assert.equal(mcp.content[0].text,'datos públicos');
+await assert.rejects(()=>callReformaMcp('unknown','tools/call',{}));

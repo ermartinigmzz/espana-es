@@ -95,3 +95,6 @@ El formulario `Enviar opinión` usa `POST /api/feedback` y guarda los comentario
 
 ## Añadir propuestas al buscador
 En `public/proposals.js`, añade el grupo a `groups` con `title`, `url`, `logo`, `anchor` y `aliases`, y sus medidas a `measures` con `id` único, `group`, `title`, `text` y `keywords`. Crea la página referenciada y sus anclas. La recuperación indexa título, texto y palabras clave automáticamente, tanto en el modo local como en el contexto para Grok. No hay que modificar rutas de temas en el motor. Ejecuta `npm test` y `npm run build` antes de publicar. Las medidas son propuestas, nunca prestaciones vigentes.
+
+## Buzón Supabase
+La función `espana-feedback` del proyecto mgzsocial guarda opiniones con RLS y sin lectura pública. Sites usa FEEDBACK_STORAGE=supabase; los adaptadores Vercel lo seleccionan automáticamente. La clave de acceso se guarda únicamente en el entorno con SUPABASE_FEEDBACK_ANON_KEY. En Vercel debe añadirse esta variable desde el panel y volver a desplegar. La clave administrativa solo existe en el entorno de la Edge Function. Las notificaciones pendientes se procesan mediante la automatización Gmail autorizada.
