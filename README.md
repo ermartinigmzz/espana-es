@@ -42,6 +42,7 @@ La compilación genera `dist/server/index.js`, un Worker con los recursos incorp
 | `tests/` | Pruebas de propuestas, sedes, API, persistencia e idempotencia |
 | `drizzle/` | Migraciones de la base de opiniones |
 | `.cursor/mcp.json` | Servidores MCP de Reforma Digital (Cursor Desktop) |
+| `.vscode/mcp.json` | Los mismos servidores MCP para VS Code |
 
 El buscador llama a `/api/chat`. Con el secreto `XAI_API_KEY` responde con Grok, el programa propuesto, coincidencias del inventario de sedes (lectura en vivo solo donde esté activada, p. ej. catálogo de Salamanca) y datos públicos de Reforma Digital. Sin clave, usa el corpus local, el inventario de sedes y la guía de Salamanca. No introducir claves en los archivos.
 

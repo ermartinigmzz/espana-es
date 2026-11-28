@@ -22,28 +22,34 @@ export async function* simulateChat({messages,signal,fetcher=fetch}){
   if(!sedesFirst&&globalThis.EspanaPropuestas.retrieve(messages)){yield* globalThis.EspanaPropuestas.answer({messages,signal});return;}
   yield {type:'delta',text:'Puedo explicarte las propuestas de CASA47, Mi Carpeta Ciudadana y ePadrón, o ayudarte a localizar sedes/portales del inventario (p. ej. «sede AEAT» o «trámites empadronamiento Salamanca»). Prueba «¿Qué propone CASA47?» o escribe «simulador» para la guía de Salamanca. Para activar la conversación general con Grok, configura el secreto XAI_API_KEY en el servidor.'};return;
  }
+ yield {type:'intent',text:'Voy a consultar la guía de demostración del empadronamiento en Salamanca.'};
  yield {type:'identity',name:'Ayuntamiento de Salamanca · Simulador',logo:'assets/logos-gub/ayuntamiento-salamanca.png'};
- yield {type:'status',text:'Preparando la guía de demostración…'};
- const guide=`Cómo empadronarte en Salamanca capital
+ yield {type:'status',text:'Preparando tu respuesta…',logos:['assets/logos-gub/ayuntamiento-salamanca.png','favicon.svg']};
+ const guide=`Voy a consultar la guía de demostración del empadronamiento en Salamanca.
 
-Demostración con información preparada previamente. No presenta ninguna solicitud.
+## Cómo empadronarte en Salamanca capital
 
-1. Hoja de inscripción — Modelo 0304
+Demostración con información preparada previamente. **No presenta ninguna solicitud.**
+
+## 1. Hoja de inscripción — Modelo 0304
+
 Rellénala claramente si llegas desde otro municipio o país. Las personas mayores de 16 años incluidas deben firmarla.
 
-2. Identidad: original y en vigor
-• Personas españolas: DNI (obligatorio desde los 14 años) o pasaporte.
-• UE, EEE y Suiza: certificado de registro de ciudadano de la UE con NIE, junto con documento de identidad o pasaporte.
-• Resto de extranjeros: TIE o, en su defecto, pasaporte.
+## 2. Identidad: original y en vigor
 
-3. Documentación de la vivienda
-• Propietario: escritura, contrato de compraventa, nota del Registro u otro título admitido.
-• Inquilino: contrato vigente más el último recibo de alquiler o una factura reciente de teléfono fijo, agua, electricidad o gas.
-• Si no está a tu nombre: autorización de la persona propietaria o de alguien empadronado allí, documentación de la vivienda a nombre de quien autoriza y copia de su documento de identidad.
+- **Personas españolas:** DNI (obligatorio desde los 14 años) o pasaporte.
+- **UE, EEE y Suiza:** certificado de registro de ciudadano de la UE con NIE, junto con documento de identidad o pasaporte.
+- **Resto de extranjeros:** TIE o, en su defecto, pasaporte.
 
-4. Si hay menores
+## 3. Documentación de la vivienda
+
+- **Propietario:** escritura, contrato de compraventa, nota del Registro u otro título admitido.
+- **Inquilino:** contrato vigente más el último recibo de alquiler o una factura reciente de teléfono fijo, agua, electricidad o gas.
+- **Si no está a tu nombre:** autorización de la persona propietaria o de alguien empadronado allí, documentación de la vivienda a nombre de quien autoriza y copia de su documento de identidad.
+
+## 4. Si hay menores
+
 Aporta Libro de Familia o certificado de nacimiento y la documentación que acredite su representación. Si se empadronan con un solo progenitor, puede hacer falta autorización del otro, resolución de custodia o declaración responsable.
-Según el caso, consulta los modelos 313 (autorización del otro progenitor), 314 (con sentencia) y 315 (imposibilidad de contactar o de obtener su autorización). Confirma con el Ayuntamiento qué modelo corresponde: residir en el extranjero no determina por sí solo cuál usar.
 
 Consulta los formularios y requisitos vigentes en los enlaces oficiales antes de presentar la documentación.`;
  for(const paragraph of guide.split('\n\n')){
