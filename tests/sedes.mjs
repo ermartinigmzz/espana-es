@@ -171,3 +171,15 @@ assert.equal(oagerGrok.status,200);
 assert.match(await oagerGrok.text(),/OAGER|oager|"type":"done"/i);
 
 console.log('Inventario, catálogos Salamanca/Barcelona/Madrid/Tarragona, OAGER, favicons y chat de sedes verificados.');
+
+// Padrón/volantes y Registro General de Salamanca no se intercambian.
+const {SALAMANCA_SERVICES}=await import('../backend/sedes.mjs');
+const volantes=await gatherSedesContext('Cómo obtener un volante en Salamanca',async()=>new Response('Unavailable',{status:503}));
+assert.ok(volantes.sources.some(s=>s.url===SALAMANCA_SERVICES.padron.startUrl));
+assert.ok(!volantes.sources.some(s=>s.url===SALAMANCA_SERVICES.registro.infoUrl));
+assert.match(volantes.text,/Padrón.*Volantes de empadronamiento/);
+assert.equal(volantes.liveRead,false,'El acceso a autenticación no acredita un trámite leído');
+const registro=await gatherSedesContext('Presentar un escrito en el registro de Salamanca',async()=>new Response('Unavailable',{status:503}));
+assert.ok(registro.sources.some(s=>s.url===SALAMANCA_SERVICES.registro.infoUrl));
+assert.ok(!registro.sources.some(s=>s.url===SALAMANCA_SERVICES.padron.startUrl));
+assert.ok(!registro.sources.some(s=>s.url.includes('/credentials/')));
