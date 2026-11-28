@@ -1,5 +1,5 @@
 import {simulateChat} from './simulator.mjs';
-import {gatherReformaContext} from './reforma.mjs';
+import {gatherReformaContext,reformaLikely,REFORMA_LOGO,REFORMA_STATUS} from './reforma.mjs';
 import {gatherSedesContext,prefersOfficialSedes} from './sedes.mjs';
 
 const instructions=`Eres el asistente de España.es, un proyecto independiente de Alex Martín que no pertenece al Gobierno de España ni sustituye sedes oficiales.
@@ -41,35 +41,20 @@ function demoStream(messages,signal){
 
 function ndjsonHeaders(){return {'Content-Type':'application/x-ndjson; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}}
 
-async function streamGrok({messages,env,fetcher,signal,proposal,reforma,sedes}){
+function buildIntent({willFetch,proposalTitle,sedes,officialSedes}){
+ if(willFetch&&proposalTitle)return `Voy a consultar la propuesta de ${proposalTitle} y datos públicos de Reforma Digital.`;
+ if(willFetch&&sedes)return 'Voy a consultar sedes del inventario y datos públicos de Reforma Digital.';
+ if(willFetch)return 'Voy a consultar datos públicos de Reforma Digital.';
+ if(officialSedes||sedes)return 'Voy a consultar sedes y portales del inventario público.';
+ if(proposalTitle)return `Voy a consultar la propuesta de ${proposalTitle} en el programa de España.es.`;
+ return 'Voy a consultar el programa de España.es y las fuentes públicas disponibles.';
+}
+
+async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,officialSedes}){
  const encoder=new TextEncoder();
  const model=env.XAI_MODEL||'grok-4.7';
  const key=env.XAI_API_KEY.trim();
- let system=instructions;
- if(proposal)system+=`\n\n## Programa propuesto de España.es (atribución obligatoria)\n${proposal.text}\n`;
- if(sedes)system+=`\n\n## Sedes electrónicas / portales (inventario + lecturas públicas activadas)\n${sedes.text}\nCita estas sedes cuando las uses. No inventes trámites ni digas haber leído hosts no activados.\n`;
- if(reforma)system+=`\n\n## Datos públicos consultados (Reforma Digital / fuentes oficiales)\n${reforma.text}\nCita estas fuentes cuando uses los datos. No inventes cifras fuera de este bloque.\n`;
- const input=[{role:'system',content:system},...messages.map(m=>({role:m.role,content:m.content}))];
-
- let upstream;
- try{
-  upstream=await fetcher('https://api.x.ai/v1/chat/completions',{
-   method:'POST',
-   headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'},
-   body:JSON.stringify({model,messages:input,stream:true,temperature:0.3,max_tokens:2500}),
-   signal
-  });
- }catch{
-  console.error(JSON.stringify({event:'xai_connect_failed'}));
-  return null;
- }
-
- if(!upstream.ok||!upstream.body){
-  let detail={};try{detail=await upstream.json()}catch{}
-  const msg=typeof detail.error==='string'?detail.error:(detail.error?.message||'');
-  console.error(JSON.stringify({event:'xai_request_rejected',status:upstream.status,message:String(msg).replace(/xai-[A-Za-z0-9_-]+/gi,'[REDACTED]').slice(0,300)}));
-  return null;
- }
+ let upstream=null;
 
  const stream=new ReadableStream({async start(controller){
   const emit=x=>controller.enqueue(encoder.encode(JSON.stringify(x)+'\n'));
@@ -77,20 +62,23 @@ async function streamGrok({messages,env,fetcher,signal,proposal,reforma,sedes}){
    let reforma=null;
    const willFetch=reformaLikely(question);
    const proposalTitle=proposal?globalThis.EspanaPropuestas?.groups?.[proposal.group]?.title:null;
-   const intent=willFetch&&proposalTitle?`Voy a consultar la propuesta de ${proposalTitle} y datos públicos de Reforma Digital.`
-    :willFetch?'Voy a consultar datos públicos de Reforma Digital.'
-    :proposalTitle?`Voy a consultar la propuesta de ${proposalTitle} en el programa de España.es.`
-    :'Voy a consultar el programa de España.es y las fuentes públicas disponibles.';
-   emit({type:'intent',text:intent});
+   emit({type:'intent',text:buildIntent({willFetch,proposalTitle,sedes,officialSedes})});
+
    if(willFetch){
     emit({type:'status',text:REFORMA_STATUS,logos:[REFORMA_LOGO,'favicon.svg']});
     try{reforma=await gatherReformaContext(question,fetcher,signal)}catch{}
+   }else if(sedes){
+    emit({type:'status',text:'Consultando inventario de sedes…',logos:['favicon.svg','escudo-dorado.svg']});
    }else{
-    emit({type:'status',text:'Preparando tu respuesta…',logos:proposal?[(globalThis.EspanaPropuestas?.groups?.[proposal.group]?.logo||'favicon.svg'),'favicon.svg']:['favicon.svg']});
+    const logos=proposal
+     ?[(globalThis.EspanaPropuestas?.groups?.[proposal.group]?.logo||'favicon.svg'),'favicon.svg']
+     :['favicon.svg'];
+    emit({type:'status',text:'Preparando tu respuesta…',logos});
    }
 
    let system=instructions;
    if(proposal)system+=`\n\n## Programa propuesto de España.es (atribución obligatoria)\n${proposal.text}\n`;
+   if(sedes)system+=`\n\n## Sedes electrónicas / portales (inventario + lecturas públicas activadas)\n${sedes.text}\nCita estas sedes cuando las uses. No inventes trámites ni digas haber leído hosts no activados.\n`;
    if(reforma)system+=`\n\n## Datos públicos consultados (Reforma Digital / fuentes oficiales)\n${reforma.text}\nCita estas fuentes cuando uses los datos. No inventes cifras fuera de este bloque.\n`;
    const input=[{role:'system',content:system},...messages.map(m=>({role:m.role,content:m.content}))];
 
@@ -103,7 +91,6 @@ async function streamGrok({messages,env,fetcher,signal,proposal,reforma,sedes}){
     });
    }catch{
     console.error(JSON.stringify({event:'xai_connect_failed'}));
-    // Grok caído → corpus local en el mismo stream (ya pudo emitirse el estado de Reforma Digital).
     for await(const event of simulateChat({messages,signal}))emit(event);
     emit({type:'done'});
     controller.close();
@@ -125,7 +112,7 @@ async function streamGrok({messages,env,fetcher,signal,proposal,reforma,sedes}){
     if(g)emit({type:'identity',name:g.title+' · Propuesta',logo:g.logo});
    }
    if(reforma)emit({type:'reforma',name:'Reforma Digital',logo:REFORMA_LOGO});
-   if(!willFetch)emit({type:'status',text:'Preparando tu respuesta…'});
+   if(!willFetch&&!sedes)emit({type:'status',text:'Preparando tu respuesta…'});
 
    const reader=upstream.body.getReader();
    const decoder=new TextDecoder();
@@ -183,13 +170,13 @@ export async function handleChat(request,env,fetcher=fetch){
  }
 
  let proposal=globalThis.EspanaPropuestas?.retrieve?.(messages)||null;
- let reforma=null,sedes=null;
+ let sedes=null;
  try{sedes=await gatherSedesContext(text,fetcher,request.signal)}catch{}
- try{reforma=await gatherReformaContext(text,fetcher,request.signal)}catch{}
+ const officialSedes=!!(sedes&&prefersOfficialSedes(text));
  // Enrutado a sedes oficiales: no mezclar identidad/fuentes del corpus de propuestas.
- if(sedes&&prefersOfficialSedes(text))proposal=null;
- const grok=await streamGrok({messages,env,fetcher,signal:request.signal,proposal,reforma,sedes});
- if(grok)return grok;
- // Grok caído o clave inválida → corpus local, sin romper el chat.
- return new Response(demoStream(messages,request.signal),{headers:ndjsonHeaders()});
+ if(officialSedes)proposal=null;
+
+ return streamGrok({
+  messages,env,fetcher,signal:request.signal,proposal,sedes,question:text,officialSedes
+ });
 }

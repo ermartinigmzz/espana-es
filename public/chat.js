@@ -78,11 +78,13 @@
  function provisionalIntent(text){
   const q=(text||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   if(/\b(renfe|ave|cercanias|retraso)/.test(q))return 'Voy a consultar los datos públicos de Renfe y retrasos.';
+  if(/\boager\b/.test(q)||(/\bsalamanca\b/.test(q)&&/\b(ibi|plusvalia|recaudacion|impuesto|tributo)\b/.test(q)))return 'Voy a consultar OAGER y la recaudación municipal de Salamanca.';
+  if(/\b(sede|sedes|aeat|dgt|sepe|catastro|ayuntamiento|salamanca)\b/.test(q)&&/\b(tramite|sede|catalogo|portal|empadron)\b/.test(q))return 'Voy a consultar sedes y portales del inventario público.';
   if(/\b(epadron|padron|empadron|domicilio|mudanz)/.test(q))return 'Voy a consultar la propuesta de ePadrón y las fuentes oficiales del padrón.';
   if(/\b(casa\s?47|vpo|vivienda)/.test(q))return 'Voy a consultar la propuesta de CASA47 en el programa de España.es.';
   if(/\b(carpeta|enacion)/.test(q))return 'Voy a consultar la propuesta de Mi Carpeta Ciudadana.';
   if(/\b(pvpc|precio de la luz|electricidad)/.test(q))return 'Voy a consultar el precio de la luz (PVPC) en datos públicos.';
-  if(/\b(renfe|reforma digital|boe|ine|trafico|subvenci)/.test(q))return 'Voy a consultar datos públicos de Reforma Digital.';
+  if(/\b(reforma digital|boe|ine|trafico|subvenci)/.test(q))return 'Voy a consultar datos públicos de Reforma Digital.';
   if(/\bsimulador\b/.test(q))return 'Voy a preparar la guía de demostración del empadronamiento en Salamanca.';
   return 'Voy a consultar el programa de España.es y las fuentes públicas disponibles.';
  }

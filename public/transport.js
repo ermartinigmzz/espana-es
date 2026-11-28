@@ -1,4 +1,4 @@
-// Prefers /api/chat (Grok + propuestas + Reforma Digital). Falls back to local corpus.
+// Prefers /api/chat (Grok + propuestas + sedes + Reforma Digital). Falls back to local corpus.
 async function* localDemo({messages,signal}){
  const text=messages.at(-1)?.content||'';
  if(!/\bsimulador\b/i.test(text)&&window.EspanaPropuestas?.retrieve(messages)){

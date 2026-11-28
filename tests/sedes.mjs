@@ -8,6 +8,8 @@ assert.equal(inventory.complete,false);
 assert.ok(Array.isArray(inventory.sources)&&inventory.sources.length>50);
 assert.ok(inventory.salamanca_catalog_example.includes('CATALOGO'));
 assert.ok(inventory.sources.some(s=>s.verification==='live_catalog_read_enabled'));
+assert.ok(inventory.sources.some(s=>/oager/i.test(s.name)),'OAGER debe estar en el inventario');
+assert.ok(inventory.sources.length>=162,'inventario completo de sedes (lista admin)');
 
 const aeat=matchInventory('¿Cuál es la sede electrónica de la AEAT?',inventory);
 assert.ok(aeat.some(s=>/aeat/i.test(s.name)),'AEAT debe coincidir por nombre');
@@ -75,4 +77,29 @@ const grok=await handleChat(new Request('https://example.test/api/chat',{
 assert.equal(grok.status,200);
 assert.match(await grok.text(),/sede de AEAT|agenciatributaria|"type":"done"/);
 
-console.log('Inventario, catálogo Salamanca y chat de sedes verificados.');
+const oagerCtx=await gatherSedesContext('impuestos y recaudación OAGER en Salamanca',fetcher);
+assert.ok(oagerCtx);
+assert.match(oagerCtx.text,/OAGER/);
+assert.ok(oagerCtx.sources.some(s=>/oager\.com/i.test(s.url)));
+
+const oagerGrok=await handleChat(new Request('https://example.test/api/chat',{
+ method:'POST',
+ headers:{'Content-Type':'application/json',Origin:'https://example.test'},
+ body:JSON.stringify({messages:[{role:'user',content:'pago IBI Salamanca OAGER'}]})
+}),{XAI_API_KEY:'test-key'},async(url,{body}={})=>{
+ if(String(url).includes('api.x.ai')){
+  const payload=JSON.parse(body);
+  assert.match(payload.messages[0].content,/OAGER|oager\.com/i);
+  return new Response(new ReadableStream({start(c){
+   const enc=new TextEncoder();
+   c.enqueue(enc.encode(`data: ${JSON.stringify({choices:[{delta:{content:'Puedes gestionar el IBI en OAGER.'}}]})}\n\n`));
+   c.enqueue(enc.encode('data: [DONE]\n\n'));
+   c.close();
+  }}),{status:200,headers:{'Content-Type':'text/event-stream'}});
+ }
+ return fetcher(url,{body});
+});
+assert.equal(oagerGrok.status,200);
+assert.match(await oagerGrok.text(),/OAGER|oager|"type":"done"/i);
+
+console.log('Inventario, catálogo Salamanca, OAGER y chat de sedes verificados.');
