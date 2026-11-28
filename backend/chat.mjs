@@ -14,8 +14,9 @@ Prioriza, en este orden:
 Formato de respuesta (obligatorio, estilo america.gov):
 1) Contesta directamente a la pregunta. No repitas los avisos de búsqueda ni empieces por «Voy a consultar». Usa la conversación para interpretar seguimientos breves, pero respeta un cambio de tema.
 2) Después estructura el contenido con encabezados cortos (## o **Título**), párrafos breves y listas con viñetas.
-3) Los enlaces van en markdown [título claro](https://…). Nunca pegues URLs peladas ni bloques de código.
+3) Los enlaces van en markdown [título claro](https://url-completa). Usa siempre https:// y la URL completa. Nunca pegues URLs peladas, dominios a medias ni bloques de código.
 4) Distingue con claridad «propuesta del programa» de «dato oficial vigente».
+5) No escribas secciones «Fuentes leídas», «Fuentes» ni listados finales de enlaces: el sistema muestra las fuentes automáticamente.
 
 Reglas:
 - No inventes importes, plazos, requisitos ni derechos. Si faltan en el contexto, dilo y sugiere la sede competente.
@@ -51,6 +52,12 @@ function buildIntent({willFetch,proposalTitle,sedes,officialSedes}){
  return 'Voy a consultar el programa de España.es y las fuentes públicas disponibles.';
 }
 
+function finishSources(emit,{proposal,sedes,reforma,webSources}){
+ const sources=[...(proposal?.sources||[]),...(sedes?.sources||[]),...(reforma?.sources||[]),...webSources.values()];
+ const uniqueSources=[...new Map(sources.map(s=>[s.url,{...s,title:/^\d+$/.test(s.title||'')?new URL(s.url,'https://example.test').hostname:s.title}])).values()];
+ if(uniqueSources.length)emit({type:'sources',sources:uniqueSources});
+}
+
 async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,officialSedes}){
  const encoder=new TextEncoder();
  const model=env.XAI_MODEL||'grok-4.7';
@@ -60,8 +67,11 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
  let timedSignal=signal;
  const stream=new ReadableStream({async start(controller){
   const emit=x=>controller.enqueue(encoder.encode(JSON.stringify(x)+'\n'));
+  let receivedText=false;
+  const webSources=new Map();
   try{
-   const budget=AbortSignal.timeout(45000);timedSignal=signal?AbortSignal.any([signal,budget]):budget;
+   // Vercel maxDuration=60; dejar margen al cierre del stream.
+   const budget=AbortSignal.timeout(52000);timedSignal=signal?AbortSignal.any([signal,budget]):budget;
    let reforma=null;
    emit({type:'status',text:'Buscando fuentes relevantes…'});
    if(!sedes){try{sedes=await gatherSedesContext(question,fetcher,timedSignal)}catch{}}
@@ -130,7 +140,7 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
 
    const reader=upstream.body.getReader();
    const decoder=new TextDecoder();
-   let pending='',receivedText=false,completed=false;const webSources=new Map();
+   let pending='',completed=false,sawFinish=false;
    while(true){
     const {done,value}=await reader.read();
     pending+=done?decoder.decode()+'\n':decoder.decode(value,{stream:true});
@@ -139,11 +149,14 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
     while((pos=pending.indexOf('\n'))>=0){
      const line=pending.slice(0,pos).trim();
      pending=pending.slice(pos+1);
-     if(!line||line==='data: [DONE]')continue;
+     if(!line||line==='data: [DONE]'){if(line==='data: [DONE]')sawFinish=true;continue}
      const payload=line.startsWith('data:')?line.slice(5).trim():line;
-     if(!payload||payload==='[DONE]')continue;
+     if(!payload||payload==='[DONE]'){sawFinish=true;continue}
      let event;try{event=JSON.parse(payload)}catch{continue}
-     if(event.type==='response.failed'||event.type==='error')throw Error('Grok no ha completado la búsqueda. Vuelve a intentarlo.');
+     if(event.type==='response.failed'||event.type==='error'){
+      if(receivedText){console.error(JSON.stringify({event:'xai_search_failed_after_text',type:event.type}));continue}
+      throw Error('Grok no ha completado la búsqueda. Vuelve a intentarlo.');
+     }
      if(event.type==='response.completed')completed=true;
      let sourcesChanged=false;
      for(const source of collectGrokSources(event)){
@@ -153,20 +166,42 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
      if(sourcesChanged)emit({type:'sources',sources:[...webSources.values()]});
      const delta=event.type==='response.output_text.delta'?event.delta:event.choices?.[0]?.delta?.content;
      if(typeof delta==='string'&&delta){receivedText=true;emit({type:'delta',text:delta});}
-     if(event.choices?.[0]?.finish_reason==='content_filter')throw new Error('Grok ha filtrado esta respuesta. Reformula la pregunta.');
+     const finish=event.choices?.[0]?.finish_reason;
+     if(finish==='content_filter')throw new Error('Grok ha filtrado esta respuesta. Reformula la pregunta.');
+     if(finish)sawFinish=true;
     }
     if(done)break;
    }
    if(!receivedText)throw Error('Grok no ha devuelto una respuesta. Inténtalo de nuevo.');
-   if(needsSearch&&!completed)throw Error('La búsqueda se ha interrumpido antes de terminar.');
-   const sources=[...(proposal?.sources||[]),...(sedes?.sources||[]),...(reforma?.sources||[]),...webSources.values()];
-   const uniqueSources=[...new Map(sources.map(s=>[s.url,{...s,title:/^\d+$/.test(s.title||'')?new URL(s.url,'https://example.test').hostname:s.title}])).values()];
-   if(uniqueSources.length)emit({type:'sources',sources:uniqueSources});
+   // La API de responses a veces corta el evento completed tras devolver texto útil:
+   // no castigar al usuario con «conexión perdida» si ya hay respuesta.
+   if(needsSearch&&!completed&&!sawFinish){
+    console.error(JSON.stringify({event:'xai_search_incomplete_but_usable'}));
+   }
+   finishSources(emit,{proposal,sedes,reforma,webSources});
    emit({type:'done'});
    controller.close();
   }catch(error){
-   console.error(JSON.stringify({event:'xai_stream_exception',name:error.name,message:String(error.message||'').slice(0,200)}));
-   try{emit({type:'error',text:error.message?.startsWith('Grok')?error.message:'Se ha perdido la conexión con Grok. Vuelve a intentarlo.'});controller.close()}catch{}
+   const aborted=error?.name==='AbortError'||error?.name==='TimeoutError'||signal?.aborted;
+   console.error(JSON.stringify({event:'xai_stream_exception',name:error.name,message:String(error.message||'').slice(0,200),receivedText,aborted:!!aborted}));
+   try{
+    if(receivedText){
+     finishSources(emit,{proposal,sedes,reforma:null,webSources});
+     emit({type:'notice',text:'La consulta se ha cerrado antes de confirmar todas las fuentes. Revisa los enlaces oficiales si necesitas el detalle exacto.'});
+     emit({type:'done'});
+     controller.close();
+     return;
+    }
+    if(aborted&&!signal?.aborted){
+     emit({type:'delta',text:'La búsqueda ha tardado demasiado. Te muestro la información local disponible; no es una búsqueda actualizada.\n\n'});
+     for await(const event of simulateChat({messages,signal,fetcher}))emit(event);
+     emit({type:'done'});
+     controller.close();
+     return;
+    }
+    emit({type:'error',text:error.message?.startsWith('Grok')?error.message:'No he podido completar la respuesta de Grok. Vuelve a intentarlo.'});
+    controller.close();
+   }catch{}
   }finally{await upstream?.body?.cancel?.().catch(()=>{})}
  },cancel(){return upstream?.body?.cancel?.()}});
  return new Response(stream,{headers:ndjsonHeaders()});

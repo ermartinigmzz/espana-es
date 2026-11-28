@@ -6,8 +6,19 @@
 
  function bottom(){if(followOutput)scroll.scrollTo({top:scroll.scrollHeight,behavior:'instant'})}
  function escapeHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+ function normalizeHref(href){
+  let raw=String(href||'').trim().replace(/[.,;:!?)]+$/,'');
+  if(!raw)return '';
+  if(/^\/(?!\/)/.test(raw)||raw.startsWith('#')||raw.startsWith('?'))return raw;
+  if(/^www\./i.test(raw))raw='https://'+raw;
+  return raw;
+ }
  function safeHref(href){
-  try{const url=new URL(href,location.href);if(url.origin===location.origin)return url.href;if(url.protocol==='https:')return url.href}catch{}
+  try{
+   const url=new URL(normalizeHref(href),location.href);
+   if(url.origin===location.origin)return url.href;
+   if(url.protocol==='https:'||url.protocol==='http:')return url.href;
+  }catch{}
   return null;
  }
  function resolveIcon(href){
@@ -27,7 +38,10 @@
  }
  function inlineFormat(text){
   let s=escapeHtml(String(text).replace(/\[\[(\d+)\]\]\(/g,'[$1]('));
-  s=s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+|\/?[^)\s]+)\)/g,(_,label,href)=>linkHtml(href,label));
+  // Enlaces markdown completos (https, http, www. o rutas relativas).
+  s=s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+|www\.[^)\s]+|\/?[^)\s]+)\)/gi,(_,label,href)=>linkHtml(href,label));
+  // Enlaces markdown truncados sin cierre: [texto](www.ejemplo...
+  s=s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)<]+|www\.[^\s)<]+)(?=$|[\s<])/gi,(_,label,href)=>linkHtml(href,label));
   s=s.replace(/(^|[\s(])(https:\/\/[^\s<]+)(?=$|[\s).,;!?])/g,(_,pre,url)=>pre+linkHtml(url,url.replace(/^https:\/\//,'').slice(0,48)+(url.length>48?'…':'')));
   s=s.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
   s=s.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g,'$1<em>$2</em>');
@@ -149,8 +163,22 @@
  function setAssistantText(article,md){
   let body=article.querySelector('.chat-body');
   if(!body){body=document.createElement('div');body.className='chat-body';article.prepend(body)}
-  body.innerHTML=renderMarkdown(md);
+  // Quita bloques «Fuentes leídas» del modelo: las fuentes van en el panel estructurado.
+  const cleaned=String(md||'').replace(/(?:^|\n)#{0,3}\s*Fuentes(?:\s+le[ií]das)?\s*:?\s*\n(?:[-*•].*\n?)+/gi,'\n');
+  body.innerHTML=renderMarkdown(cleaned);
   body.querySelectorAll('a.chat-link-internal').forEach(a=>a.addEventListener('click',()=>view.close()));
+ }
+ function softNotice(article,text){
+  if(!article||!text)return;
+  let note=article.querySelector('.chat-notice');
+  if(!note){
+   note=document.createElement('p');
+   note.className='chat-notice';
+   note.setAttribute('role','status');
+   const footer=article.querySelector('.chat-footer');
+   if(footer)article.insertBefore(note,footer);else article.append(note);
+  }
+  note.textContent=text;
  }
  function plainText(article){
   const body=article.querySelector('.chat-body');
@@ -271,6 +299,9 @@
      buffer+=event.text;
      setAssistantText(answer,buffer);
      bottom();
+    }else if(event.type==='notice'){
+     if(answer)softNotice(answer,String(event.text||''));
+     else status.textContent=String(event.text||'');
     }else if(event.type==='sources'){
      pendingSources=mergeSources(pendingSources||[],event.sources||[]);
      if(answer){
@@ -292,7 +323,15 @@
   }catch(err){
    if(ownRun!==run)return;
    if(err.name==='AbortError'){status.textContent='Respuesta detenida.';if(answer){if(pendingSources?.length)sourcesPill(answer,pendingSources);tools(answer)}}
-   else message('assistant',err.message||'No se ha podido obtener la respuesta. Vuelve a intentarlo.');
+   else if(answer){
+    softNotice(answer,err.message||'La respuesta puede estar incompleta. Vuelve a intentarlo.');
+    if(pendingSources?.length)sourcesPill(answer,pendingSources);
+    tools(answer);
+    if(buffer)history.push({role:'assistant',content:buffer});
+   }else{
+    const fail=message('assistant',err.message||'No se ha podido obtener la respuesta. Vuelve a intentarlo.');
+    fail.classList.add('chat-message-error');
+   }
   }finally{
    waiting.remove();
    if(ownRun===run){controller=null;busy(false);if(view.open)input.focus();bottom()}

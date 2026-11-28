@@ -53,7 +53,7 @@ async function* fromApi({messages,signal}){
   throw new Error(error.error||`El asistente no respondió (${response.status}).`);
  }
  if(!response.body)throw new Error('El asistente no devolvió una respuesta.');
- const reader=response.body.getReader(),decoder=new TextDecoder();let pending='',completed=false;
+ const reader=response.body.getReader(),decoder=new TextDecoder();let pending='',completed=false,started=false;
  try{
   while(true){
    const {done,value}=await reader.read();
@@ -62,12 +62,19 @@ async function* fromApi({messages,signal}){
     const line=pending.slice(0,index);pending=pending.slice(index+1);
     if(!line.trim())continue;
     const event=JSON.parse(line);
-    if(event.type==='error')throw new Error(event.text);
-    if(event.type==='done')completed=true;else yield event;
+    if(event.type==='error')throw new Error(event.text||'No se ha podido completar la respuesta.');
+    if(event.type==='done')completed=true;
+    else{
+     if(event.type==='delta')started=true;
+     yield event;
+    }
    }
    if(done)break;
   }
-  if(!completed)throw Error('La respuesta se ha interrumpido. Vuelve a intentarlo.');
+  if(!completed){
+   if(started){yield {type:'notice',text:'La respuesta se ha cerrado antes de tiempo. Puedes volver a preguntar si falta algún detalle.'};return}
+   throw Error('La respuesta se ha interrumpido. Vuelve a intentarlo.');
+  }
  }finally{await reader.cancel().catch(()=>{})}
 }
 
@@ -76,7 +83,8 @@ window.EspanaChat.setTransport(async function*({messages,signal}){
  try{
   for await(const event of fromApi({messages,signal})){if(event.type==='delta')started=true;yield event;}
  }catch(err){
-  if(err.name==='AbortError'||started)throw err;
+  if(err.name==='AbortError')throw err;
+  if(started){yield {type:'notice',text:err.message||'La respuesta puede estar incompleta. Vuelve a intentarlo si lo necesitas.'};return}
   yield {type:'delta',text:'La conexión no está disponible. Esta es la información local del proyecto.\n\n'};
   // API ausente, Sites sin Worker actualizado, o Grok caído → corpus local.
   yield* localDemo({messages,signal});

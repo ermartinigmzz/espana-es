@@ -105,6 +105,20 @@ const webFetcher=async(url,{body}={})=>{
 const result=await handleChat(new Request('https://example.test/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'user',content:'¿Cómo puedo pedir cita en la sede AEAT?'}]})}),{XAI_API_KEY:'test-key'},webFetcher);
 const output=await result.text();assert.ok(searched);assert.match(output,/Buscando con Grok/);assert.match(output,/sede.agenciatributaria.gob.es/);assert.match(output,/"type":"done"/);
 
+// Búsqueda web sin response.completed: debe cerrar con done, no con «conexión perdida».
+const incompleteFetcher=async(url,{body}={})=>{
+ if(!String(url).includes('api.x.ai'))return new Response('unavailable',{status:503});
+ assert.equal(String(url),'https://api.x.ai/v1/responses');
+ const events=[{type:'response.output_text.delta',delta:'**Dato oficial vigente**\n\nCita previa en [citapreviadnie.es](https://www.citapreviadnie.es/).'}];
+ return new Response(events.map(e=>'data: '+JSON.stringify(e)+'\n\n').join(''));
+};
+const incomplete=await handleChat(new Request('https://example.test/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'user',content:'Renovar DNI'}]})}),{XAI_API_KEY:'test-key'},incompleteFetcher);
+const incompleteOut=await incomplete.text();
+assert.match(incompleteOut,/citapreviadnie/);
+assert.match(incompleteOut,/"type":"done"/);
+assert.doesNotMatch(incompleteOut,/perdido la conexión con Grok/);
+assert.doesNotMatch(incompleteOut,/"type":"error"/);
+
 const {callReformaMcp,REFORMA_SERVERS}=await import('../backend/reforma.mjs');
 assert.equal(REFORMA_SERVERS.length,17);
 assert.ok(planReformaJobs('preguntas parlamentarias sobre vivienda').some(j=>j.path==='/congreso/buscar_preguntas'));
