@@ -67,8 +67,10 @@ const askAnchor=document.createElement('div');askAnchor.className='ask-anchor';h
 let askTick=false;
 function positionAsk(){
  const card=heroCard.getBoundingClientRect(),mobile=innerWidth<768;
- const departure=card.top+(mobile?10:16),threshold=innerHeight-(mobile?96:120);
- if(departure<=threshold&&card.bottom<innerHeight){
+ const inset=mobile?10:16;
+ // america.gov: bar sits in the photo until its natural top scrolls off, then stays floating.
+ const leaveCard=card.top+inset<(mobile?8:12);
+ if(leaveCard){
   if(askForm.parentElement!==document.body)document.body.append(askForm);
   askForm.classList.add('floating');
   const dock=document.documentElement.scrollHeight-100;
