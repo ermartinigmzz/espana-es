@@ -39,6 +39,7 @@ export function planReformaJobs(question){
  if(/\b(boe|real decreto|bolet[ií]n oficial|ley vigente|normativa)\b/.test(q))push('Sumario BOE','/boe/sumario_boe',{fecha:yesterday()},{title:'BOE · sumario',url:'https://www.boe.es'});
  if(/\b(ipc|inflacion|paro|poblacion|ine|empleo)\b/.test(q))push('INE','/ine/buscar_operacion',{q:/\bipc\b/.test(q)?'IPC':/\bparo\b/.test(q)?'paro':'población'},{title:'INE',url:'https://www.ine.es'});
  if(/\b(renfe|ave|cercanias|retraso(s)? de tren|trenes con retraso)\b/.test(q))push('Retrasos Renfe','/renfe/list_delays',{},{title:'Renfe · retrasos',url:'https://reforma-digital.es'});
+ if(/\b(alsa|autobus(es)?|autocar(es)?)\b/.test(q))push('Paradas ALSA','/alsa/find_stops',{query:city||'Madrid'},{title:'ALSA · paradas',url:'https://reforma-digital.es'});
  if(/\b(trafico|retenci[oó]n|accidente|dgt|atasco)\b/.test(q))push('Tráfico DGT','/trafico/buscar_incidencias',{provincia:city||'Madrid',limite:8},{title:'DGT · incidencias',url:'https://reforma-digital.es'});
  if(/\b(subvenci[oó]n|subvenciones|ayuda(s)? p[uú]blica|convocatoria)\b/.test(q))push('Subvenciones','/subvenciones/buscar_convocatorias',{texto:/\bvivienda\b/.test(q)?'vivienda':(/\bempleo\b/.test(q)?'empleo':'ayuda'),abiertas:'true'},{title:'Subvenciones · BDNS',url:'https://reforma-digital.es'});
  if(/\b(licitaci[oó]n|contrato p[uú]blico|contrataci[oó]n)\b/.test(q))push('Licitaciones','/contratacion/buscar_licitaciones',{texto:/\bvivienda\b/.test(q)?'vivienda':'obra',limite:5},{title:'Contratación del Sector Público',url:'https://reforma-digital.es'});
@@ -47,6 +48,10 @@ export function planReformaJobs(question){
  if(/\b(votaci[oó]n|congreso|diputad|pleno)\b/.test(q))push('Congreso','/congreso/buscar_votaciones',{q:/\bvivienda\b/.test(q)?'vivienda':(/\bsanidad\b/.test(q)?'sanidad':'ley'),limite:5},{title:'Congreso · Escaño Abierto',url:'https://reforma-digital.es'});
  if(/\b(ayuntamiento|deuda municipal|pago a proveedores|sueldo alcalde)\b/.test(q))push('Municipios','/municipios/clasificacion',{municipio:city||'Madrid'},{title:'Ayuntamientos',url:'https://reforma-digital.es'});
  if(/\b(borme|registro mercantil|constituci[oó]n de empresa)\b/.test(q))push('BORME','/borme/sumario_borme',{fecha:yesterday()},{title:'BORME',url:'https://www.boe.es'});
+ if(/\b(eustat|euskadi|pais vasco|bizkaia|gipuzkoa|araba|alava)\b/.test(q))push('Eustat','/eustat/buscar_tabla',{q:/\bpoblacion\b/.test(q)?'población':(/\bempleo\b/.test(q)?'empleo':'turismo')},{title:'Eustat · Euskadi',url:'https://reforma-digital.es'});
+ if(/\b(idescat|catalu[nñ]a|catalunya|barcelona|girona|lleida|tarragona)\b/.test(q)&&/\b(estadistic|poblacion|empleo|afiliacion|nacimientos)\b/.test(q))push('Idescat','/idescat/buscar_tabla',{q:/\bpoblacion\b/.test(q)?'población':(/\bempleo\b/.test(q)?'empleo':'población')},{title:'Idescat · Cataluña',url:'https://reforma-digital.es'});
+ const ref=(question||'').match(/\b([0-9]{7}[A-Z]{2}[0-9]{4}[A-Z](?:[0-9]{4}[A-Z]{2})?)\b/i);
+ if(ref)push('Catastro','/catastro/ver_inmueble',{referencia:ref[1].toUpperCase()},{title:'Catastro',url:'https://www.sedecatastro.gob.es'});
 
  return jobs.slice(0,2);
 }

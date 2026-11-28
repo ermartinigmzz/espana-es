@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import '../public/proposals.js';
 import {handleChat} from '../backend/chat.mjs';
-import {REFORMA_STATUS} from '../backend/reforma.mjs';
+import {REFORMA_STATUS,reformaLikely,planReformaJobs} from '../backend/reforma.mjs';
 
 const encoder=new TextEncoder();
 function sse(chunks){
@@ -82,4 +82,9 @@ assert.ok(statusIdx<deltaIdx,'el estado debe llegar antes del texto');
 assert.ok(identityIdx>=0&&identityIdx<deltaIdx);
 assert.ok(reformaIdx>=0&&reformaIdx<deltaIdx);
 assert.match(reformaText,/Renfe · retrasos/);
+
+assert.equal(reformaLikely('¿Hay retrasos de Renfe hoy?'),true);
+assert.equal(reformaLikely('Hola, ¿qué tal?'),false);
+assert.ok(planReformaJobs('Autobús ALSA en Madrid').some(j=>j.path.includes('/alsa/')));
+assert.ok(planReformaJobs('Estadísticas de población en Cataluña').some(j=>j.path.includes('/idescat/')));
 console.log('Grok stream con propuestas, fallback y Reforma Digital verificados.');
