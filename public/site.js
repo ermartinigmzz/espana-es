@@ -1,6 +1,6 @@
 'use strict';
 const iconNames=new Set('close send chevron-left chevron-right chevron-down pause play info search sun moon monitor phone tablet lock shield eye-off location message folder home building users heart file file-check check circle check-circle refresh plus copy external alert sparkles passport-chip laurel thumb-up thumb-down'.split(' '));
-function icon(name){if(!iconNames.has(name))name='circle';return `<svg class="ui-icon" aria-hidden="true"><use href="assets/icons.svg#${name}"></use></svg>`}
+function icon(name){if(!iconNames.has(name))name='circle';return `<svg class="ui-icon" aria-hidden="true"><use href="assets/icons.svg?v=20261128w#${name}"></use></svg>`}
 (()=>{
  const menu=document.getElementById('siteMenu'),feedback=document.getElementById('feedbackDialog');
  let theme='light';try{theme=localStorage.getItem('espana-theme')||'light'}catch{}
