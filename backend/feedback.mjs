@@ -35,6 +35,10 @@ export async function handleStatus(request,env={}){
   {name:'Web y propuestas',description:'Páginas informativas y programa de CASA47, Mi Carpeta Ciudadana y ePadrón.',state:'operational'},
   {name:'Buscador de propuestas',description:'Respuestas locales basadas en el programa de este proyecto.',state:'operational'},
   {name:'Enviar opinión',description:feedbackOk?'Recepción y guardado de comentarios del proyecto.':'El buzón no puede confirmar el guardado de comentarios.',state:feedbackOk?'operational':'unavailable'},
-  {name:'Asistente con Grok',description:env.XAI_API_KEY?'Conversación con Grok, propuestas, inventario de sedes y datos públicos de Reforma Digital.':'Falta el secreto XAI_API_KEY para activar Grok.',state:env.XAI_API_KEY?'operational':'inactive'},
+  {name:'Asistente con Grok',description:env.XAI_API_KEY?.trim()?'Clave configurada. Esta comprobación no valida el saldo, el modelo ni la disponibilidad de xAI.':'Sin clave configurada: se utiliza el modo local.',state:env.XAI_API_KEY?.trim()?'unknown':'inactive'},
+  {name:'Directorio de sedes',description:'Inventario disponible para orientar consultas; cobertura parcial y enlaces pendientes de validación.',state:'operational'},
+  {name:'Reforma Digital · MCP',description:'Consultas HTTP de solo lectura integradas. La disponibilidad de cada fuente se comprueba al preguntar, no en este panel.',state:'unknown'},
+  {name:'Catálogos municipales',description:'Consultas integradas para Salamanca, Madrid, Barcelona y Tarragona, además de OAGER. Las conexiones externas no se verifican en este panel.',state:'unknown'},
+  {name:'Motor Welfare',description:'Editor electoral, hemiciclo y exportación local disponibles.',state:'operational'},
   {name:'Trámites y servicios personales',description:'Las integraciones con las administraciones son una propuesta futura.',state:'inactive'}]});
 }

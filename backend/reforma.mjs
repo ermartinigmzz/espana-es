@@ -25,7 +25,7 @@ async function getJson(path,params={},fetcher=fetch,signal){
  }catch(err){return {ok:false,error:err.name==='AbortError'?'timeout':String(err.message||err),path}}
  finally{clearTimeout(timer)}
 }
-function clip(value,max=3500){const s=typeof value==='string'?value:JSON.stringify(value);return s.length>max?s.slice(0,max)+'…':s}
+function clipReforma(value,max=3500){const s=typeof value==='string'?value:JSON.stringify(value);return s.length>max?s.slice(0,max)+'…':s}
 
 /** Planifica hasta 2 consultas públicas relevantes al mensaje. */
 export function planReformaJobs(question){
@@ -65,7 +65,7 @@ export async function gatherReformaContext(question,fetcher=fetch,signal){
  const results=await Promise.all(jobs.map(j=>getJson(j.path,j.params,fetcher,signal).then(r=>({...j,...r}))));
  const ok=results.filter(r=>r.ok);
  if(!ok.length)return null;
- const text=ok.map(r=>`### ${r.label}\nFuente: ${r.source.title}\n${clip(r.data)}`).join('\n\n');
- const sources=ok.map(r=>({title:r.source.title,url:r.source.url}));
+ const text=ok.map(r=>`### ${r.label}\nFuente: ${r.source.title}\n${clipReforma(r.data)}`).join('\n\n');
+ const sources=ok.map(r=>({title:r.source.title,url:r.url}));
  return {text,sources};
 }

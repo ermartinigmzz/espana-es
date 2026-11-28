@@ -92,3 +92,6 @@ Los logotipos y otros recursos de terceros conservan sus derechos y licencias co
 El formulario `Enviar opinión` usa `POST /api/feedback` y guarda los comentarios en D1 (`DB`) sin recopilar identidad, IP ni conversaciones. Devuelve una referencia al confirmar el guardado y permite reintentar sin duplicados. Los errores de almacenamiento no se muestran como éxitos. Los comentarios solo son accesibles con los permisos actuales del Site; no se mandan correos ni mensajes externos.
 
 `GET /api/status` comprueba el acceso al buzón y distingue las funciones disponibles de las integraciones futuras. El servidor de desarrollo aplica las migraciones en SQLite local, dentro de `.local/`, que no se sube. El despliegue aplica el mismo esquema a D1. Consulta `db/README.md`.
+
+## Añadir propuestas al buscador
+En `public/proposals.js`, añade el grupo a `groups` con `title`, `url`, `logo`, `anchor` y `aliases`, y sus medidas a `measures` con `id` único, `group`, `title`, `text` y `keywords`. Crea la página referenciada y sus anclas. La recuperación indexa título, texto y palabras clave automáticamente, tanto en el modo local como en el contexto para Grok. No hay que modificar rutas de temas en el motor. Ejecuta `npm test` y `npm run build` antes de publicar. Las medidas son propuestas, nunca prestaciones vigentes.

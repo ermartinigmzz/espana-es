@@ -1,9 +1,9 @@
 /* Shared, attributed programme. These are proposals, not current legal entitlements. */
 (()=>{
-const groups={casa47:{title:'CASA47',anchor:'casa47',logo:'assets/casa47.png'},carpeta:{title:'Mi Carpeta Ciudadana',anchor:'carpeta-ciudadana',logo:'assets/mi-carpeta-ciudadana.png'},epadron:{title:'ePadrón',anchor:'epadron',logo:'escudo-dorado.svg'}};
+const groups={casa47:{title:'CASA47',url:'casa47.html',aliases:['casa 47','vpo','vivienda'],anchor:'casa47',logo:'assets/casa47.png'},carpeta:{title:'Mi Carpeta Ciudadana',url:'mi-carpeta-ciudadana.html',aliases:['carpeta','enacion'],anchor:'carpeta-ciudadana',logo:'assets/mi-carpeta-ciudadana.png'},epadron:{title:'ePadrón',url:'epadron.html',aliases:['padron','mudanza','mudarm','domicilio','empadron'],anchor:'epadron',logo:'escudo-dorado.svg'}};
 const measures=[
 {id:'gestion-vpo',group:'casa47',title:'Una gestión común de la vivienda protegida',text:'CASA47 absorbería todas las VPO de los PMV (organismos municipales de vivienda) y de los departamentos de vivienda de cada comunidad autónoma para gestionarlas de manera común. El objetivo propuesto es construir 1 millón de viviendas de protección oficial.',keywords:'casa47 casa 47 vivienda vpo millon construir construccion municipal pmv comunidad autonomica absorber'},
-{id:'avales-jovenes',group:'casa47',title:'Más apoyo para comprar y alquilar',text:'Se propone un aval público de hasta el 25% del valor de la vivienda para jóvenes hipotecados, avales para alquiler y la ampliación del Bono Joven de Alquiler. El programa no fija aquí un límite de edad, importes del bono ni requisitos de acceso.',keywords:'aval garantia joven jovenes hipoteca hipotecados 25 bono alquiler comprar compra edad requisitos'},
+{id:'avales-jovenes',group:'casa47',title:'Más apoyo para comprar y alquilar',text:'Se propone un aval público de hasta el 25% del valor de la vivienda para jóvenes hipotecados, avales para alquiler y la ampliación del Bono Joven de Alquiler. En esta propuesta, se considera joven a quien tiene entre 16 y 30 años, ambos incluidos. Este tramo no equivale a un derecho vigente ni permite contratar una hipoteca siendo menor de edad; los requisitos específicos de cada medida quedan por desarrollar. No se fijan aquí los importes del bono.',keywords:'aval garantia joven jovenes hipoteca hipotecados 25 bono alquiler comprar compra edad requisitos 16 30 años jovenes'},
 {id:'oferta-alquiler',group:'casa47',title:'Más oferta de alquiler',text:'La propuesta plantea eliminar la Ley de Vivienda para suprimir los topes al alquiler y fomentar la oferta. Es una reforma del programa, no una descripción de la legislación vigente.',keywords:'ley vivienda tope topes renta alquiler precio oferta derogar eliminar'},
 {id:'pisos-turisticos',group:'casa47',title:'Pisos turísticos dentro de la legalidad',text:'Regular los pisos turísticos, prohibir las viviendas ilegales en plataformas como Airbnb y aumentar las tasas en zonas no turísticas.',keywords:'turistico turisticos airbnb plataforma ilegal tasa tasas turismo'},
 {id:'suelo-permisos',group:'casa47',title:'Suelo disponible. Permisos más ágiles.',text:'Liberalizar suelo público y agilizar los permisos de construcción para facilitar nueva oferta de vivienda.',keywords:'suelo publico liberar liberalizar permiso licencia construir construccion'},
@@ -25,11 +25,12 @@ function retrieve(messages){
  if(ministry)return {text:'El proyecto España.es se presenta bajo Transformación Nacional, Reto Digital, Juvenil y de la Vivienda. Esta denominación pertenece al prototipo conceptual.',sources:[{url:'acerca-de.html',title:'Marco del proyecto'}],group:'carpeta'};
  const tokens=query.match(/[a-z0-9]+/g)?.filter(t=>t.length>2&&!stop.has(t))||[];
  const broad=/todas las propuestas|todo el programa|resumen del programa/.test(query);
- let explicit=/epadron|padron|mudanza|mudarm|domicilio|empadron/.test(query)?'epadron':/carpeta|enacion/.test(query)?'carpeta':/casa\s?47|vpo|vivienda/.test(query)?'casa47':null;
- let scored=measures.map(m=>({m,score:tokens.reduce((n,t)=>n+(normalize(m.title+' '+m.keywords).split(/[^a-z0-9]+/).some(w=>w===t||t.length>4&&w.startsWith(t))?1:0),0)}));
+ function topic(text){const q=normalize(text);return Object.entries(groups).find(([id,g])=>[id,g.title,...(g.aliases||[])].some(a=>q.includes(normalize(a))))?.[0]||null;}
+ let explicit=topic(query);
+ let scored=measures.map(m=>({m,score:tokens.reduce((n,t)=>n+(normalize(m.title+' '+m.text+' '+(m.keywords||'')).split(/[^a-z0-9]+/).some(w=>w===t||t.length>4&&w.startsWith(t))?1:0),0)}));
  // Short follow-ups inherit the last identifiable topic, not unrelated previous text.
- if(!explicit&&!scored.some(x=>x.score>0)&&(/^(y |y los |y las |cuanto |cuales |que requisitos|esta vigente|es ley|ya puedo|puedo solicitar)/.test(query)||!tokens.length)){
-  for(let i=messages.length-2;i>=0;i--){if(messages[i].role!=='user')continue;const prev=normalize(messages[i].content);explicit=/epadron|padron|domicilio|mudarm/.test(prev)?'epadron':/carpeta|enacion/.test(prev)?'carpeta':/casa\s?47|vivienda|aval|alquiler/.test(prev)?'casa47':null;if(explicit)break;}
+ if(!explicit&&(/^(y |y los |y las |cuanto |cuales |que requisitos|esta vigente|es ley|ya puedo|puedo solicitar)/.test(query)||!tokens.length)){
+  for(let i=messages.length-2;i>=0;i--){if(messages[i].role!=='user')continue;const prev=normalize(messages[i].content);explicit=topic(prev);if(explicit)break;}
  }
  if(explicit)scored=scored.filter(x=>x.m.group===explicit);
  scored.sort((a,b)=>b.score-a.score);
@@ -46,7 +47,7 @@ function retrieve(messages){
  const disclaimer=asksCurrent?'Estas son **propuestas** del proyecto de Alex Martín, no derechos ni ayudas vigentes. Esta web no permite solicitar ayudas ni presentar trámites.\n\n':'';
  const body=chosen.map(m=>`## ${m.title}\n\n${m.text}`).join('\n\n');
  const text=`${intent}\n\n${disclaimer}${body}`;
- return {text,intent,group:groupKey,sources:chosen.map(m=>({url:({casa47:'casa47.html',carpeta:'mi-carpeta-ciudadana.html',epadron:'epadron.html'}[m.group])+'#'+m.id,title:m.title+' · Propuesta'}))};
+ return {text,intent,group:groupKey,sources:chosen.map(m=>({url:groups[m.group].url+'#'+m.id,title:m.title+' · Propuesta'}))};
 }
 async function* answer({messages,signal}){
  const result=retrieve(messages);if(!result)return;

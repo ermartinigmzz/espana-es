@@ -22,3 +22,5 @@ test('persiste bytes como datos, conserva reintentos y rechaza conflictos',async
  }finally{DB.close();rmSync(dir,{recursive:true,force:true})}
 });
 test('el estado distingue el buzón caído de los servicios futuros',async()=>{const status=await (await handleStatus(new Request('https://example.test/api/status'))).json();assert.equal(status.services.find(s=>s.name==='Enviar opinión').state,'unavailable');assert.ok(Date.parse(status.checked_at));assert.equal((await handleStatus(new Request('https://example.test/api/status',{method:'POST'}))).status,405)});
+
+test('una clave configurada no demuestra disponibilidad de Grok ni de fuentes externas',async()=>{const result=await (await handleStatus(new Request('https://example.test/api/status'),{XAI_API_KEY:'test-not-a-real-key'})).json();assert.equal(result.services.find(s=>s.name==='Asistente con Grok').state,'unknown');assert.equal(result.services.find(s=>s.name==='Reforma Digital · MCP').state,'unknown')});

@@ -20,3 +20,12 @@ const response=await handleChat(new Request('https://example.test/api/chat',{met
 assert.equal(response.status,200);assert.match(await response.text(),/Instituto Nacional/);
 const forbidden=await handleChat(new Request('https://example.test/api/chat',{method:'POST',headers:{'Content-Type':'application/json',Origin:'https://evil.test'},body:'{}'}),{});assert.equal(forbidden.status,403);
 console.log('Corpus, medidas, contexto, vigencia, cancelación y API verificados.');
+
+assert.match(q('¿Qué edad se considera joven en CASA47?').text,/16 y 30 años/);
+const catalog=globalThis.EspanaPropuestas;
+catalog.groups.prueba={title:'Plan Biblioteca',url:'biblioteca.html',logo:'favicon.svg',aliases:['lectura publica']};
+catalog.measures.push({id:'bibliotecas',group:'prueba',title:'Bibliotecas abiertas',text:'La propuesta permitiría prestar lectores electrónicos.',keywords:'biblioteca'});
+assert.match(q('¿Qué propone Plan Biblioteca?').text,/lectores electrónicos/);
+assert.ok(q('lectores electrónicos').sources.some(s=>s.url==='biblioteca.html#bibliotecas'));
+assert.match(q('¿Y los requisitos?',[{role:'user',content:'Plan Biblioteca'}]).text,/lectores electrónicos/);
+catalog.measures.pop();delete catalog.groups.prueba;
