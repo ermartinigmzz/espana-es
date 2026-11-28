@@ -1,12 +1,20 @@
 import assert from 'node:assert/strict';
 import {
+ CACHE_TTL_DAYS_DEFAULT,
+ CACHE_TTL_MS,
+ cacheConfigured,
  cacheStatus,
  clearMemoryCache,
+ decideCacheRow,
  isVolatileQuery,
  lookupCachedResponse,
  normalizeQuery,
  queryHash,
  requiresSupabaseCache,
+ resolveCacheTtlMs,
+ resolveServiceRoleKey,
+ resolveSupabaseUrl,
+ seedMemoryCache,
  upsertCachedResponse
 } from '../backend/response-cache.mjs';
 import {handleChat} from '../backend/chat.mjs';
@@ -21,9 +29,20 @@ assert.equal(isVolatileQuery('¿Qué propone CASA47?'), false);
 assert.equal(requiresSupabaseCache({VERCEL:'1'}), true);
 assert.equal(requiresSupabaseCache({NODE_ENV:'production'}), true);
 assert.equal(requiresSupabaseCache({VERCEL:'1',ESPANA_CACHE_ALLOW_MEMORY:'1'}), false);
+assert.equal(CACHE_TTL_DAYS_DEFAULT,180);
+assert.equal(resolveCacheTtlMs({}),CACHE_TTL_MS);
+assert.equal(resolveCacheTtlMs({ESPANA_CACHE_TTL_DAYS:'90'}),90*24*60*60*1000);
+assert.equal(resolveCacheTtlMs({ESPANA_CACHE_TTL_MS:'1000'}),1000);
 assert.equal(cacheStatus({}).backend,'memory');
+assert.equal(cacheStatus({}).ttlDays,180);
 assert.equal(cacheStatus({VERCEL:'1'}).backend,'unconfigured');
 assert.equal(cacheStatus({SUPABASE_URL:'https://example.supabase.co',SUPABASE_SERVICE_ROLE_KEY:'secret'}).backend,'supabase');
+
+// Alias de secretos (nombres/scope habituales en Vercel / Edge)
+assert.equal(resolveSupabaseUrl({SUPABASE_PROJECT_URL:'https://x.supabase.co/'})?.name,'SUPABASE_PROJECT_URL');
+assert.equal(resolveServiceRoleKey({SUPABASE_SECRET_KEY:'sk'})?.name,'SUPABASE_SECRET_KEY');
+assert.equal(resolveServiceRoleKey({SUPABASE_SECRET_KEYS:JSON.stringify({default:'from-json'})})?.value,'from-json');
+assert.ok(cacheConfigured({PUBLIC_SUPABASE_URL:'https://example.supabase.co',SUPABASE_SERVICE_KEY:'role'}));
 
 const longAnswer='CASA47 es una propuesta del programa de España.es sobre vivienda asequible, avales y alquiler. '.repeat(2);
 const q='¿Qué propone CASA47 en el programa?';
@@ -39,7 +58,26 @@ assert.equal(hit.sources[0].url,'https://example.test/casa47');
 
 assert.equal(await lookupCachedResponse({},'¿Hay retrasos de Renfe hoy?'),null);
 
-// Producción/Vercel sin secretos: no escribe al mock (evita falsa sensación de persistencia).
+// Hit fresco dentro de TTL largo (default 180d) se sirve
+assert.equal(decideCacheRow({response:longAnswer,updated_at:new Date().toISOString()},{ttlMs:CACHE_TTL_MS}).action,'hit');
+
+// Hit stale (> TTL) → no servir solo caché; fuerza live refresh
+const staleIso=new Date(Date.now()-200*24*60*60*1000).toISOString();
+assert.equal(decideCacheRow({response:longAnswer,updated_at:staleIso,query_hash:'abc'},{ttlMs:CACHE_TTL_MS,hash:'abc'}).action,'stale');
+clearMemoryCache();
+const staleHash=queryHash(normalizeQuery(q),null);
+seedMemoryCache({
+ query_hash:staleHash,
+ query_normalized:normalizeQuery(q),
+ response:longAnswer,
+ sources:[{title:'CASA47',url:'https://example.test/casa47'}],
+ updated_at:staleIso,
+ created_at:staleIso,
+ hit_count:3
+});
+assert.equal(await lookupCachedResponse({},q),null,'stale no se sirve; el live path debe actualizar');
+
+// Producción/Vercel sin secretos: no escribe al mock
 clearMemoryCache();
 const blocked=await upsertCachedResponse({VERCEL:'1'},{question:q,response:longAnswer,sources:[{title:'CASA47',url:'https://example.test/casa47'}]});
 assert.equal(blocked.ok,false);
@@ -88,6 +126,17 @@ const restHit=await lookupCachedResponse(supabaseEnv,q,{fetcher:restFetcher});
 assert.ok(restHit);
 assert.equal(restHit.from,'supabase');
 
+// Stale en REST → miss (live); luego upsert refresca y el siguiente hit sirve
+const staleRow=store.get(restSaved.query_hash);
+staleRow.updated_at=staleIso;
+staleRow.created_at=staleIso;
+assert.equal(await lookupCachedResponse(supabaseEnv,q,{fetcher:restFetcher}),null);
+const refreshed=await upsertCachedResponse(supabaseEnv,{question:q,response:longAnswer+' Actualizado tras revalidación live.',sources:[{title:'CASA47',url:'https://example.test/casa47'}]},{fetcher:restFetcher});
+assert.equal(refreshed.ok,true);
+const afterRefresh=await lookupCachedResponse(supabaseEnv,q,{fetcher:restFetcher});
+assert.ok(afterRefresh);
+assert.match(afterRefresh.response,/Actualizado/);
+
 const encoder=new TextEncoder();
 function sse(chunks){
  return new ReadableStream({start(controller){
@@ -129,7 +178,28 @@ const second=await handleChat(new Request('https://example.test/api/chat',{
 const secondText=await second.text();
 assert.match(secondText,/"type":"cache"/);
 assert.match(secondText,/Respuesta reciente/);
-assert.equal(grokCalls,1,'el segundo hit no debe llamar a Grok');
+assert.equal(grokCalls,1,'el segundo hit fresco no debe llamar a Grok');
+
+// Stale en memoria → handleChat hace live (Grok) otra vez
+clearMemoryCache();
+seedMemoryCache({
+ query_hash:queryHash(normalizeQuery('Explícame con detalle qué propone CASA47 en España.es'),null),
+ query_normalized:normalizeQuery('Explícame con detalle qué propone CASA47 en España.es'),
+ response:longAnswer,
+ sources:[],
+ updated_at:staleIso,
+ created_at:staleIso,
+ hit_count:1
+});
+const beforeStale=grokCalls;
+const third=await handleChat(new Request('https://example.test/api/chat',{
+ method:'POST',
+ headers:{'Content-Type':'application/json',Origin:'https://example.test'},
+ body:JSON.stringify({messages:[{role:'user',content:'Explícame con detalle qué propone CASA47 en España.es'}]})
+}),{XAI_API_KEY:'test-key'},fetcher);
+const thirdText=await third.text();
+assert.doesNotMatch(thirdText,/"type":"cache"/,'stale no sirve caché');
+assert.ok(grokCalls>beforeStale,'stale lanza búsqueda live');
 
 const hashA=queryHash(normalizeQuery('hola mundo'),null);
 const hashB=queryHash(normalizeQuery('HOLA   mundo'),null);
@@ -141,5 +211,6 @@ const cacheSvc=statusJson.services.find(s=>s.name==='Caché de respuestas');
 assert.ok(cacheSvc);
 assert.equal(cacheSvc.backend,'unconfigured');
 assert.equal(cacheSvc.state,'unavailable');
+assert.equal(cacheSvc.ttlDays,180);
 
 console.log('response-cache: ok');

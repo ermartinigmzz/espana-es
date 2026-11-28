@@ -347,7 +347,8 @@ export async function handleChat(request,env,fetcher=fetch){
   return new Response(demoStream(messages,request.signal),{headers:ndjsonHeaders()});
  }
 
- // Caché fresca: evita gather/Grok pesado en preguntas repetidas. Miss → flujo live.
+ // Caché fresca (< TTL, ~6 meses por defecto): sirve hit.
+ // Stale o miss → flujo live; al completar, upsert actualiza espana_chat_cache.
  try{
   const hit=await lookupCachedResponse(env,focus,{fetcher,signal:request.signal});
   if(hit?.response)return new Response(streamCachedHit(hit,request.signal),{headers:ndjsonHeaders()});
