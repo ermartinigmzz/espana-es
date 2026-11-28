@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "dev": "node backend/server.mjs"
+    "dev": "node backend/server.mjs",
+    "test": "node tests/proposals.mjs"
   }
 }

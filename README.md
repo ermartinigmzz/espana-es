@@ -60,7 +60,7 @@ También se pueden editar archivos de texto desde GitHub. Para cambios grandes, 
 
 Web desplegada: https://espana-es-concepto.maartiiniik.chatgpt.site
 
-Este repositorio contiene el código de trabajo. Los commits de GitHub no publican automáticamente la web de Sites. Tras actualizarlo, se debe importar y validar la revisión elegida, compilarla y publicarla mediante el flujo de Sites, conservando su configuración y permisos. Puedes pedir a Codex que actualice España.es desde este repositorio.
+La publicación automática se activa al fusionar una pull request en `main`: una automatización de ChatGPT ejecuta las pruebas, compila y publica en el proyecto Sites existente. Los push directos a `main` no la disparan. Consulta [DEPLOYMENT.md](DEPLOYMENT.md) para conocer el flujo, los requisitos y los reintentos.
 
 `.openai/hosting.json` conserva el identificador del proyecto existente. No crear otro proyecto al actualizar. El repositorio comienza con una copia de la versión publicada cuyo commit de origen es `f49556372ff44e2cbea0a5ee97a352e377149157`.
 
