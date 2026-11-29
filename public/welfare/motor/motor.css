@@ -7,3 +7,44 @@
 @media(max-width:760px){.control-heading h1{font-size:28px}.control-heading .eyebrow{margin-bottom:10px!important}.canvas-stage{background-size:12px 12px}.seat-summary{gap:18px;align-items:center}.seat-summary>div{display:flex;gap:2px}.seat-summary p{margin-top:2px}.row-top img{border-radius:14%}}
 @media(min-width:761px){.canvas-stage{position:relative}.canvas-stage canvas{position:absolute;inset:22px;width:calc(100% - 44px);height:calc(100% - 44px);max-width:none;max-height:none;object-fit:contain}.canvas-stage.expanded canvas{position:static;inset:auto;width:100%;height:auto;min-width:950px}.canvas-stage.expanded{display:block}}
 .map-method{font-size:14px;color:var(--muted);line-height:1.65}.map-method a{color:var(--accent)}#preview.map-editable{cursor:grab;touch-action:none}#preview.map-editable.dragging{cursor:grabbing}
+/* Liquid-glass motion pass: smooth entrance/transitions with mobile-safe fallbacks. */
+:root{--liquid-ease:cubic-bezier(.22,.64,.2,1)}
+button,.file-button{transition:background .2s var(--liquid-ease),border-color .2s var(--liquid-ease),transform .2s var(--liquid-ease),box-shadow .2s var(--liquid-ease)}
+button:hover,.file-button:hover{transform:translateY(-1px)}
+button:disabled{transform:none}
+.motor-header{backdrop-filter:blur(16px) saturate(130%)}
+fieldset,.seat-summary{animation:liquid-enter .46s var(--liquid-ease)}
+.data-row{
+ border-color:rgba(255,255,255,.11);
+ background:linear-gradient(145deg,rgba(255,255,255,.04),rgba(255,255,255,.012));
+ backdrop-filter:blur(12px) saturate(120%);
+ opacity:0;
+ transform:translateY(8px) scale(.992);
+ animation:liquid-row-enter .44s var(--liquid-ease) forwards;
+ animation-delay:calc(var(--row-index,0) * 24ms)
+}
+.canvas-stage{position:relative}
+.canvas-stage::before{
+ content:"";
+ position:absolute;
+ inset:0;
+ pointer-events:none;
+ background:linear-gradient(112deg,transparent 0%,rgba(255,255,255,.042) 45%,transparent 85%);
+ opacity:0;
+ transform:translateX(-12%)
+}
+.canvas-stage canvas{transition:transform .32s var(--liquid-ease),filter .32s var(--liquid-ease)}
+.template-transition .canvas-stage::before{animation:liquid-sheen .42s var(--liquid-ease)}
+.template-transition .canvas-stage canvas{transform:scale(.992)}
+@keyframes liquid-enter{from{opacity:0;transform:translateY(9px) scale(.996)}to{opacity:1;transform:none}}
+@keyframes liquid-row-enter{to{opacity:1;transform:none}}
+@keyframes liquid-sheen{0%{opacity:0;transform:translateX(-15%)}15%{opacity:1}100%{opacity:0;transform:translateX(15%)}}
+@media (max-width:760px){
+ .data-row{backdrop-filter:none;background:#121215}
+ .template-transition .canvas-stage::before{animation-duration:.28s}
+}
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+ .data-row{opacity:1;transform:none}
+ .template-transition .canvas-stage::before{opacity:0}
+}
