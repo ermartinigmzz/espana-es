@@ -1,6 +1,7 @@
 (()=>{
  const view=document.getElementById('chatView'),list=view.querySelector('.chat-messages'),scroll=view.querySelector('.chat-scroll'),form=view.querySelector('form'),input=form.querySelector('textarea'),send=form.querySelector('button'),status=view.querySelector('.chat-status'),welcome=view.querySelector('.chat-welcome');
  let transport=null,controller=null,history=[],run=0;
+ const prefersReducedMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)');
  let followOutput=true;scroll.addEventListener('scroll',()=>{followOutput=scroll.scrollHeight-scroll.scrollTop-scroll.clientHeight<140;},{passive:true});
  const EXTERNAL_ICON='<svg class="chat-ext" aria-hidden="true" viewBox="0 0 24 24" width="12" height="12"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M8 16 18 6m0 0h-6m6 0v6"/></svg>';
 
@@ -332,6 +333,29 @@
   body.innerHTML=renderMarkdown(cleaned);
   body.querySelectorAll('a.chat-link-internal').forEach(a=>a.addEventListener('click',()=>view.close()));
  }
+ function revealAssistantText(article,target,{immediate=false,onDone}={}){
+  if(article._revealFrame){cancelAnimationFrame(article._revealFrame);article._revealFrame=0}
+  if(immediate||prefersReducedMotion?.matches){setAssistantText(article,target);onDone?.();return}
+  const next=String(target||'');
+  const current=String(article._revealText||'');
+  if(!next.startsWith(current)){article._revealText=next;setAssistantText(article,next);onDone?.();return}
+  const remaining=next.length-current.length;
+  if(remaining<=0){onDone?.();return}
+  const maxStep=Math.min(70,Math.max(10,Math.floor(remaining/12)));
+  const step=()=>{
+   const shown=String(article._revealText||'');
+   const targetNow=String(article._revealTarget||next);
+   if(shown.length>=targetNow.length){onDone?.();article._revealFrame=0;return}
+   const pace=Math.min(maxStep,Math.max(8,Math.floor((targetNow.length-shown.length)/10)));
+   article._revealText=targetNow.slice(0,shown.length+pace);
+   setAssistantText(article,article._revealText);
+   bottom();
+   article._revealFrame=requestAnimationFrame(step);
+  };
+  article._revealTarget=next;
+  article._revealText=current;
+  article._revealFrame=requestAnimationFrame(step);
+ }
  function softNotice(article,text){
   if(!article||!text)return;
   let note=article.querySelector('.chat-notice');
@@ -543,7 +567,7 @@ footer{margin-top:40px;font-size:11px;color:#626973;line-height:1.6}
    if(active&&!isPlaceholderStep(active))return;
    setWaiting(waiting,{thinking:'La búsqueda sigue en curso…',replaceActive:true});
   },12000);
-   let answer=null,identity=null,reforma=null,buffer='',pendingSources=null,fromCache=null,cacheMiss=false;
+   let answer=null,identity=null,reforma=null,buffer='',pendingSources=null,fromCache=null,cacheMiss=false,revealFromCache=false;
    try{
    if(!transport)throw Error('El buscador no está disponible en este momento. Vuelve a intentarlo.');
    for await(const event of transport({messages:history.map(x=>({...x})),signal})){
@@ -552,6 +576,7 @@ footer{margin-top:40px;font-size:11px;color:#626973;line-height:1.6}
      if(event.hit){
       fromCache={age:String(event.age||''),from:event.from};
       cacheMiss=false;
+      revealFromCache=true;
       setWaiting(waiting,{thinking:'Respuesta reciente reutilizada…',replaceActive:true});
      }else{
       cacheMiss=true;
@@ -577,8 +602,7 @@ footer{margin-top:40px;font-size:11px;color:#626973;line-height:1.6}
       if(fromCache){answer.classList.add('chat-from-cache');cacheHint(answer,{age:fromCache.age,mode:'hit'})}
      }
      buffer+=event.text;
-     setAssistantText(answer,buffer);
-     bottom();
+     revealAssistantText(answer,buffer,{immediate:!revealFromCache});
     }else if(event.type==='notice'){
      // La etiqueta de caché va en .chat-cache-hint; no duplicar con .chat-notice.
      if((fromCache||cacheMiss)&&/cach[eé]|respuesta reciente|actualizada ahora/i.test(String(event.text||'')))continue;
@@ -616,6 +640,7 @@ footer{margin-top:40px;font-size:11px;color:#626973;line-height:1.6}
     fail.classList.add('chat-message-error');
    }
   }finally{
+   if(answer?._revealFrame){cancelAnimationFrame(answer._revealFrame);answer._revealFrame=0}
    clearTimeout(slowTimer);clearTimeout(slowerTimer);
    if(waiting.classList.contains('chat-wait'))waiting.remove();
    if(ownRun===run){controller=null;busy(false);if(view.open)input.focus();bottom()}

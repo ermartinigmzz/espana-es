@@ -2,6 +2,7 @@ import {simulateChat} from './simulator.mjs';
 import {gatherReformaContext,reformaLikely,REFORMA_LOGO,REFORMA_STATUS} from './reforma.mjs';
 import {gatherSedesContext,prefersOfficialSedes} from './sedes.mjs';
 import {cacheAgeLabel,isCacheableAnswer,lookupCachedResponse,upsertCachedResponse} from './response-cache.mjs';
+import {getLatestElectionData} from './election.mjs';
 
 /** Persistencia tras cualquier respuesta usable; no depende del AbortSignal del cliente. */
 async function persistUsableAnswer(env,{question,response,sources=[],intent=null},fetcher){
@@ -77,6 +78,56 @@ function demoStream(messages,signal){
 
 function ndjsonHeaders(){return {'Content-Type':'application/x-ndjson; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}}
 
+const ES_STOPWORDS=new Set([
+ 'el','la','los','las','un','una','unos','unas','de','del','al','a','ante','con','contra','desde','en','entre','hacia','hasta','para','por','segun','sin','sobre','tras',
+ 'que','como','cual','cuales','donde','cuando','quien','quienes','porque','ya','si','no','me','te','se','mi','tu','su','sus','lo','le','les',
+ 'puedo','podria','quiero','necesito','tengo','tendria','hacer','hago','haces','hacen','obtener','obtengo','sacar','consigo','solicitar','solicito','pedir','pido',
+ 'renovar','renuevo','tramitar','tramite','tramites','gestionar','consulta','informacion','sobre','favor'
+]);
+const ES_TOKEN_ALIASES=new Map([
+ ['dni','dni'],['documentonacionaldeidentidad','dni'],['documentonacional','dni'],
+ ['renovar','renovacion'],['renuevo','renovacion'],['renovacion','renovacion'],
+ ['empadronamiento','padron'],['empadronar','padron'],['empadronado','padron'],['padron','padron'],
+ ['volante','volante'],['certificado','certificado'],
+ ['salamanca','salamanca'],['ayuntamientodesalamanca','salamanca'],
+ ['elecciones','elecciones'],['electoral','elecciones'],['escanos','escanos'],['escaños','escanos'],['pactometro','pactometro'],['welfare','welfare'],['29n','29n']
+]);
+
+export function normalizeSpanishText(text){
+ return String(text||'')
+  .normalize('NFD')
+  .replace(/[\u0300-\u036f]/g,'')
+  .toLowerCase()
+  .replace(/[^a-z0-9ñü\s]/g,' ')
+  .replace(/\s+/g,' ')
+  .trim();
+}
+
+export function tokenizeSpanishIntent(text){
+ const raw=normalizeSpanishText(text).match(/[a-z0-9ñü]+/g)||[];
+ const compact=raw.map(t=>t.replace(/[^a-z0-9ñü]/g,'')).filter(Boolean);
+ const normalized=[];
+ for(const token of compact){
+  const mapped=ES_TOKEN_ALIASES.get(token)||token;
+  if(ES_STOPWORDS.has(mapped)||mapped.length<2)continue;
+  normalized.push(mapped);
+ }
+ return [...new Set(normalized)];
+}
+
+export function buildQueryProfile(question){
+ const normalized=normalizeSpanishText(question);
+ const tokens=tokenizeSpanishIntent(question);
+ const tokenSet=new Set(tokens);
+ const hasAny=(...arr)=>arr.some(x=>tokenSet.has(x));
+ const intent={
+  dniRenewal:hasAny('dni')&&hasAny('renovacion'),
+  volanteSalamanca:hasAny('volante','certificado','padron')&&hasAny('salamanca'),
+  welfareElection:hasAny('welfare','elecciones','escanos','pactometro','29n')||/\b(motor welfare|elecciones 29n|resultados electorales)\b/.test(normalized)
+ };
+ return {normalized,tokens,intent};
+}
+
 function streamCachedHit(hit,signal){
  const encoder=new TextEncoder();
  return new ReadableStream({async start(controller){
@@ -94,7 +145,20 @@ function streamCachedHit(hit,signal){
  }});
 }
 
-function buildIntent({willFetch,proposalTitle,sedes,officialSedes}){
+function equivalentCacheQueries(focus,profile){
+ const variants=[String(focus||'').trim()];
+ const tokenLine=(profile?.tokens||[]).join(' ').trim();
+ if(tokenLine)variants.push(tokenLine);
+ if(profile?.intent?.dniRenewal)variants.push('renovacion dni','renovar dni');
+ if(profile?.intent?.volanteSalamanca)variants.push('volante padron salamanca','volante de empadronamiento salamanca','padron salamanca');
+ if(profile?.intent?.welfareElection)variants.push('welfare elecciones 29n');
+ return [...new Set(variants.filter(v=>v&&v.length>=4))];
+}
+
+function buildIntent({willFetch,proposalTitle,sedes,officialSedes,welfarePriority,intentProfile}){
+ if(welfarePriority)return 'Voy a consultar primero el motor Welfare y los últimos datos electorales publicados.';
+ if(intentProfile?.dniRenewal)return 'Voy a consultar la vía oficial para renovar el DNI y sus requisitos vigentes.';
+ if(intentProfile?.volanteSalamanca)return 'Voy a consultar la sede del Ayuntamiento de Salamanca para volante o certificado de padrón.';
  if(willFetch&&proposalTitle)return `Voy a consultar la propuesta de ${proposalTitle} y datos públicos de Reforma Digital.`;
  if(willFetch&&sedes)return 'Voy a consultar sedes del inventario y datos públicos de Reforma Digital.';
  if(willFetch)return 'Voy a consultar datos públicos de Reforma Digital.';
@@ -153,7 +217,7 @@ async function openGrokStream({fetcher,needsSearch,model,env,key,input,signal,em
  throw lastErr||new Error('Grok no respondió');
 }
 
-async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,officialSedes}){
+async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,officialSedes,queryProfile}){
  const encoder=new TextEncoder();
  const model=env.XAI_MODEL||'grok-4.7';
  const key=env.XAI_API_KEY.trim();
@@ -163,20 +227,21 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
   const emit=x=>controller.enqueue(encoder.encode(JSON.stringify(x)+'\n'));
   let receivedText=false,answerText='';
   const webSources=new Map();
-  let reforma=null;
+  let reforma=null,welfare=null;
   try{
    // Miss explícito para UX (hit ya emite cache:true vía streamCachedHit).
    emit({type:'cache',hit:false});
    const proceduralEarly=isAdministrativeProcedure(question);
+   const welfarePriority=!!queryProfile?.intent?.welfareElection;
    // Preview local rápido (NO es la respuesta final).
    emit({type:'thinking',step:'preview',text:'Vista previa rápida del inventario…'});
    if(!sedes){
     try{sedes=await gatherSedesContext(question,fetcher,signal?AbortSignal.any([signal,AbortSignal.timeout(12000)]):AbortSignal.timeout(12000))}catch{}
    }
    officialSedes=!!(sedes&&prefersOfficialSedes(question))||(proceduralEarly&&!/(casa\s?47|epadron|e-padr[oó]n|mi carpeta ciudadana|propuestas?|programa de espa[nñ]a)/i.test(question));if(officialSedes)proposal=null;
-   const willFetch=reformaLikely(question);
+   const willFetch=reformaLikely(question)||welfarePriority;
    const proposalTitle=proposal?globalThis.EspanaPropuestas?.groups?.[proposal.group]?.title:null;
-   emit({type:'intent',text:buildIntent({willFetch,proposalTitle,sedes,officialSedes})});
+   emit({type:'intent',text:buildIntent({willFetch,proposalTitle,sedes,officialSedes,welfarePriority,intentProfile:queryProfile?.intent})});
    if(sedes){
     const sedeLogos=(sedes.logos?.length?sedes.logos:sedes.sources?.map(s=>s.url).filter(Boolean)||[]).slice(0,5);
     emit({type:'status',text:'Vista previa lista. Ahora busco en fuentes oficiales…',logos:sedeLogos.length?sedeLogos:undefined});
@@ -187,11 +252,19 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
     emit({type:'thinking',step:'sources',text:'Consultando datos públicos en vivo…'});
     try{reforma=await gatherReformaContext(question,fetcher,signal)}catch{}
    }
+   if(welfarePriority){
+    emit({type:'status',text:'Consultando el motor Welfare y resultados electorales publicados…'});
+    try{welfare=await getLatestElectionData(env,fetcher,signal)}catch{}
+   }
 
    let system=instructions;
    if(proposal)system+=`\n\n## Programa propuesto de España.es (atribución obligatoria)\n${proposal.text}\n`;
    if(sedes)system+=`\n\n## Vista previa del inventario (contexto; verifica en vivo)\n${sedes.text}\nUsa esto solo como pista de sedes/enlaces. La respuesta final debe basarse en lo que compruebes con la búsqueda en vivo.\n`;
    if(reforma)system+=`\n\n## Datos públicos consultados en vivo (Reforma Digital / fuentes oficiales)\n${reforma.text}\nCita estas fuentes cuando uses los datos. No inventes cifras fuera de este bloque.\n`;
+   if(welfare&&(welfare.participacion||welfare.resultados)){
+    system+=`\n\n## Motor Welfare · datos electorales publicados (fuente prioritaria para preguntas electorales)\n`+
+     `${JSON.stringify(welfare)}\nUsa primero este bloque en preguntas sobre elecciones, escaños, participación o pactómetro. Si faltan campos, dilo explícitamente.\n`;
+   }
    const procedural=proceduralEarly;
    // Trámites: siempre búsqueda en vivo (el inventario es solo preview/contexto).
    const needsSearch=!proposal&&(procedural||willFetch||!!sedes||(!reforma&&!sedes?.liveRead))&&!/^(hola[!,. ¿?]*|gracias[!. ]*|buenos dias[!. ]*|buenas tardes[!. ]*)$/i.test(question.normalize('NFD').replace(/[\u0300-\u036f]/g,''));
@@ -281,7 +354,7 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
       question,
       response:reformaAnswer,
       sources:uniqueReforma,
-      intent:buildIntent({willFetch,proposalTitle,sedes,officialSedes})
+      intent:buildIntent({willFetch,proposalTitle,sedes,officialSedes,welfarePriority,intentProfile:queryProfile?.intent})
      },fetcher);
      emit({type:'done'});
      controller.close();
@@ -295,10 +368,11 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
    if(needsSearch&&!completed&&!sawFinish){
     console.error(JSON.stringify({event:'xai_search_incomplete_but_usable'}));
    }
-   const finalSources=[...(proposal?.sources||[]),...(sedes?.sources||[]),...(reforma?.sources||[]),...webSources.values()];
+   const welfareSources=welfare?(Object.values(welfare).filter(Boolean).map(()=>({title:'Motor Welfare · datos electorales',url:'https://www.xn--espaa-es-g3a.es/api/election'}))):[];
+   const finalSources=[...(proposal?.sources||[]),...(sedes?.sources||[]),...(reforma?.sources||[]),...welfareSources,...webSources.values()];
    const uniqueFinal=[...new Map(finalSources.map(s=>[s.url,{...s,title:/^\d+$/.test(s.title||'')?new URL(s.url,'https://example.test').hostname:s.title}])).values()];
    if(uniqueFinal.length)emit({type:'sources',sources:uniqueFinal});
-   const intentText=buildIntent({willFetch,proposalTitle,sedes,officialSedes});
+   const intentText=buildIntent({willFetch,proposalTitle,sedes,officialSedes,welfarePriority,intentProfile:queryProfile?.intent});
    // Persistencia independiente del AbortSignal del cliente: si el navegador cierra el
    // stream tras el texto, el write a Supabase debe completarse igual.
    await persistUsableAnswer(env,{question,response:answerText,sources:uniqueFinal,intent:intentText},fetcher);
@@ -382,6 +456,7 @@ export async function handleChat(request,env,fetcher=fetch){
 
  const text=messages.at(-1).content||'';
  const focus=conversationFocus(messages);
+ const queryProfile=buildQueryProfile(focus);
  if(/\bsimulador\b/i.test(text)||!env.XAI_API_KEY?.trim()){
   return new Response(demoStream(messages,request.signal),{headers:ndjsonHeaders()});
  }
@@ -389,8 +464,14 @@ export async function handleChat(request,env,fetcher=fetch){
  // Caché fresca (< TTL, ~6 meses por defecto): sirve hit.
  // Stale o miss → flujo live; al completar, upsert actualiza espana_chat_cache.
  try{
-  const hit=await lookupCachedResponse(env,focus,{fetcher,signal:request.signal});
-  if(hit?.response)return new Response(streamCachedHit(hit,request.signal),{headers:ndjsonHeaders()});
+  const variants=equivalentCacheQueries(focus,queryProfile);
+  for(let i=0;i<variants.length;i++){
+   const hit=await lookupCachedResponse(env,variants[i],{fetcher,signal:request.signal});
+   if(hit?.response){
+    const from=i===0?(hit.from||'supabase'):'equivalence';
+    return new Response(streamCachedHit({...hit,from},request.signal),{headers:ndjsonHeaders()});
+   }
+  }
  }catch(err){
   if(err?.name==='AbortError')throw err;
  }
@@ -398,12 +479,12 @@ export async function handleChat(request,env,fetcher=fetch){
  let proposal=globalThis.EspanaPropuestas?.retrieve?.(messages)||null;
  let sedes=null;
 
- const officialSedes=!!(sedes&&prefersOfficialSedes(focus));
+ const officialSedes=!!(queryProfile.intent.volanteSalamanca||queryProfile.intent.dniRenewal||(sedes&&prefersOfficialSedes(focus)));
  // Enrutado a sedes oficiales: no mezclar identidad/fuentes del corpus de propuestas.
  if(officialSedes)proposal=null;
 
  return streamGrok({
-  messages,env,fetcher,signal:request.signal,proposal,sedes,question:focus,officialSedes
+  messages,env,fetcher,signal:request.signal,proposal,sedes,question:focus,officialSedes,queryProfile
  });
 }
 
