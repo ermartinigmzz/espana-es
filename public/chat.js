@@ -224,7 +224,7 @@
   }
  }
  function appendThreadStep(article,text,{intent=false,replaceActive=false}={}){
-  const label=String(text||'').trim();
+  const label=conciseStatusText(text);
   if(!label)return;
   const ol=threadList(article);
   if(intent){
@@ -236,6 +236,8 @@
   const steps=[...ol.querySelectorAll('.chat-thread-step:not([data-role="intent"])')];
   const last=steps.at(-1);
   const lastText=last?.querySelector('.chat-thread-label')?.textContent?.trim()||'';
+  const canonical=x=>String(x||'').toLowerCase().replace(/[.:…]/g,'').trim();
+  if(canonical(lastText)===canonical(label))return;
   if(lastText===label){
    if(last&&!last.classList.contains('is-active')){
     markThreadDone(ol);
@@ -329,10 +331,23 @@
    if(footer)article.insertBefore(body,footer);else article.append(body);
   }
   // Quita bloques «Fuentes leídas» del modelo: las fuentes van en el panel estructurado.
-  const cleaned=String(md||'').replace(/(?:^|\n)#{0,3}\s*Fuentes(?:\s+le[ií]das)?\s*:?\s*\n(?:[-*•].*\n?)+/gi,'\n');
+  const cleaned=String(md||'')
+   .replace(/(?:^|\n)#{0,3}\s*Fuentes(?:\s+le[ií]das)?\s*:?\s*\n(?:[-*•].*\n?)+/gi,'\n')
+   .replace(/([A-Za-zÁÉÍÓÚÑáéíóúñ0-9])\.([A-ZÁÉÍÓÚÑ])/g,'$1. $2');
   body.innerHTML=renderMarkdown(cleaned);
   body.querySelectorAll('a.chat-link-internal').forEach(a=>a.addEventListener('click',()=>view.close()));
  }
+function conciseStatusText(text){
+  const raw=String(text||'').replace(/\s+/g,' ').trim();
+  if(!raw)return '';
+  const short=raw
+   .replace(/^vista previa lista\.\s*ahora busco en fuentes oficiales…?$/i,'Buscando en fuentes oficiales…')
+   .replace(/^esto puede tardar:\s*/i,'')
+   .replace(/^reintentando consulta en fuentes oficiales…?$/i,'Reintentando verificación oficial…')
+   .replace(/^completando verificacion en fuentes oficiales…?$/i,'Completando verificación…')
+   .replace(/^consultando el motor welfare y resultados electorales publicados…?$/i,'Consultando datos electorales…');
+  return short.length>72?short.slice(0,69).trimEnd()+'…':short;
+}
  function revealAssistantText(article,target,{immediate=false,onDone}={}){
   if(article._revealFrame){cancelAnimationFrame(article._revealFrame);article._revealFrame=0}
   if(immediate||prefersReducedMotion?.matches){setAssistantText(article,target);onDone?.();return}
@@ -640,6 +655,7 @@ footer{margin-top:40px;font-size:11px;color:#626973;line-height:1.6}
     fail.classList.add('chat-message-error');
    }
   }finally{
+   if(answer&&revealFromCache&&buffer){setAssistantText(answer,buffer)}
    if(answer?._revealFrame){cancelAnimationFrame(answer._revealFrame);answer._revealFrame=0}
    clearTimeout(slowTimer);clearTimeout(slowerTimer);
    if(waiting.classList.contains('chat-wait'))waiting.remove();
