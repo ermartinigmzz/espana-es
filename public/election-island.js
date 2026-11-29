@@ -1,5 +1,8 @@
 (()=>{
  const model=globalThis.WelfareElection;
+ let expanded=false;
+ const compactLimit=6;
+ function updateExpansion(){const list=document.getElementById('electionParties'),button=document.getElementById('electionExpand');if(!list||!button)return;const items=[...list.children];items.forEach((item,index)=>item.hidden=!expanded&&index>=compactLimit);button.hidden=items.length<=compactLimit;button.setAttribute('aria-expanded',String(expanded));button.textContent=expanded?'Ver menos':'Ver los '+items.length+' partidos'}
  const island=document.getElementById('electionIsland');
  if(!island)return;
  const start=Date.parse('2026-11-29T14:00:00+01:00');
@@ -15,7 +18,8 @@
  function phase(now){return now>=resultsStart?'escrutinio':'participación'}
  function visible(now){return now>=start&&now<end}
  function updateGate(){const now=Date.now();island.hidden=!visible(now);return now}
- function setSource(label,url){const link=$('electionSource'),href=safeSource(url);if(href){link.href=href;link.textContent='Fuente: '+(safeText(label,80)||'oficial');link.hidden=false}else{link.removeAttribute('href');link.hidden=true}}
+ document.getElementById('electionExpand')?.addEventListener('click',()=>{expanded=!expanded;updateExpansion()});
+ function setSource(label,url){const link=$('electionSource'),href=safeSource(url);if(href){link.href=href;link.textContent='Fuente: '+(/^SONDEO\b/i.test(label||'')?'Sigma Dos · RTVE/FORTA':safeText(label,48)||'oficial');link.title=safeText(label,240);link.hidden=false}else{link.removeAttribute('href');link.hidden=true}}
  function setEmptyParticipation(message){$('participationValue').textContent='—';$('participationMeta').textContent=message;$('participationBar').style.width='0%'}
  function renderParticipation(data){
   if(!data||!validNumber(data.participacion_pct)){setEmptyParticipation('El dato de participación aún no se ha publicado.');return}
@@ -38,13 +42,14 @@
   $('countedValue').textContent=poll?'ESTIMACIÓN':pct!==null&&pct>=0&&pct<=100?number(pct,1)+'%':'—';
   if(!rows.length){const empty=document.createElement('p');empty.className='election-empty';empty.textContent='A la espera de datos publicados.';list.append(empty);return}
   const byId=new Map(catalog.map(item=>[item.id,item]));
+  const maxSeats=Math.max(...rows.map(row=>model.seats(row)?.max||0),1);
   for(const row of rows){
    const welfare=byId.get(safeText(row.welfare_id,80)),range=model.seats(row),pct=model.number(row.porcentaje);
    const item=document.createElement('div');item.className='election-party';
    let logo;if(welfare){logo=document.createElement('img');logo.src=welfare.image;logo.alt='';logo.width=24;logo.height=24;logo.loading='lazy'}else{logo=document.createElement('span');logo.className='party-logo-fallback';logo.textContent=safeText(row.siglas,1)||'·';logo.setAttribute('aria-hidden','true')}
    const name=document.createElement('span');name.className='party-name';name.textContent=safeText(row.siglas,20)||safeText(row.nombre,50)||'Partido';name.title=safeText(row.nombre,80);
    const track=document.createElement('span');track.className='party-bar';const fill=document.createElement('i');
-   const bar=poll&&range?range.max/350*100:pct!==null&&pct>=0&&pct<=100?pct:0;
+   const bar=poll&&range?range.max/maxSeats*100:pct!==null&&pct>=0&&pct<=100?pct:0;
    fill.style.width=bar+'%';fill.style.backgroundColor=welfare?.color||'#8792a8';
    if(poll&&range&&range.max>range.min)fill.style.background=`linear-gradient(to right,${welfare?.color||'#8792a8'} ${range.min/range.max*100}%,${welfare?.color||'#8792a8'}66 ${range.min/range.max*100}%)`;
    track.append(fill);
@@ -52,6 +57,7 @@
    const seat=document.createElement('span');seat.className='party-seats';seat.textContent=range?range.label+(range.min===1&&range.max===1?' escaño':' escaños'):'— escaños';
    item.append(logo,name,track,share,seat);list.append(item);
   }
+  updateExpansion();
   const date=new Date(data.fecha_dato);$('electionUpdated').textContent=Number.isNaN(date.getTime())?'Datos publicados':`Actualizado ${dateFormat.format(date)}`;setSource(data.fuente,data.fuente_url);
  }
  async function refresh(){
