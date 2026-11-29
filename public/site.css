@@ -73,7 +73,7 @@ html[data-theme=dark]{color-scheme:dark;--page:#0b0d10;--ink:#f4f4f2;--muted:#a4
 .chat-favicons img,.chat-favicon-pulse{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--page);background:var(--surface);object-fit:contain;margin-left:-8px;box-shadow:0 0 0 1px color-mix(in srgb,var(--line) 70%,transparent)}
 .chat-favicons img:first-child,.chat-favicon-pulse:first-child{margin-left:0}
 .chat-favicon-pulse{display:inline-block;background:transparent;border:1.5px solid color-mix(in srgb,var(--muted) 45%,transparent);box-shadow:none;animation:chat-pulse 1.4s ease-in-out infinite}
-.chat-body{color:var(--ink);font-size:15px;line-height:1.7}
+.chat-body{color:var(--ink);font-size:15px;line-height:1.7;min-height:1lh}
 .chat-body>:first-child{margin-top:0}
 .chat-body>:last-child{margin-bottom:0}
 .chat-body p{margin:0 0 14px;color:var(--ink);font-size:15px;line-height:1.7}
