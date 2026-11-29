@@ -106,7 +106,52 @@ const webFetcher=async(url,{body}={})=>{
  return new Response(events.map(e=>'data: '+JSON.stringify(e)+'\n\n').join(''));
 };
 const result=await handleChat(new Request('https://example.test/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'user',content:'¿Cómo puedo pedir cita en la sede AEAT?'}]})}),{XAI_API_KEY:'test-key'},webFetcher);
-const output=await result.text();assert.ok(searched);assert.match(output,/Buscando en fuentes oficiales|Sigo buscando|Esto puede tardar/);assert.match(output,/sede.agenciatributaria.gob.es/);assert.match(output,/"type":"done"/);assert.match(output,/Vista previa/);
+const output=await result.text();assert.ok(searched);assert.match(output,/Buscando en fuentes oficiales|Verificando fuentes|Preparando contexto/);assert.match(output,/sede.agenciatributaria.gob.es/);assert.match(output,/"type":"done"/);assert.match(output,/Preparando contexto|Buscando en fuentes oficiales/);
+
+// Bono Cultural Joven: si no está en propuestas, debe forzar búsqueda web oficial en vivo.
+let bonoSearched=false;
+const bonoFetcher=async(url,{body}={})=>{
+ if(!String(url).includes('api.x.ai'))return new Response('unavailable',{status:503});
+ assert.equal(String(url),'https://api.x.ai/v1/responses');
+ const payload=JSON.parse(body);
+ assert.equal(payload.store,false);
+ assert.equal(payload.tools[0].type,'web_search');
+ bonoSearched=true;
+ const events=[
+  {type:'response.output_text.delta',delta:'## Bono Cultural Joven\n\nPuedes solicitarlo cuando se abra la convocatoria oficial, con identificación digital y dentro del plazo publicado.'},
+  {type:'response.completed',response:{output:[{content:[{annotations:[{type:'url_citation',title:'Bono Cultural Joven',url:'https://bonoculturajoven.gob.es/'}]}]}]}}
+ ];
+ return new Response(events.map(e=>'data: '+JSON.stringify(e)+'\n\n').join(''));
+};
+const bono=await handleChat(new Request('https://example.test/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'user',content:'¿Cómo solicitar el Bono Cultural Joven?'}]})}),{XAI_API_KEY:'test-key'},bonoFetcher);
+const bonoOut=await bono.text();
+assert.ok(bonoSearched);
+assert.match(bonoOut,/bonoculturajoven\.gob\.es/);
+assert.match(bonoOut,/solicitarlo|convocatoria oficial/i);
+assert.doesNotMatch(bonoOut,/No puedo decirte cómo solicitar/i);
+assert.match(bonoOut,/"type":"done"/);
+
+// Trámite municipal similar: debe priorizar resolución práctica y búsqueda oficial.
+let municipalSearched=false;
+const municipalFetcher=async(url,{body}={})=>{
+ if(!String(url).includes('api.x.ai'))return new Response('unavailable',{status:503});
+ assert.equal(String(url),'https://api.x.ai/v1/responses');
+ const payload=JSON.parse(body);
+ assert.equal(payload.tools[0].type,'web_search');
+ municipalSearched=true;
+ const events=[
+  {type:'response.output_text.delta',delta:'## Volante de padrón en Salamanca\n\n1. Entra en la ficha oficial del trámite.\n2. Inicia el acceso digital municipal y completa la solicitud.\n3. Revisa identificación y tipo de documento (volante/certificado).'},
+  {type:'response.completed',response:{output:[{content:[{annotations:[{type:'url_citation',title:'Ayuntamiento de Salamanca',url:'https://www.aytosalamanca.gob.es/sta/CarpetaPublic/?APP_CODE=STA&PAGE_CODE=CATALOGO&DETALLE=6269000900643688507633'}]}]}]}}
+ ];
+ return new Response(events.map(e=>'data: '+JSON.stringify(e)+'\n\n').join(''));
+};
+const municipal=await handleChat(new Request('https://example.test/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'user',content:'¿Cómo pedir volante de padrón en Salamanca?'}]})}),{XAI_API_KEY:'test-key'},municipalFetcher);
+const municipalOut=await municipal.text();
+assert.ok(municipalSearched);
+assert.match(municipalOut,/Volante de padr[oó]n en Salamanca/);
+assert.match(municipalOut,/1\./);
+assert.doesNotMatch(municipalOut,/No puedo decirte/i);
+assert.match(municipalOut,/"type":"done"/);
 
 // Búsqueda web sin response.completed: debe cerrar con done, no con «conexión perdida».
 const incompleteFetcher=async(url,{body}={})=>{
