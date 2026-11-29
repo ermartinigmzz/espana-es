@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import '../public/election-model.js';
+const m=globalThis.WelfareElection,before=Date.parse('2026-11-29T20:30:00+01:00');
+const poll={fuente:'SONDEO · PRUEBA · Sigma Dos',partidos:[{siglas:'PP',escanos:null,escanos_min:129,escanos_max:134,porcentaje:null},{siglas:'CC',escanos:1,porcentaje:null},{siglas:'PSOE',escanos_min:119,escanos_max:124,porcentaje:null}]};
+assert.equal(m.showResults(poll,before),true);
+assert.equal(m.showResults({fuente:'Ministerio del Interior'},before),false);
+assert.equal(m.showResults(null,Date.parse('2026-11-29T21:00:00+01:00')),true);
+assert.equal(m.rows(poll).length,3);
+assert.equal(m.seats(poll.partidos[0]).label,'129–134');
+assert.equal(m.seats(poll.partidos[1]).label,'1');
+assert.equal(m.seats({escanos_min:134,escanos_max:129}),null);
+assert.equal(m.number(null),null);
+assert.equal(m.number(0),0);
+assert.equal(m.rows({partidos:Array.from({length:14},()=>({escanos_min:1,escanos_max:2}))}).length,14);
+assert.deepEqual(poll.partidos.map(p=>p.porcentaje),[null,null,null]);
+console.log('Sondeo previo a las 21:00, horquillas, datos ausentes y 14 partidos verificados.');
