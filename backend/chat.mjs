@@ -182,18 +182,20 @@ function sleep(ms,signal){
 }
 
 /** Llama a Grok con reintentos. Sin AbortSignal.timeout artificial: solo cancelación del usuario. */
-async function openGrokStream({fetcher,needsSearch,model,env,key,input,signal,emit}){
+async function openGrokStream({fetcher,needsSearch,model,env,key,input,signal,emit,maxAttempts=3,retryBaseMs=500,announceRetries=false}){
  const url=needsSearch?'https://api.x.ai/v1/responses':'https://api.x.ai/v1/chat/completions';
  const body=needsSearch
   ?{model:env.XAI_SEARCH_MODEL||model,input,stream:true,store:false,tools:[{type:'web_search'}],max_output_tokens:2200}
   :{model,messages:input,stream:true,temperature:0.3,max_tokens:2000};
  let lastErr=null;
- for(let attempt=1;attempt<=4;attempt++){
+ for(let attempt=1;attempt<=Math.max(1,maxAttempts);attempt++){
   if(signal?.aborted)throw new DOMException('Cancelado','AbortError');
   if(attempt>1){
-   emit({type:'thinking',step:'retry',text:`Sigo buscando… (intento ${attempt}/4)`});
-   emit({type:'status',text:'Esto puede tardar: reintento la búsqueda en fuentes oficiales…'});
-   await sleep(800*attempt,signal);
+   if(announceRetries){
+    emit({type:'thinking',step:'retry',text:'Sigo buscando en fuentes oficiales…'});
+    emit({type:'status',text:'Reintentando consulta en fuentes oficiales…'});
+   }
+   await sleep(retryBaseMs*attempt,signal);
   }
   try{
    const res=await fetcher(url,{
@@ -207,7 +209,7 @@ async function openGrokStream({fetcher,needsSearch,model,env,key,input,signal,em
    const msg=typeof detail.error==='string'?detail.error:(detail.error?.message||`HTTP ${res.status}`);
    console.error(JSON.stringify({event:'xai_request_rejected',attempt,status:res.status,message:String(msg).replace(/xai-[A-Za-z0-9_-]+/gi,'[REDACTED]').slice(0,300)}));
    lastErr=new Error(msg);
-   if(res.status===400||res.status===401||res.status===403)break;
+  if(res.status===400||res.status===401||res.status===403)break;
   }catch(err){
    if(err?.name==='AbortError')throw err;
    console.error(JSON.stringify({event:'xai_connect_failed',attempt,name:err?.name,message:String(err?.message||'').slice(0,200)}));
@@ -215,6 +217,30 @@ async function openGrokStream({fetcher,needsSearch,model,env,key,input,signal,em
   }
  }
  throw lastErr||new Error('Grok no respondió');
+}
+
+function fallbackAnswerForIntent(question,queryProfile){
+ if(queryProfile?.intent?.dniRenewal){
+  return {
+   response:'## Renovar DNI (vía oficial)\n\nSi no carga la búsqueda en vivo, usa directamente la **sede oficial de cita previa del DNI** para iniciar el trámite.\n\n- Cita previa: [citapreviadnie.es](https://www.citapreviadnie.es/)\n- Información oficial Policía Nacional: [Documento Nacional de Identidad](https://www.policia.es/_es/dni_y_pasaporte_dni.php)\n\nCuando abras la cita, revisa en la propia sede la documentación y la tasa actualizada de tu caso.',
+   sources:[
+    {title:'Cita previa DNI',url:'https://www.citapreviadnie.es/'},
+    {title:'Policía Nacional · DNI',url:'https://www.policia.es/_es/dni_y_pasaporte_dni.php'}
+   ],
+   intent:'fallback_dni'
+  };
+ }
+ if(queryProfile?.intent?.volanteSalamanca){
+  return {
+   response:'## Volante o certificado de padrón en Salamanca\n\nSi la búsqueda en vivo falla, puedes ir por la ruta oficial ya identificada:\n\n- Catálogo oficial (Ayuntamiento de Salamanca): [Volante o/y certificado de empadronamiento](https://www.aytosalamanca.gob.es/sta/CarpetaPublic/?APP_CODE=STA&PAGE_CODE=CATALOGO&DETALLE=6269000900643688507633)\n- Acceso digital municipal: [Inicio de trámite](https://www.aytosalamanca.gob.es/sta/reg/auth/es/6269000900643688507633)\n\nVolante de padrón y Registro General son trámites distintos; usa la ficha de padrón para este caso.',
+   sources:[
+    {title:'Ayuntamiento de Salamanca · Volante/certificado de empadronamiento',url:'https://www.aytosalamanca.gob.es/sta/CarpetaPublic/?APP_CODE=STA&PAGE_CODE=CATALOGO&DETALLE=6269000900643688507633'},
+    {title:'Ayuntamiento de Salamanca · acceso digital',url:'https://www.aytosalamanca.gob.es/sta/reg/auth/es/6269000900643688507633'}
+   ],
+   intent:'fallback_padron_salamanca'
+  };
+ }
+ return null;
 }
 
 async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,officialSedes,queryProfile}){
@@ -276,7 +302,7 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
    const input=[{role:'system',content:system},...messages.map(m=>({role:m.role,content:m.content}))];
 
    // Sin timeout artificial: Vercel maxDuration + cancelación del usuario.
-   upstream=await openGrokStream({fetcher,needsSearch,model,env,key,input,signal,emit});
+   upstream=await openGrokStream({fetcher,needsSearch,model,env,key,input,signal,emit,maxAttempts:3,retryBaseMs:450,announceRetries:false});
 
    if(proposal){
     const g=globalThis.EspanaPropuestas?.groups?.[proposal.group];
@@ -320,8 +346,8 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
    }
    if(!receivedText){
     // Reintento extra de búsqueda en vivo (nunca inventario local como cierre).
-    emit({type:'thinking',step:'retry',text:'Sigo buscando: no recibí texto aún…'});
-    upstream=await openGrokStream({fetcher,needsSearch:true,model,env,key,input,signal,emit});
+    emit({type:'status',text:'Completando verificación en fuentes oficiales…'});
+    upstream=await openGrokStream({fetcher,needsSearch:true,model,env,key,input,signal,emit,maxAttempts:2,retryBaseMs:400,announceRetries:false});
     const reader2=upstream.body.getReader();
     const decoder2=new TextDecoder();
     let pending2='';
@@ -360,7 +386,21 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
      controller.close();
      return;
     }
-    emit({type:'delta',text:'No he podido completar la búsqueda en fuentes oficiales en este intento. Vuelve a preguntar y seguiré buscando en vivo.\n\n'});
+    const deterministicFallback=fallbackAnswerForIntent(question,queryProfile);
+    if(deterministicFallback){
+     emit({type:'delta',text:deterministicFallback.response});
+     if(deterministicFallback.sources.length)emit({type:'sources',sources:deterministicFallback.sources});
+     await persistUsableAnswer(env,{
+      question,
+      response:deterministicFallback.response,
+      sources:deterministicFallback.sources,
+      intent:deterministicFallback.intent
+     },fetcher);
+     emit({type:'done'});
+     controller.close();
+     return;
+    }
+    emit({type:'delta',text:'No he podido verificar todas las fuentes en vivo ahora mismo. Si quieres, te doy la ruta oficial mínima para continuar y reintentamos la validación completa después.\n\n'});
     emit({type:'done'});
     controller.close();
     return;
@@ -392,9 +432,9 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
      controller.close();
      return;
     }
-    emit({type:'thinking',step:'retry',text:'Sigo buscando en fuentes oficiales…'});
+    emit({type:'status',text:'Reintentando una vez más la verificación oficial…'});
     try{
-     upstream=await openGrokStream({fetcher,needsSearch:true,model,env,key,input:[{role:'system',content:instructions},...messages.map(m=>({role:m.role,content:m.content}))],signal,emit});
+     upstream=await openGrokStream({fetcher,needsSearch:true,model,env,key,input:[{role:'system',content:instructions},...messages.map(m=>({role:m.role,content:m.content}))],signal,emit,maxAttempts:2,retryBaseMs:350,announceRetries:false});
      const reader=upstream.body.getReader();
      const decoder=new TextDecoder();
      let pending='';
@@ -426,7 +466,21 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
      controller.close();
      return;
     }
-    emit({type:'delta',text:'No he podido completar la búsqueda en fuentes oficiales ahora. Vuelve a intentarlo y seguiré buscando en vivo.\n\n'});
+    const deterministicFallback=fallbackAnswerForIntent(question,queryProfile);
+    if(deterministicFallback){
+     emit({type:'delta',text:deterministicFallback.response});
+     if(deterministicFallback.sources.length)emit({type:'sources',sources:deterministicFallback.sources});
+     await persistUsableAnswer(env,{
+      question,
+      response:deterministicFallback.response,
+      sources:deterministicFallback.sources,
+      intent:deterministicFallback.intent
+     },fetcher);
+     emit({type:'done'});
+     controller.close();
+     return;
+    }
+    emit({type:'delta',text:'No he podido verificar todas las fuentes oficiales ahora mismo. Vuelve a intentarlo y continuamos.\n\n'});
     emit({type:'done'});
     controller.close();
    }catch{

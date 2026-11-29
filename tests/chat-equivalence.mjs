@@ -39,3 +39,26 @@ test('reutiliza caché por equivalencia de consulta',async()=>{
  assert.match(out,/citapreviadnie\.es/);
 });
 
+test('si Grok falla en renovar DNI, entrega fallback oficial sin bucle visible de reintentos',async()=>{
+ clearMemoryCache();
+ const env={XAI_API_KEY:'test-key'};
+ const response=await handleChat(new Request('https://example.test/api/chat',{
+  method:'POST',
+  headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({messages:[{role:'user',content:'Renovar DNI'}]})
+ }),env,async(url)=>{
+  if(String(url).includes('api.x.ai')){
+   const err=new Error('timeout');
+   err.name='TimeoutError';
+   throw err;
+  }
+  throw new Error('unexpected url');
+ });
+ const out=await response.text();
+ assert.match(out,/citapreviadnie\.es/);
+ assert.match(out,/Policía Nacional/i);
+ assert.match(out,/"type":"done"/);
+ assert.doesNotMatch(out,/intento \d\/\d/i);
+ assert.doesNotMatch(out,/No he podido completar la búsqueda en vivo/i);
+});
+
