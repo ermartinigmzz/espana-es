@@ -36,20 +36,25 @@ La compilación genera `dist/server/index.js`, un Worker con los recursos incorp
 | `public/chat.js` | Interfaz de conversación |
 | `public/transport.js` | Cliente de `/api/chat` |
 | `public/assets/` | Fotos, logotipos y fuentes locales |
-| `backend/` | Servidor, Grok, propuestas, sedes, Reforma Digital y gráficos Jon González |
+| `backend/` | Servidor, Grok, propuestas, sedes, Reforma Digital, gráficos Jon González y enlaces @pablogguz_ |
 | `data/admin-sedes-sources.json` | Inventario incompleto de sedes/portales (enrutado del chat) |
 | `data/jon-gonzalez-charts.json` | Catálogo vendored de gráficos económicos de Jon González (@jongonzlz) |
+| `data/pablogguz-links.json` | Catálogo curado de enlaces exploratorios de @pablogguz_ |
 | `scripts/build.mjs` | Compilación para Sites |
 | `tests/` | Pruebas de propuestas, sedes, API, persistencia e idempotencia |
 | `drizzle/` | Migraciones de la base de opiniones |
 | `.cursor/mcp.json` | Servidores MCP (Reforma Digital + datos públicos España) |
 | `.vscode/mcp.json` | Los mismos servidores MCP para VS Code |
 
-El buscador llama a `/api/chat`. Con el secreto `XAI_API_KEY` responde con Grok, el programa propuesto, coincidencias del inventario de sedes (lectura en vivo de catálogos activados: Salamanca, Barcelona, Madrid y Tarragona) y datos públicos de Reforma Digital más, cuando encaja, Cómo va España y A dónde van mis impuestos. En preguntas económicas con encaje fuerte (salarios, IRPF, pensiones, vivienda, deuda, etc.) puede adjuntar **como máximo 1–2** gráficos de Jon González (@jongonzlz) desde el archivo público; trámites (padrón, TIE, etc.) no llevan gráfico. Sin clave, usa el corpus local, el inventario de sedes y la guía de Salamanca. No introducir claves en los archivos.
+El buscador llama a `/api/chat`. Con el secreto `XAI_API_KEY` responde con Grok, el programa propuesto, coincidencias del inventario de sedes (lectura en vivo de catálogos activados: Salamanca, Barcelona, Madrid y Tarragona) y datos públicos de Reforma Digital más, cuando encaja, Cómo va España y A dónde van mis impuestos. En preguntas económicas con encaje fuerte (salarios, IRPF, pensiones, vivienda, deuda, etc.) puede adjuntar **como máximo 1–2** gráficos de Jon González (@jongonzlz) desde el archivo público. En preguntas con encaje fuerte (barrios, renta/ingresos, población extranjera, NTA, criminalidad, qué estudiar) puede adjuntar **como máximo 1–2** enlaces curados de @pablogguz_. Trámites (padrón, TIE, etc.) no fuerzan ni gráficos ni esos enlaces. Sin clave, usa el corpus local, el inventario de sedes y la guía de Salamanca. No introducir claves en los archivos.
 
 ### Gráficos Jon González
 
 Catálogo local: `data/jon-gonzalez-charts.json` (246 entradas: `n`, `cat`, `title`, `takeaway`, `url`, `image`). Origen del snapshot: archivo público https://graficos-jongonzlz.vercel.app/ (deep link `#grafico-{n}`) e imágenes en https://elequidistante.github.io/graficos-jongonzlz/. La base Notion del autor no es el feed en vivo (login wall en este entorno). Para refrescar: re-scrapear el archivo Vercel/GitHub Pages y regenerar el JSON; el matcher está en `backend/jon-charts.mjs`.
+
+### Enlaces @pablogguz_
+
+Catálogo local: `data/pablogguz-links.json` (7 entradas: `id`, `title`, `url`, `blurb`, `tags`). Matcher en `backend/pablogguz-links.mjs`: solo sugiere cuando la relevancia es alta; nunca lista el catálogo entero. Aparecen en el contexto de Grok y en el panel de fuentes con atribución `@pablogguz_`.
 
 ### Servidores MCP
 

@@ -1,0 +1,133 @@
+{
+  "attribution": "@pablogguz_",
+  "links": [
+    {
+      "id": "wikibarrio",
+      "title": "WikiBarrio",
+      "url": "https://www.wikibarrio.es/",
+      "blurb": "Datos y estadísticas de barrios y vecindarios en España.",
+      "tags": [
+        "barrio",
+        "barrios",
+        "mi barrio",
+        "vecindario",
+        "vecindarios",
+        "distrito",
+        "distritos",
+        "wikibarrio",
+        "datos de barrio",
+        "datos del barrio",
+        "estadisticas de barrio",
+        "nivel barrio"
+      ]
+    },
+    {
+      "id": "compara-tu-ingreso",
+      "title": "Compara tu ingreso",
+      "url": "https://comparatuingreso.es/",
+      "blurb": "Compara tu renta o ingreso con la distribución en España.",
+      "tags": [
+        "compara tu ingreso",
+        "comparatuingreso",
+        "comparar ingreso",
+        "comparar renta",
+        "percentil de renta",
+        "percentil de ingreso",
+        "distribucion de renta",
+        "distribucion de ingresos",
+        "donde estoy en la renta",
+        "mi renta",
+        "mi ingreso"
+      ]
+    },
+    {
+      "id": "dedonde",
+      "title": "dedonde.es",
+      "url": "https://www.dedonde.es/",
+      "blurb": "Origen de la población extranjera residente en España.",
+      "tags": [
+        "dedonde",
+        "origen de la poblacion extranjera",
+        "poblacion extranjera",
+        "extranjeros en espana",
+        "pais de origen",
+        "pais de nacimiento",
+        "nacionalidad extranjera",
+        "inmigracion por pais",
+        "de donde vienen",
+        "procedencia extranjera"
+      ]
+    },
+    {
+      "id": "observatorio-renta",
+      "title": "Observatorio de las condiciones de vida",
+      "url": "https://www.observatoriorenta.es/",
+      "blurb": "Observatorio de renta y condiciones de vida en España.",
+      "tags": [
+        "observatorio renta",
+        "observatoriorenta",
+        "condiciones de vida",
+        "condiciones de renta",
+        "renta media",
+        "renta neta",
+        "desigualdad de renta",
+        "pobreza monetaria",
+        "ecv",
+        "encuesta de condiciones de vida"
+      ]
+    },
+    {
+      "id": "nta-spain",
+      "title": "Explorador NTA España",
+      "url": "https://www.nta-spain.es/explorer",
+      "blurb": "Explorador de National Transfer Accounts: transferencias y consumo por edad.",
+      "tags": [
+        "nta",
+        "nta spain",
+        "national transfer accounts",
+        "cuentas nacionales de transferencia",
+        "transferencias por edad",
+        "consumo por edad",
+        "ciclo vital economico",
+        "economia generacional",
+        "explorador nta"
+      ]
+    },
+    {
+      "id": "datoscrimen",
+      "title": "datoscrimen",
+      "url": "https://www.datoscrimen.es/",
+      "blurb": "Estadísticas de criminalidad y delincuencia en España.",
+      "tags": [
+        "datoscrimen",
+        "crimen",
+        "criminalidad",
+        "delincuencia",
+        "delitos",
+        "tasa de delitos",
+        "estadisticas de crimen",
+        "seguridad ciudadana",
+        "infracciones penales",
+        "homicidios"
+      ]
+    },
+    {
+      "id": "que-estudio",
+      "title": "que-estudio",
+      "url": "https://que-estudio.es/",
+      "blurb": "Expectativas laborales y de estudios: qué estudiar según salidas.",
+      "tags": [
+        "que estudio",
+        "que-estudio",
+        "que estudiar",
+        "carreras universitarias",
+        "estudios universitarios",
+        "salidas laborales",
+        "expectativas laborales",
+        "empleabilidad por carrera",
+        "orientacion universitaria",
+        "grados universitarios"
+      ]
+    }
+  ]
+}
