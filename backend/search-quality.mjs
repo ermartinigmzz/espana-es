@@ -231,16 +231,44 @@ export function liveSearchAddon(plan){
  return '\n'+lines.join('\n');
 }
 
-/** Compact answer-structure rules appended for trámites. */
+/** Compact answer-structure rules appended for trámites (guide UI, not status prose). */
 export function answerStructureAddon(){
  return `
-Formato de trámite (máx. ~12-18 líneas útiles):
-1) Una frase de respuesta directa (qué trámite es y quién lo gestiona).
-2) ## Pasos — 3 a 6 viñetas accionables.
-3) ## Requisitos — solo los respaldados por fuentes; si no constan, «confirmar en la ficha oficial».
-4) ## Enlace oficial — 1 o 2 markdown links a sede/ficha (https completo). Sin sección «Fuentes».
-5) Prohibido: preámbulos («Voy a…», «En España es habitual…»), disclaimers largos, mezclar propuestas del programa con el trámite oficial, listas de todo lo desconocido.
-6) Si la evidencia es débil o contradictoria: dilo y pregunta un dato, no improvises el procedimiento.`;
+Formato guía de trámite (obligatorio — estilo ficha limpia, no estado de búsqueda):
+1) UNA frase inicial con negrita en el dato clave y, si hay URL, enlace markdown inline [texto](https://…). Nunca uses esa frase para narrar la búsqueda.
+2) Después, 2–4 secciones ## con títulos cortos (p. ej. ## Cómo solicitar, ## Requisitos, ## Tipos / canales, ## Enlace oficial).
+3) Bajo cada ##: viñetas "- " (3–6). Empieza muchas con **Etiqueta:** y añade enlaces markdown en la misma viñeta o en una subviñeta indentada "  - [Texto del enlace](https://…)".
+4) ## Enlace oficial — 1 o 2 links markdown a sede/ficha (https completo). Sin sección «Fuentes».
+5) Prohibido como respuesta final (aunque sea temporal): «Compruebo…», «Voy a consultar/comprobar/buscar…», «antes de indicarte…», «estoy verificando…», o cualquier frase de estado sin ## ni viñetas.
+6) Si la evidencia es débil: dilo en la frase inicial, ofrece el mejor enlace de sede y UNA pregunta (municipio/documento). No improvises pasos inventados.`;
+}
+
+/**
+ * True when the model (or cache) left a "checking…" status line instead of a guide.
+ * Used to block cache + force a rewrite so streaming status never becomes the final body.
+ */
+export function looksLikeStatusAnswer(text){
+ const raw=String(text||'').trim();
+ if(!raw)return true;
+ if(/^#{1,3}\s+\S+/m.test(raw))return false;
+ if(/^[-•*]\s+\S+/m.test(raw))return false;
+ if(/^\d+\.\s+\S+/m.test(raw))return false;
+ const compact=raw.replace(/\s+/g,' ').trim();
+ const statusVerb=/\b(compruebo|comprobando|verifico|verificando|consultando|buscando|redactando|estoy (comprobando|verificando|consultando|buscando)|voy a (consultar|comprobar|buscar|verificar|revisar)|antes de (indicarte|explicarte|decirte|dar(te)?|mostrar(te)?)|ficha oficial antes)\b/i;
+ if(statusVerb.test(compact)&&compact.length<520)return true;
+ // Short unstructured prose with no links/sections — typical truncated status dump.
+ if(compact.length<320&&!/\[.+\]\(https?:\/\//i.test(raw)&&!/https?:\/\//i.test(raw)){
+  if(/\b(tr[aá]mite|padr[oó]n|requisitos?|pasos?|ayuntamiento|sede)\b/i.test(compact)&&statusVerb.test(compact))return true;
+ }
+ return false;
+}
+
+/** True when a trámite answer has the minimum guide skeleton (heading or bullets + substance). */
+export function hasGuideSkeleton(text){
+ const raw=String(text||'').trim();
+ if(raw.length<80)return false;
+ if(looksLikeStatusAnswer(raw))return false;
+ return /^#{1,3}\s+\S+/m.test(raw)||(/^[-•*]\s+\S+/m.test(raw)&&/\[.+\]\(https?:\/\//i.test(raw));
 }
 
 export function isOfficialHost(url){

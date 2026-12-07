@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import {
  procedureKind,buildLiveSearchPlan,liveSearchAddon,answerStructureAddon,
  rankOfficialWebSources,expandAdminToken,catalogKindScoreDelta,
- isAltaCatalogTitle,isVolanteCatalogTitle
+ isAltaCatalogTitle,isVolanteCatalogTitle,looksLikeStatusAnswer,hasGuideSkeleton
 } from '../backend/search-quality.mjs';
 import {searchCatalog,parseStaCatalog} from '../backend/sedes.mjs';
 import {handleChat,buildQueryProfile,isAdministrativeProcedure} from '../backend/chat.mjs';
@@ -84,17 +84,24 @@ test('rankOfficialWebSources: sede/gob before foros',()=>{
  assert.ok(!ranked.some(s=>/Foro|Wiki/.test(s.title)));
 });
 
-test('answer + search addons exigen pasos y no-good-hit',()=>{
+test('answer + search addons exigen guía y no-good-hit',()=>{
  const plan=buildLiveSearchPlan('cita previa AEAT');
  const search=liveSearchAddon(plan);
  const answer=answerStructureAddon();
  assert.match(search,/Plan de búsqueda en vivo/);
  assert.match(search,/no hay ficha oficial usable/i);
  assert.match(search,/suplemento/i);
- assert.match(answer,/## Pasos/);
- assert.match(answer,/## Requisitos/);
- assert.match(answer,/## Enlace oficial/);
+ assert.match(answer,/## Cómo solicitar|## Requisitos|## Enlace oficial/);
+ assert.match(answer,/Compruebo/);
+ assert.match(answer,/viñetas/);
  assert.match(answer,/evidencia es débil/i);
+});
+
+test('looksLikeStatusAnswer rejects checking prose, accepts guide',()=>{
+ assert.equal(looksLikeStatusAnswer('El alta en el padrón de Tarragona es un trámite del Ayuntamiento. Compruebo la ficha oficial antes de indicarte pasos y requisitos.'),true);
+ assert.equal(looksLikeStatusAnswer('Voy a consultar la sede electrónica.'),true);
+ assert.equal(looksLikeStatusAnswer('Puedes solicitar el **alta en el padrón** en la [sede de Tarragona](https://seu.tarragona.cat).\n\n## Cómo solicitar\n- **Online:** entra en la ficha.\n- [Ficha oficial](https://seu.tarragona.cat/sta)\n\n## Requisitos\n- DNI en vigor.\n'),false);
+ assert.equal(hasGuideSkeleton('Puedes renovar el DNI con cita previa.\n\n## Cómo solicitar\n- Pide cita en la web oficial.\n\n## Enlace oficial\n- [Cita DNI](https://www.citapreviadnie.es/)\n'),true);
 });
 
 test('query profile: DNI / AEAT / TGSS intents',()=>{
@@ -118,8 +125,8 @@ test('negative: licencia en municipio desconocido fuerza búsqueda y plan débil
   const system=body.input[0].content;
   assert.match(system,/Plan de búsqueda en vivo/);
   assert.match(system,/municipio/i);
-  assert.match(system,/## Pasos/);
-  return new Response('data: '+JSON.stringify({type:'response.output_text.delta',delta:'## Pasos\n- Indica el municipio.\n\n'})+'\n\ndata: '+JSON.stringify({type:'response.completed'})+'\n\n');
+  assert.match(system,/## Enlace oficial|Formato guía/);
+  return new Response('data: '+JSON.stringify({type:'response.output_text.delta',delta:'Indica el **municipio**.\n\n## Cómo solicitar\n- Confirma la ficha en la sede local.\n\n## Enlace oficial\n- [Directorio de sedes](https://administracion.gob.es)\n\n'})+'\n\ndata: '+JSON.stringify({type:'response.completed'})+'\n\n');
  });
  const txt=await res.text();
  assert.match(txt,/"type":"done"/);
@@ -136,8 +143,8 @@ test('DNI live search plan in Grok system',async()=>{
   if(!String(url).includes('api.x.ai'))return new Response('ok');
   system=JSON.parse(opt.body).input[0].content;
   assert.match(system,/citapreviadnie|DNI/i);
-  assert.match(system,/## Enlace oficial/);
-  return new Response('data: '+JSON.stringify({type:'response.output_text.delta',delta:'Renueva el DNI con cita previa.\n\n'})+'\n\ndata: '+JSON.stringify({
+  assert.match(system,/## Enlace oficial|Formato guía/);
+  return new Response('data: '+JSON.stringify({type:'response.output_text.delta',delta:'Renueva el **DNI** con [cita previa](https://www.citapreviadnie.es/).\n\n## Cómo solicitar\n- Pide cita en la web oficial.\n\n## Enlace oficial\n- [Cita DNI](https://www.citapreviadnie.es/)\n\n'})+'\n\ndata: '+JSON.stringify({
    type:'response.output_text.done'
   })+'\n\ndata: '+JSON.stringify({
    type:'response.completed',
@@ -154,6 +161,30 @@ test('DNI live search plan in Grok system',async()=>{
  assert.match(last,/citapreviadnie\.es/);
  assert.doesNotMatch(last,/wikipedia\.org/);
  assert.match(system,/renovación \/ cita DNI|kind=dni/);
+});
+
+test('status-shaped answer triggers replace rewrite',async()=>{
+ let calls=0;
+ const res=await handleChat(new Request('https://test.example/api/chat',{
+  method:'POST',
+  headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({messages:[{role:'user',content:'Alta en el padrón de Tarragona'}]})
+ }),{XAI_API_KEY:'test'},async(url)=>{
+  if(!String(url).includes('api.x.ai'))return new Response('<html></html>');
+  calls++;
+  if(calls===1){
+   return new Response('data: '+JSON.stringify({type:'response.output_text.delta',delta:'El alta en el padrón de Tarragona es un trámite del Ayuntamiento. Compruebo la ficha oficial antes de indicarte pasos y requisitos.'})+'\n\ndata: '+JSON.stringify({type:'response.completed'})+'\n\n');
+  }
+  return new Response('data: '+JSON.stringify({type:'response.output_text.delta',delta:'El **alta en el padrón** de Tarragona se gestiona en la [sede](https://seu.tarragona.cat).\n\n## Cómo solicitar\n- Entra en la ficha STA.\n  - [Ficha de alta](https://seu.tarragona.cat/sta)\n\n## Requisitos\n- DNI en vigor.\n\n## Enlace oficial\n- [Sede Tarragona](https://seu.tarragona.cat)\n\n'})+'\n\ndata: '+JSON.stringify({type:'response.completed'})+'\n\n');
+ });
+ const txt=await res.text();
+ assert.ok(calls>=2,'debe reescribir la prosa de estado');
+ assert.match(txt,/"type":"replace"/);
+ assert.match(txt,/## Cómo solicitar/);
+ assert.match(txt,/Ficha de alta/);
+ assert.match(txt,/"type":"done"/);
+ // Early status delta may appear, but the rewrite path must also emit thinking/format.
+ assert.match(txt,/Redactando la guía del trámite/);
 });
 
 test('catalogKindScoreDelta unit',()=>{
