@@ -502,9 +502,13 @@ function conciseStatusText(text){
    const text=document.createElement('span');text.className='chat-source-text';
    const title=document.createElement('span');title.textContent=source.title;
    const domain=document.createElement('small');
-   domain.textContent=source.origin==='jon-gonzalez'
-    ?'Jon González (@jongonzlz)'
-    :(url.hostname+(source.origin==='web'?' · Búsqueda de Grok':''));
+   if(source.origin==='jon-gonzalez')domain.textContent='Jon González (@jongonzlz)';
+   else{
+    const originNote=source.origin==='web'?' · Búsqueda de Grok'
+     :(source.origin==='pablogguz'||source.attribution==='@pablogguz_')?' · @pablogguz_'
+     :'';
+    domain.textContent=url.hostname+originNote;
+   }
    text.append(title,domain);a.append(img,text);a.href=url.href;
    if(internal)a.addEventListener('click',()=>view.close());
    else{a.target='_blank';a.rel='noopener noreferrer';a.insertAdjacentHTML('beforeend',EXTERNAL_ICON)}
