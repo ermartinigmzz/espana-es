@@ -1,0 +1,165 @@
+/* Chat Liquid Glass — CSS-tier adaptation inspired by
+   https://github.com/pavlonekrasov/liquid-glass-web (frost / SVG-backdrop tier).
+   Vanilla España.es: no React/WebGL. Glass is chrome, not content. */
+
+:root{
+  --lg-blur:18px;
+  --lg-sat:1.28;
+  --lg-edge:color-mix(in srgb,var(--glass-edge) 70%,#ffffff88);
+  --lg-fill:color-mix(in srgb,var(--glass) 88%,#ffffff22);
+  --lg-shadow:0 1px 2px #15233a0a,0 10px 28px -10px #15233a22,inset 0 1px 0 #ffffffcc,inset 0 -1px 0 #ffffff22;
+  --lg-specular:linear-gradient(165deg,#ffffffaa 0%,#ffffff33 28%,transparent 52%);
+  --lg-rim:linear-gradient(180deg,#ffffffd0,#ffffff00 40%,#0000000a 100%);
+}
+html[data-theme=dark]{
+  --lg-edge:color-mix(in srgb,var(--glass-edge) 80%,#ffffff22);
+  --lg-fill:color-mix(in srgb,var(--glass) 90%,#0b0d1088);
+  --lg-shadow:0 1px 2px #0006,0 14px 34px -12px #0008,inset 0 1px 0 #ffffff28,inset 0 -1px 0 #ffffff08;
+  --lg-specular:linear-gradient(165deg,#ffffff44 0%,#ffffff14 30%,transparent 55%);
+  --lg-rim:linear-gradient(180deg,#ffffff40,#ffffff00 42%,#00000055 100%);
+}
+
+/* Subtle field behind chat so glass has something to catch */
+.chat-view{
+  background:
+    radial-gradient(ellipse 110% 70% at 50% -8%,color-mix(in srgb,var(--surface) 55%,#cfd8e4) 0%,transparent 62%),
+    radial-gradient(ellipse 55% 35% at 12% 78%,color-mix(in srgb,#c9a66b 10%,transparent),transparent 60%),
+    radial-gradient(ellipse 70% 40% at 88% 108%,color-mix(in srgb,var(--red) 9%,transparent),transparent 58%),
+    var(--page);
+}
+html[data-theme=dark] .chat-view{
+  background:
+    radial-gradient(ellipse 110% 70% at 50% -8%,#1c2436 0%,transparent 62%),
+    radial-gradient(ellipse 55% 35% at 12% 78%,color-mix(in srgb,#c9a66b 14%,transparent),transparent 60%),
+    radial-gradient(ellipse 70% 40% at 88% 108%,color-mix(in srgb,var(--red) 14%,transparent),transparent 58%),
+    var(--page);
+}
+
+.lg-surface{
+  position:relative;
+  isolation:isolate;
+  border:1px solid var(--lg-edge);
+  background:var(--lg-fill);
+  -webkit-backdrop-filter:blur(var(--lg-blur)) saturate(var(--lg-sat));
+  backdrop-filter:blur(var(--lg-blur)) saturate(var(--lg-sat));
+  box-shadow:var(--lg-shadow);
+  overflow:hidden;
+}
+.lg-surface::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+  z-index:0;
+  background:var(--lg-specular);
+  opacity:.9;
+}
+.lg-surface::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+  z-index:0;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,#fff 35%,transparent);
+  background:var(--lg-rim);
+  opacity:.55;
+  mix-blend-mode:soft-light;
+}
+.lg-surface>*{position:relative;z-index:1}
+
+/* Composer pill */
+.chat-composer.lg-surface{
+  border-radius:28px;
+  background:var(--lg-fill);
+  border-color:var(--lg-edge);
+  box-shadow:var(--lg-shadow);
+  -webkit-backdrop-filter:blur(var(--lg-blur)) saturate(var(--lg-sat));
+  backdrop-filter:blur(var(--lg-blur)) saturate(var(--lg-sat));
+}
+.chat-composer.lg-surface:focus-within{
+  border-color:color-mix(in srgb,var(--red) 32%,var(--lg-edge));
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 12%,transparent),var(--lg-shadow);
+}
+
+/* Fuentes pill + suggestion chips */
+.chat-sources-pill.lg-surface,
+.chat-suggestions button.lg-surface{
+  border-radius:999px;
+  min-height:34px;
+}
+.chat-sources-pill.lg-surface:hover,
+.chat-suggestions button.lg-surface:hover{
+  border-color:color-mix(in srgb,var(--ink) 16%,var(--lg-edge));
+}
+
+/* Meta / actions strip as a soft glass bar */
+.chat-meta.lg-surface{
+  border-radius:16px;
+  padding:8px 10px;
+  border-top:0;
+  gap:10px;
+  overflow:visible;
+}
+.chat-meta.lg-surface::after{opacity:.35}
+.chat-footer .chat-meta{border-top:0;padding-top:8px;margin-top:0}
+
+/* User bubble: light liquid edge, still readable */
+.chat-message.user.lg-surface{
+  background:color-mix(in srgb,var(--surface) 78%,#ffffff55);
+  border-color:color-mix(in srgb,var(--line) 55%,#ffffffaa);
+  box-shadow:0 1px 2px #15233a08,inset 0 1px 0 #ffffffb8;
+  -webkit-backdrop-filter:blur(12px) saturate(1.18);
+  backdrop-filter:blur(12px) saturate(1.18);
+  overflow:visible;
+}
+.chat-message.user.lg-surface::before{opacity:.55}
+.chat-message.user.lg-surface::after{opacity:.3}
+html[data-theme=dark] .chat-message.user.lg-surface{
+  background:color-mix(in srgb,var(--surface) 88%,#ffffff10);
+}
+
+/* Sources panel: quieter glass sheet */
+.chat-sources-panel.lg-surface{
+  border-radius:16px;
+  overflow:auto;
+}
+.chat-sources-panel.lg-surface::before{opacity:.4}
+.chat-sources-panel.lg-surface::after{opacity:.25}
+
+/* Floating home askbar already glassed — align with liquid tokens when present */
+.askbar.lg-surface,
+.global-search.lg-surface{
+  border-radius:60px;
+}
+
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .lg-surface,
+  .chat-composer.lg-surface,
+  .chat-message.user.lg-surface,
+  .chat-meta.lg-surface,
+  .chat-sources-pill.lg-surface,
+  .chat-suggestions button.lg-surface,
+  .chat-sources-panel.lg-surface{
+    background:var(--panel);
+    -webkit-backdrop-filter:none;
+    backdrop-filter:none;
+  }
+  .lg-surface::before,.lg-surface::after{opacity:.25}
+}
+
+@media(prefers-reduced-transparency:reduce){
+  .lg-surface,
+  .chat-composer.lg-surface,
+  .chat-message.user.lg-surface,
+  .chat-meta.lg-surface,
+  .chat-sources-pill.lg-surface,
+  .chat-suggestions button.lg-surface,
+  .chat-sources-panel.lg-surface{
+    background:var(--panel);
+    -webkit-backdrop-filter:none;
+    backdrop-filter:none;
+  }
+  .lg-surface::before,.lg-surface::after{display:none}
+}
