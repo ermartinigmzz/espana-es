@@ -9,6 +9,6 @@
     "build": "node scripts/build.mjs",
     "dev": "node backend/server.mjs",
     "cache:dry-run": "node scripts/cache-dry-run.mjs",
-    "test": "node tests/proposals.mjs && node tests/chat-grok.mjs && node tests/spain-mcp.mjs && node tests/jon-charts.mjs && node tests/pablogguz-links.mjs && node tests/sedes.mjs && node tests/official-search.mjs && node tests/chat-sources.mjs && node tests/response-cache.mjs && node tests/vercel-api.mjs && node --test tests/feedback.mjs tests/election.mjs tests/chat-equivalence.mjs && node tests/election-model.mjs"
+    "test": "node tests/proposals.mjs && node tests/chat-grok.mjs && node tests/spain-mcp.mjs && node tests/jon-charts.mjs && node tests/pablogguz-links.mjs && node tests/sedes.mjs && node tests/official-search.mjs && node tests/search-answer-quality.mjs && node tests/chat-sources.mjs && node tests/response-cache.mjs && node tests/vercel-api.mjs && node --test tests/feedback.mjs tests/election.mjs tests/chat-equivalence.mjs && node tests/election-model.mjs"
   }
 }

@@ -2,6 +2,10 @@
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {dirname,join} from 'node:path';
+import {
+ procedureKind,expandAdminToken,catalogKindScoreDelta,
+ isAltaCatalogTitle,isVolanteCatalogTitle,inventoryOfficialBoost
+} from './search-quality.mjs';
 
 const ROOT=dirname(fileURLToPath(import.meta.url));
 const FETCH_MS=15000;
@@ -152,6 +156,7 @@ function scoreSource(source,queryTokens,raw){
  const name=normalize(source.name);
  if(name.length>3&&raw.includes(name))score+=4;
  if(source.verification==='live_catalog_read_enabled')score+=0.5;
+ score+=inventoryOfficialBoost(source);
  return score;
 }
 
@@ -318,21 +323,18 @@ export function parseMadridTramites(html,base='https://sede.madrid.es'){
  return items.filter(it=>{if(seen.has(it.url))return false;seen.add(it.url);return true});
 }
 
-function expandAdminToken(token){
- if(token.startsWith('empadron')||token.startsWith('padron'))return ['empadron','padron','volante','volant'];
- if(token.startsWith('volante')||token.startsWith('volant'))return ['volante','volant','empadron','padron'];
- return [token];
-}
-
 function catalogStopwords(extra=[]){
  return new Set(['salamanca','barcelona','madrid','tarragona','ayuntamiento','ajuntament','catalogo','sede','tramite','tramites','procedimiento','procedimientos','donde','como','solicitud','solicitar','telematic','telematico','telematics',...extra]);
 }
 
 function searchCatalog(items,question,{extraStop=[]}={}){
  const stop=catalogStopwords(extraStop);
- const qTokens=[...new Set(tokens(question).filter(t=>!stop.has(t)).flatMap(expandAdminToken))];
- const scored=items.map(item=>{
-  const name=normalize(`${item.name||''} ${item.code||''}`);
+ const kind=procedureKind(question);
+ const qTokens=[...new Set(tokens(question).filter(t=>!stop.has(t)).flatMap(t=>expandAdminToken(t,kind)))];
+ const named=items.map(item=>({item,name:normalize(`${item.name||''} ${item.code||''}`)}));
+ const hasAltaAlt=named.some(x=>isAltaCatalogTitle(x.name)&&!isVolanteCatalogTitle(x.name));
+ const hasVolanteAlt=named.some(x=>isVolanteCatalogTitle(x.name));
+ const scored=named.map(({item,name})=>{
   const desc=normalize(stripHtml(item.descriptionExt||item.description||''));
   const nameParts=name.split(/[^a-z0-9]+/);
   let score=0;
@@ -341,6 +343,7 @@ function searchCatalog(items,question,{extraStop=[]}={}){
    else if(t.length>3&&name.includes(t))score+=4;
    else if(desc.split(/[^a-z0-9]+/).includes(t))score+=1;
   }
+  score+=catalogKindScoreDelta(name,kind,{hasAltaAlt,hasVolanteAlt});
   return {item,score};
  }).filter(x=>x.score>=4).sort((a,b)=>b.score-a.score||String(a.item.name).localeCompare(String(b.item.name),'es'));
  if(scored.length)return scored.slice(0,MAX_CATALOG_HITS).map(x=>x.item);
@@ -432,17 +435,28 @@ async function readMadridCatalog(question,fetcher,signal){
  return {ok:true,url,total:items.length,hits,city,logos};
 }
 
-function formatCatalogBlock(result){
+function formatCatalogBlock(result,question=''){
  const {city,url,total,hits}=result;
+ if(!hits?.length){
+  return {
+   text:`### Catálogo de procedimientos · ${city.label}\nFuente pública leída: ${url}\nProcedimientos indexados: ${total}. Sin coincidencia fiable para esta consulta — no inventes un trámite a partir del listado; pide municipio/tipo de documento o usa búsqueda en vivo sobre la sede.\nCatálogo: ${url}`,
+   sources:[{title:`Catálogo · ${city.label}`,url}],
+   logos:result.logos||[city.favicon],
+   weakHit:true
+  };
+ }
+ const kind=procedureKind(question);
  const lines=hits.map(h=>{
   const link=city.detail?city.detail(h.dboid):(h.url||url);
   const desc=clip(stripHtml(h.descriptionExt||h.description||''),180);
   return `- ${h.name}${h.code?` (código ${h.code})`:''}\n  ${link}${desc?`\n  ${desc}`:''}`;
  });
+ const kindNote=kind&&kind!=='generic'?`\nIntención de trámite: ${kind}. Prioriza la ficha que coincida; no mezcles alta, volante/certificado ni Registro General.`:''
  return {
-  text:`### Catálogo de procedimientos · ${city.label}\nFuente pública leída con timeout: ${url}\nProcedimientos indexados en la página: ${total}. Coincidencias o muestra:\n`+lines.join('\n'),
-  sources:hits.map(h=>({title:`${city.label.split(' ').pop()} · ${h.name}`,url:city.detail?city.detail(h.dboid):(h.url||url)})),
-  logos:result.logos||[city.favicon]
+  text:`### Catálogo de procedimientos · ${city.label}\nFuente pública leída con timeout: ${url}\nProcedimientos indexados en la página: ${total}. Coincidencias priorizadas:${kindNote}\n`+lines.join('\n'),
+  sources:hits.map(h=>({title:`${city.label.split(' ').pop()} · ${h.name}`,url:city.detail?city.detail(h.dboid):(h.url||url),origin:'sedes'})),
+  logos:result.logos||[city.favicon],
+  weakHit:false
  };
 }
 
@@ -537,7 +551,7 @@ export async function gatherSedesContext(question,fetcher=fetch,signal){
   const catalog=await catalogReaders[cityId]();
   if(catalog.ok){
    liveRead=liveRead||catalog.hits.length>0;
-   const block=formatCatalogBlock(catalog);
+   const block=formatCatalogBlock(catalog,question);
    parts.push(block.text);
    sources.push(...block.sources);
    logos.push(...(block.logos||[]));
@@ -587,7 +601,7 @@ export async function gatherSedesContext(question,fetcher=fetch,signal){
  return {text:parts.join('\n\n')+disclaimer,sources:unique.slice(0,12),logos:uniqueLogos,liveRead,knownService};
 }
 
-export {loadInventory,matchInventory,wantsSedes,wantsOager,CITY_CATALOGS,isStaErrorPage};
+export {loadInventory,matchInventory,wantsSedes,wantsOager,CITY_CATALOGS,isStaErrorPage,searchCatalog,formatCatalogBlock};
 
 // Nomenclátor INE: identidad territorial sin fabricar dominios municipales.
 const municipalIndex=new WeakMap();
