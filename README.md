@@ -60,9 +60,10 @@ En `.cursor/mcp.json` y `.vscode/mcp.json`:
 - **A dónde van mis impuestos** (`adonde-van-mis-impuestos`): `https://adonde-van-mis-impuestos.vercel.app/api/mcp` — impuestos, gasto, IPC, salarios, presupuestos municipales; el chat lo consulta por HTTP
 - **INE oficial** (`es-ine`, stdio): `uvx --with 'mcp>=1.6,<1.12' --with 'pydantic<2.12' --from ine-mcp ine_mcp` (requiere [uv](https://docs.astral.sh/uv/)). Clave distinta de Reforma `ine`. En producción el chat sigue usando Reforma `/ine` (HTTP); Desktop Cursor usa `es-ine` vía uvx
 - **DGT** (`dgt`, stdio): `uvx --with 'mcp>=1.6,<1.12' --with 'pydantic<2.12' --from 'dgt-cli[mcp]' dgt mcp`. En producción el chat sigue usando Reforma `/trafico` para incidencias HTTP
+- **Renfe CLI** (`renfe-cli`, stdio Desktop): wrapper local `scripts/renfe-mcp.mjs` sobre [luisgonzaleznf/renfe-cli](https://github.com/luisgonzaleznf/renfe-cli) (CLI JSON-first; **no** trae MCP ni URL remota). Instala el binario con `uv tool install git+https://github.com/luisgonzaleznf/renfe-cli` (o `RENFE_BIN`; el shim puede caer a `uvx --from git+… renfe`). Clave distinta de Reforma `renfe`. Herramientas de solo lectura: `stations`, `search`, `delays`, `status`. En producción el chat **sigue** usando Reforma `/renfe` (retrasos HTTP); no conviene llamar al CLI desde Vercel/serverless
 - **SpainOS**: no hay MCP (`/mcp` 404) y los términos impiden usar `/api` desde fuera. Logo en `public/assets/spainos.png` para uso futuro. Citación solo vía https://spainos.com/llms.txt hasta que publiquen MCP o den acceso (info@spainos.com)
 
-Logotipos en `public/assets/`: `como-va-espana.png`, `adonde-van-mis-impuestos.png`, `es-ine.png`, `dgt.png`, `spainos.png`. En Cursor Desktop, recarga MCP tras abrir el repo.
+Logotipos en `public/assets/`: `como-va-espana.png`, `adonde-van-mis-impuestos.png`, `es-ine.png`, `dgt.png`, `renfe-cli.png`, `spainos.png`. En Cursor Desktop, recarga MCP tras abrir el repo.
 
 ## Despliegue en Vercel
 
