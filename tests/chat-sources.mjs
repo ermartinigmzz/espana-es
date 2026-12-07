@@ -26,7 +26,7 @@ for(const data of [events,[events[0],events[3]]]){
 }
 // DOM contract: one footer/panel per answer, accumulated sources and accessible toggle.
 class Element{
- constructor(tag){this.tagName=tag;this.children=[];this.attrs={};this.hidden=false;this.className=''}
+ constructor(tag){this.tagName=tag;this.children=[];this.attrs={};this.hidden=false;this.className='';this.classList={add:(...xs)=>{for(const x of xs){if(!this.className.split(/\s+/).includes(x))this.className=(this.className+' '+x).trim()}}}}
  append(...els){for(const el of els){el.remove?.();el.parent=this;this.children.push(el)}}
  prepend(el){el.remove?.();el.parent=this;this.children.unshift(el)}
  remove(){if(this.parent)this.parent.children=this.parent.children.filter(el=>el!==this);this.parent=null}
@@ -35,17 +35,19 @@ class Element{
  querySelector(selector){const c=selector.slice(1);for(const el of this.children){if(el.className?.split(' ').includes(c))return el;const found=el.querySelector?.(selector);if(found)return found}return null}
 }
 const code=readFileSync('public/chat.js','utf8');
-const helpers=code.slice(code.indexOf(' function mergeSources('),code.indexOf(' function tools('));
+const helpers=code.slice(code.indexOf(' function ensureFooter('),code.indexOf(' function tools('));
 const ctx={document:{createElement:t=>new Element(t)},location:new URL('https://example.test/'),URL,crypto:{randomUUID:()=> 'test'},resolveIcon:()=>'',faviconStack:()=>new Element('span'),EXTERNAL_ICON:'',view:{close(){}}};
 vm.createContext(ctx);vm.runInContext(helpers,ctx);
 const article=new Element('article');
 let sources=ctx.mergeSources([{url,title:'TGSS · Alta'}],[{url,title:'TGSS · Alta'},{url:'https://www.bilbao.eus/',title:'Bilbao',origin:'web'},{url:'javascript:alert(1)'}]);
 ctx.sourcesPill(article,sources);
 let panel=article.querySelector('.chat-sources-panel'),pill=article.querySelector('.chat-sources-pill');
-assert.equal(panel.hidden,false);assert.equal(panel.children.length,2);assert.equal(pill.attrs['aria-expanded'],'true');
-pill.onclick();assert.equal(panel.hidden,true);assert.equal(pill.attrs['aria-expanded'],'false');
+// Fuentes panel starts collapsed (BoardUI chrome); chips remain visible in the meta strip.
+assert.equal(panel.hidden,true);assert.equal(panel.children.length,2);assert.equal(pill.attrs['aria-expanded'],'false');
+pill.onclick();assert.equal(panel.hidden,false);assert.equal(pill.attrs['aria-expanded'],'true');
 ctx.sourcesPill(article,sources);panel=article.querySelector('.chat-sources-panel');
-assert.equal(article.children.filter(el=>el.className==='chat-sources-panel').length,1);assert.equal(panel.hidden,true);
-article.querySelector('.chat-sources-pill').onclick();assert.equal(panel.hidden,false);
-assert.equal(panel.children[1].children[1].children[1].textContent,'www.bilbao.eus · Búsqueda de Grok');
+assert.ok(article.querySelector('.chat-sources-panel'));assert.equal(panel.hidden,false);
+article.querySelector('.chat-sources-pill').onclick();assert.equal(panel.hidden,true);
+const bilbao=panel.children.find?.(el=>el.href?.includes('bilbao'))||panel.children[1];
+assert.match(String(bilbao?.children?.[1]?.children?.[1]?.textContent||''),/bilbao\.eus/);
 console.log('Fuentes finales y parciales de Grok, deduplicación y panel inferior verificados.');

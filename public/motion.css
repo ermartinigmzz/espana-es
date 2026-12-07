@@ -180,3 +180,12 @@
   .askbar.floating-enter,.askbar.floating.floating-ready{opacity:1;filter:none;transform:translateX(-50%)}
   .fingerprint .scan-beam,.fingerprint .check-mark{display:none}
 }
+
+/* Attachment chips */
+.chat-attach-chip{animation:chat-chip-in .28s var(--ease) both}
+.chat-user-files>*{animation:chat-chip-in .3s var(--ease) both}
+.chat-user-files>*:nth-child(2){animation-delay:.04s}
+.chat-user-files>*:nth-child(3){animation-delay:.08s}
+@media(prefers-reduced-motion:reduce){
+  .chat-attach-chip,.chat-user-files>*{animation:none}
+}
