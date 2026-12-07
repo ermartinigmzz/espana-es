@@ -13,7 +13,7 @@ let searched=0;
 for(const q of ['Como se da d alta en la seg. social a un trabajador','Empadronamiento en Bilbao','Solicitud de licencia de obras en un municipio desconocido']){
  const res=await handleChat(new Request('https://test.example/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'user',content:q}]})}),{XAI_API_KEY:'test'},async(url,opt)=>{
   if(!url.includes('api.x.ai'))return new Response(bilbaoHtml);
-  assert.equal(url,'https://api.x.ai/v1/responses');const body=JSON.parse(opt.body);assert.equal(body.tools[0].type,'web_search');assert.equal(body.store,false);assert.match(body.input[0].content,/procedimiento concreto/);searched++;
+  assert.equal(url,'https://api.x.ai/v1/responses');const body=JSON.parse(opt.body);assert.equal(body.tools[0].type,'web_search');assert.equal(body.store,false);assert.match(body.input[0].content,/procedimiento concreto/);assert.match(body.input[0].content,/Plan de búsqueda en vivo/);assert.match(body.input[0].content,/## Pasos/);searched++;
   return new Response('data: '+JSON.stringify({type:'response.output_text.delta',delta:'Pasos y fuente oficial.'})+'\n\ndata: '+JSON.stringify({type:'response.completed'})+'\n\n');
  });const txt=await res.text();assert.match(txt,/"type":"done"/);assert.doesNotMatch(txt,/"type":"error"/);
 }

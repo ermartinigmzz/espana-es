@@ -1,0 +1,165 @@
+/**
+ * Fixtures: common trámites + negative / weak-hit cases for search + answer quality.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+ procedureKind,buildLiveSearchPlan,liveSearchAddon,answerStructureAddon,
+ rankOfficialWebSources,expandAdminToken,catalogKindScoreDelta,
+ isAltaCatalogTitle,isVolanteCatalogTitle
+} from '../backend/search-quality.mjs';
+import {searchCatalog,parseStaCatalog} from '../backend/sedes.mjs';
+import {handleChat,buildQueryProfile,isAdministrativeProcedure} from '../backend/chat.mjs';
+
+const STA_FIXTURE=`<!DOCTYPE html><html><body><script>
+var dataset_CATSERV = [
+ {"dboid":"alta1","code":"0302","name":"Alta en el Padrón Municipal de Habitantes","descriptionExt":"<div>Inscripción</div>","presential":true},
+ {"dboid":"vol1","code":"0312","name":"Volante o/y certificado de empadronamiento","descriptionExt":"<div>Volante</div>","presential":true},
+ {"dboid":"reg1","code":"0400","name":"Aportación o entrega de documentación en el Registro General","descriptionExt":"<div>Registro</div>","presential":true},
+ {"dboid":"obr1","code":"0200","name":"Licencia de obras menores","descriptionExt":"<div>Obras</div>","presential":false}
+];
+</script></body></html>`;
+
+test('procedureKind: trámites comunes',()=>{
+ assert.equal(procedureKind('¿Cómo renuevo el DNI?'),'dni');
+ assert.equal(procedureKind('Cita previa AEAT Agencia Tributaria'),'aeat_cita');
+ assert.equal(procedureKind('Cómo dar de alta a un trabajador en la Seguridad Social'),'seg_social_alta');
+ assert.equal(procedureKind('Renovar la TIE en extranjería'),'tie');
+ assert.equal(procedureKind('Licencia de obras en el ayuntamiento'),'licencia');
+ assert.equal(procedureKind('procedimiento de empadronamiento en Bilbao'),'alta_padron');
+ assert.equal(procedureKind('volante de empadronamiento Madrid'),'volante_padron');
+ assert.equal(procedureKind('Presentar un escrito en el Registro General'),'registro');
+});
+
+test('buildLiveSearchPlan: queries + municipio aclaratorio',()=>{
+ const dni=buildLiveSearchPlan('Renovar DNI');
+ assert.equal(dni.kind,'dni');
+ assert.ok(dni.queries.some(q=>/citapreviadnie|DNI/i.test(q)));
+ assert.ok(dni.preferredHosts.includes('citapreviadnie.es'));
+ assert.equal(dni.needsMunicipality,false);
+
+ const padron=buildLiveSearchPlan('Cómo empadronarme');
+ assert.equal(padron.kind,'alta_padron');
+ assert.equal(padron.needsMunicipality,true);
+ assert.match(padron.clarifyingQuestion,/municipio/i);
+
+ const bilbao=buildLiveSearchPlan('Empadronamiento en Bilbao');
+ assert.equal(bilbao.needsMunicipality,false);
+ assert.ok(bilbao.queries[0].toLowerCase().includes('bilbao'));
+});
+
+test('catalog ranking: alta antes que volante; registro no gana padrón',()=>{
+ const items=parseStaCatalog(STA_FIXTURE);
+ assert.equal(items.length,4);
+
+ const altaHits=searchCatalog(items,'procedimiento de empadronamiento / alta en el padrón');
+ assert.ok(altaHits.length>=1);
+ assert.match(altaHits[0].name,/Alta en el Padrón/i);
+ assert.ok(!isVolanteCatalogTitle(altaHits[0].name));
+
+ const volanteHits=searchCatalog(items,'volante de empadronamiento');
+ assert.ok(volanteHits.length>=1);
+ assert.ok(isVolanteCatalogTitle(volanteHits[0].name));
+
+ const regHits=searchCatalog(items,'presentar escrito Registro General aportación documentación');
+ assert.ok(regHits.length>=1);
+ assert.match(regHits[0].name,/Registro General/i);
+});
+
+test('expandAdminToken already no conflates padron→volante for alta',()=>{
+ assert.deepEqual(expandAdminToken('padron','alta_padron'),['empadron','padron','alta','inscripcion','habitantes']);
+ assert.ok(!expandAdminToken('padron','alta_padron').includes('volante'));
+ assert.ok(expandAdminToken('padron','volante_padron').includes('volante'));
+});
+
+test('rankOfficialWebSources: sede/gob before foros',()=>{
+ const ranked=rankOfficialWebSources([
+  {title:'Foro',url:'https://www.forocoches.com/padron',origin:'web'},
+  {title:'Wiki',url:'https://es.wikipedia.org/wiki/Padron',origin:'web'},
+  {title:'STA',url:'https://www.aytosalamanca.gob.es/sta/CarpetaPublic/?APP_CODE=STA&PAGE_CODE=CATALOGO&DETALLE=1',origin:'web'},
+  {title:'AEAT',url:'https://sede.agenciatributaria.gob.es/cita',origin:'web'}
+ ],{preferredHosts:['sede.agenciatributaria.gob.es']});
+ assert.equal(ranked[0].title,'AEAT');
+ assert.ok(ranked.some(s=>s.title==='STA'));
+ assert.ok(!ranked.some(s=>/Foro|Wiki/.test(s.title)));
+});
+
+test('answer + search addons exigen pasos y no-good-hit',()=>{
+ const plan=buildLiveSearchPlan('cita previa AEAT');
+ const search=liveSearchAddon(plan);
+ const answer=answerStructureAddon();
+ assert.match(search,/Plan de búsqueda en vivo/);
+ assert.match(search,/no hay ficha oficial usable/i);
+ assert.match(search,/suplemento/i);
+ assert.match(answer,/## Pasos/);
+ assert.match(answer,/## Requisitos/);
+ assert.match(answer,/## Enlace oficial/);
+ assert.match(answer,/evidencia es débil/i);
+});
+
+test('query profile: DNI / AEAT / TGSS intents',()=>{
+ assert.equal(buildQueryProfile('¿Cómo renuevo el DNI?').intent.dniRenewal,true);
+ assert.equal(buildQueryProfile('Cita previa en la Agencia Tributaria').intent.aeatCita,true);
+ assert.equal(buildQueryProfile('Alta de un trabajador en la Seguridad Social').intent.segSocialAlta,true);
+ assert.equal(buildQueryProfile('¿Qué propone CASA47?').procedureKind,null);
+});
+
+test('negative: licencia en municipio desconocido fuerza búsqueda y plan débil-honesto',async()=>{
+ assert.ok(isAdministrativeProcedure('Solicitud de licencia de obras en un municipio desconocido'));
+ let body=null;
+ const res=await handleChat(new Request('https://test.example/api/chat',{
+  method:'POST',
+  headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({messages:[{role:'user',content:'Solicitud de licencia de obras en un municipio desconocido'}]})
+ }),{XAI_API_KEY:'test'},async(url,opt)=>{
+  if(!String(url).includes('api.x.ai'))return new Response('<html></html>');
+  body=JSON.parse(opt.body);
+  assert.equal(body.tools[0].type,'web_search');
+  const system=body.input[0].content;
+  assert.match(system,/Plan de búsqueda en vivo/);
+  assert.match(system,/municipio/i);
+  assert.match(system,/## Pasos/);
+  return new Response('data: '+JSON.stringify({type:'response.output_text.delta',delta:'## Pasos\n- Indica el municipio.\n\n'})+'\n\ndata: '+JSON.stringify({type:'response.completed'})+'\n\n');
+ });
+ const txt=await res.text();
+ assert.match(txt,/"type":"done"/);
+ assert.ok(body,'debió llamar a Grok con web_search');
+});
+
+test('DNI live search plan in Grok system',async()=>{
+ let system='';
+ const res=await handleChat(new Request('https://test.example/api/chat',{
+  method:'POST',
+  headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({messages:[{role:'user',content:'¿Cómo renuevo el DNI?'}]})
+ }),{XAI_API_KEY:'test'},async(url,opt)=>{
+  if(!String(url).includes('api.x.ai'))return new Response('ok');
+  system=JSON.parse(opt.body).input[0].content;
+  assert.match(system,/citapreviadnie|DNI/i);
+  assert.match(system,/## Enlace oficial/);
+  return new Response('data: '+JSON.stringify({type:'response.output_text.delta',delta:'Renueva el DNI con cita previa.\n\n'})+'\n\ndata: '+JSON.stringify({
+   type:'response.output_text.done'
+  })+'\n\ndata: '+JSON.stringify({
+   type:'response.completed',
+   response:{citations:[{url:'https://www.citapreviadnie.es/',title:'Cita DNI'},{url:'https://es.wikipedia.org/wiki/DNI',title:'Wiki'}]}
+  })+'\n\n');
+ });
+ const txt=await res.text();
+ assert.match(txt,/"type":"done"/);
+ assert.match(txt,/citapreviadnie\.es/);
+ // Weak wiki host should be demoted / dropped from ranked sources panel when mixed with official.
+ const sourcesEvents=[...txt.matchAll(/"type":"sources"[^\n]*/g)].map(m=>m[0]);
+ assert.ok(sourcesEvents.length>=1);
+ const last=sourcesEvents.at(-1);
+ assert.match(last,/citapreviadnie\.es/);
+ assert.doesNotMatch(last,/wikipedia\.org/);
+ assert.match(system,/renovación \/ cita DNI|kind=dni/);
+});
+
+test('catalogKindScoreDelta unit',()=>{
+ assert.ok(catalogKindScoreDelta('Alta en el Padrón Municipal','alta_padron',{hasAltaAlt:true,hasVolanteAlt:true})>0);
+ assert.ok(catalogKindScoreDelta('Volante o/y certificado','alta_padron',{hasAltaAlt:true,hasVolanteAlt:true})<0);
+ assert.ok(isAltaCatalogTitle('Alta en el Padrón Municipal de Habitantes'));
+});
+
+console.log('Search + answer quality fixtures OK.');
