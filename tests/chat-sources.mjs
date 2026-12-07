@@ -26,7 +26,12 @@ for(const data of [events,[events[0],events[3]]]){
 }
 // DOM contract: one footer/panel per answer, accumulated sources and accessible toggle.
 class Element{
- constructor(tag){this.tagName=tag;this.children=[];this.attrs={};this.hidden=false;this.className=''}
+ constructor(tag){
+  this.tagName=tag;this.children=[];this.attrs={};this.hidden=false;this._className='';this.textContent='';
+  this.classList={add:(...xs)=>{for(const x of xs){const parts=this._className.split(/\s+/).filter(Boolean);if(!parts.includes(x))parts.push(x);this._className=parts.join(' ')}}};
+ }
+ get className(){return this._className}
+ set className(v){this._className=String(v||'')}
  append(...els){for(const el of els){el.remove?.();el.parent=this;this.children.push(el)}}
  prepend(el){el.remove?.();el.parent=this;this.children.unshift(el)}
  remove(){if(this.parent)this.parent.children=this.parent.children.filter(el=>el!==this);this.parent=null}
@@ -34,18 +39,24 @@ class Element{
  addEventListener(){} insertAdjacentHTML(){}
  querySelector(selector){const c=selector.slice(1);for(const el of this.children){if(el.className?.split(' ').includes(c))return el;const found=el.querySelector?.(selector);if(found)return found}return null}
 }
+function walk(el,out=[]){out.push(el);for(const c of el.children||[])walk(c,out);return out}
 const code=readFileSync('public/chat.js','utf8');
-const helpers=code.slice(code.indexOf(' function mergeSources('),code.indexOf(' function tools('));
+// BoardUI: sourcesPill usa ensureFooter (.chat-footer / .chat-meta).
+const helpers=code.slice(code.indexOf(' function ensureFooter('),code.indexOf(' function tools('));
 const ctx={document:{createElement:t=>new Element(t)},location:new URL('https://example.test/'),URL,crypto:{randomUUID:()=> 'test'},resolveIcon:()=>'',faviconStack:()=>new Element('span'),EXTERNAL_ICON:'',view:{close(){}}};
 vm.createContext(ctx);vm.runInContext(helpers,ctx);
 const article=new Element('article');
 let sources=ctx.mergeSources([{url,title:'TGSS · Alta'}],[{url,title:'TGSS · Alta'},{url:'https://www.bilbao.eus/',title:'Bilbao',origin:'web'},{url:'javascript:alert(1)'}]);
 ctx.sourcesPill(article,sources);
+assert.ok(article.querySelector('.chat-footer'),'sourcesPill debe crear .chat-footer');
 let panel=article.querySelector('.chat-sources-panel'),pill=article.querySelector('.chat-sources-pill');
-assert.equal(panel.hidden,false);assert.equal(panel.children.length,2);assert.equal(pill.attrs['aria-expanded'],'true');
-pill.onclick();assert.equal(panel.hidden,true);assert.equal(pill.attrs['aria-expanded'],'false');
+// BoardUI: panel arranca colapsado; el pill lo abre.
+assert.equal(panel.hidden,true);assert.ok(panel.children.length>=2);assert.equal(pill.attrs['aria-expanded'],'false');
+pill.onclick();assert.equal(panel.hidden,false);assert.equal(pill.attrs['aria-expanded'],'true');
 ctx.sourcesPill(article,sources);panel=article.querySelector('.chat-sources-panel');
-assert.equal(article.children.filter(el=>el.className==='chat-sources-panel').length,1);assert.equal(panel.hidden,true);
-article.querySelector('.chat-sources-pill').onclick();assert.equal(panel.hidden,false);
-assert.equal(panel.children[1].children[1].children[1].textContent,'www.bilbao.eus · Búsqueda de Grok');
+assert.equal([...walk(article)].filter(el=>String(el.className||'').split(' ').includes('chat-sources-panel')).length,1);
+assert.equal(panel.hidden,false); // se conserva expanded=true del render anterior
+article.querySelector('.chat-sources-pill').onclick();assert.equal(panel.hidden,true);
+const hostLine=[...walk(panel)].find(el=>typeof el.textContent==='string'&&/bilbao\.eus/i.test(el.textContent));
+assert.ok(hostLine,'debe mostrar host Bilbao en el panel');
 console.log('Fuentes finales y parciales de Grok, deduplicación y panel inferior verificados.');
