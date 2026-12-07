@@ -290,16 +290,16 @@ Ampliación obligatoria (catálogo/ficha primaria falló o la respuesta quedó v
 ${links?`5) Empieza por estas URLs:\n${links}`:''}`;
 }
 
-/** Compact answer-structure rules appended for trámites. */
+/** Compact answer-structure rules appended for trámites (guide UI, not status prose). */
 export function answerStructureAddon(){
  return `
-Formato de trámite (máx. ~12-18 líneas útiles):
-1) Una frase de respuesta directa (qué trámite es y quién lo gestiona).
-2) ## Pasos — 3 a 6 viñetas accionables (obligatorio si hay búsqueda en vivo; no dejes la sección vacía).
-3) ## Requisitos — documentados en fuentes oficiales; si un detalle no aparece, indica «confirmar en la ficha» pero lista al menos identidad/vivienda/canales habituales cuando la ficha o guía los cite.
-4) ## Enlace oficial — 1 o 2 markdown links a la ficha/guía concreta (https completo), no al índice genérico de trámites. Sin sección «Fuentes».
-5) Prohibido: preámbulos («Voy a…», «En España es habitual…»), disclaimers largos, mezclar propuestas del programa con el trámite oficial, y plantillas vacías tipo «No los detallo / no hay ficha usable».
-6) Si solo falta el municipio: una pregunta aclaratoria. Si el municipio ya está (p. ej. Madrid), sigue buscando en su sede hasta poder dar pasos.`;
+Formato guía de trámite (obligatorio — estilo ficha limpia, no estado de búsqueda):
+1) UNA frase inicial con negrita en el dato clave y, si hay URL, enlace markdown inline [texto](https://…). Nunca uses esa frase para narrar la búsqueda.
+2) Después, 2–4 secciones ## con títulos cortos (p. ej. ## Cómo solicitar, ## Requisitos / ## Pasos, ## Tipos / canales, ## Enlace oficial).
+3) Bajo cada ##: viñetas "- " (3–6). Empieza muchas con **Etiqueta:** y añade enlaces markdown en la misma viñeta o en una subviñeta indentada "  - [Texto del enlace](https://…)".
+4) ## Enlace oficial — 1 o 2 links markdown a la ficha/guía concreta (https completo), no al índice genérico. Sin sección «Fuentes».
+5) Prohibido como respuesta final: «Compruebo…», «Voy a consultar/comprobar/buscar…», «antes de indicarte…», «estoy verificando…», plantillas vacías («No los detallo / no hay ficha usable»), o cualquier frase de estado sin ## ni viñetas.
+6) Si solo falta el municipio: una pregunta. Si el municipio ya está, sigue buscando en su sede hasta poder dar pasos verificados.`;
 }
 
 /** Detect the empty «no ficha» template the user rejected. */
@@ -313,6 +313,33 @@ export function looksLikeEmptyFichaAnswer(text){
   ||(/requisitos/.test(t)&&/no constan en la informacion verificada/.test(t));
  const genericPortalOnly=/tramites del ayuntamiento/.test(t)&&!/vgnextoid=|detalle=|guia|asistente|pdf/.test(t);
  return deniesFicha&&(emptyPasos||emptyReq||genericPortalOnly);
+}
+
+/**
+ * True when the model (or cache) left a "checking…" status line instead of a guide.
+ * Used to block cache + force a rewrite so streaming status never becomes the final body.
+ */
+export function looksLikeStatusAnswer(text){
+ const raw=String(text||'').trim();
+ if(!raw)return true;
+ if(/^#{1,3}\s+\S+/m.test(raw))return false;
+ if(/^[-•*]\s+\S+/m.test(raw))return false;
+ if(/^\d+\.\s+\S+/m.test(raw))return false;
+ const compact=raw.replace(/\s+/g,' ').trim();
+ const statusVerb=/\b(compruebo|comprobando|verifico|verificando|consultando|buscando|redactando|estoy (comprobando|verificando|consultando|buscando)|voy a (consultar|comprobar|buscar|verificar|revisar)|antes de (indicarte|explicarte|decirte|dar(te)?|mostrar(te)?)|ficha oficial antes)\b/i;
+ if(statusVerb.test(compact)&&compact.length<520)return true;
+ if(compact.length<320&&!/\[.+\]\(https?:\/\//i.test(raw)&&!/https?:\/\//i.test(raw)){
+  if(/\b(tr[aá]mite|padr[oó]n|requisitos?|pasos?|ayuntamiento|sede)\b/i.test(compact)&&statusVerb.test(compact))return true;
+ }
+ return false;
+}
+
+/** True when a trámite answer has the minimum guide skeleton (heading or bullets + substance). */
+export function hasGuideSkeleton(text){
+ const raw=String(text||'').trim();
+ if(raw.length<80)return false;
+ if(looksLikeStatusAnswer(raw))return false;
+ return /^#{1,3}\s+\S+/m.test(raw)||(/^[-•*]\s+\S+/m.test(raw)&&/\[.+\]\(https?:\/\//i.test(raw));
 }
 
 export function isOfficialHost(url){

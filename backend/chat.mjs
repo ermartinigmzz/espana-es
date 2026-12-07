@@ -9,7 +9,7 @@ import {cacheAgeLabel,isCacheableAnswer,lookupCachedResponse,upsertCachedRespons
 import {getLatestElectionData} from './election.mjs';
 import {
  buildLiveSearchPlan,liveSearchAddon,answerStructureAddon,broadenSearchAddon,
- rankOfficialWebSources,procedureKind,looksLikeEmptyFichaAnswer
+ rankOfficialWebSources,procedureKind,looksLikeStatusAnswer,looksLikeEmptyFichaAnswer
 } from './search-quality.mjs';
 import {
  ATTACH_LIMITS,
@@ -57,10 +57,10 @@ Prioriza, en este orden:
 4) gráfico de Jon González (@jongonzlz), enlace de @pablogguz_ o @GobiernoAlerta solo como apoyo exploratorio — nunca como sustituto de la ficha oficial del trámite ni de comunicados en sedes;
 5) una aclaración honesta si no hay evidencia oficial usable.
 
-Formato de respuesta (obligatorio, estilo america.gov):
-1) Contesta en la primera frase. Prohibido empezar por «Voy a consultar», «Voy a comprobar», «En España…», «Es importante señalar…» o narrar la búsqueda.
-2) Para trámites usa exactamente: respuesta directa → ## Pasos → ## Requisitos → ## Enlace oficial (1–2 links markdown https). Sin sección «Fuentes».
-3) Encabezados cortos, viñetas, párrafos de una o dos frases. Objetivo: escaneable en móvil.
+Formato de respuesta (obligatorio — guía limpia tipo ficha, NO prosa de estado):
+1) Contesta en la primera frase con el dato útil. Puedes usar **negrita** y enlaces markdown inline. Prohibido empezar o cerrar con «Voy a consultar/comprobar», «Compruebo la ficha…», «antes de indicarte…», «En España…» o narrar la búsqueda.
+2) Para trámites la respuesta FINAL debe ser una guía: frase inicial → ## secciones (p. ej. Cómo solicitar / Requisitos / Enlace oficial) → viñetas "- " con **Etiqueta:** y enlaces [texto](https://…). Sin sección «Fuentes».
+3) Nunca dejes como cuerpo final una sola línea de estado («estoy comprobando…»). Si aún buscas, sigue hasta publicar la guía; el estado lo muestra la UI aparte.
 4) Distingue «propuesta del programa» de «dato oficial vigente».
 5) Los enlaces van en markdown [título claro](https://url-completa). Nunca URLs peladas ni bloques de código.
 
@@ -466,6 +466,59 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
     controller.close();
     return;
    }
+   // Status prose ("Compruebo la ficha…") must never ship as the final trámite body.
+   if(needsSearch&&looksLikeStatusAnswer(answerText)){
+    console.error(JSON.stringify({event:'xai_status_shaped_answer',len:answerText.length}));
+    emit({type:'thinking',step:'format',text:'Redactando la guía del trámite…'});
+    const rewriteSystem=system+`\n\nReescritura obligatoria: el borrador anterior era solo estado de búsqueda. Entrega YA la guía completa (frase inicial + ## secciones + viñetas + enlaces markdown). Prohibido «Compruebo…», «Voy a consultar…» o narrar la búsqueda.`;
+    const rewriteInput=[
+     {role:'system',content:rewriteSystem},
+     ...messages.map(m=>({role:m.role,content:m.content})),
+     {role:'assistant',content:answerText},
+     {role:'user',content:'Reescribe la respuesta completa como guía de trámite con ## secciones y viñetas. No digas que vas a comprobar nada; publica los pasos y requisitos con enlaces oficiales.'}
+    ];
+    try{
+     upstream=await openGrokStream({fetcher,needsSearch:true,model,env,key,input:rewriteInput,signal,emit});
+     const readerR=upstream.body.getReader();
+     const decoderR=new TextDecoder();
+     let pendingR='',rewritten='',gotRewrite=false;
+     while(true){
+      const {done,value}=await readerR.read();
+      pendingR+=done?decoderR.decode()+'\n':decoderR.decode(value,{stream:true});
+      let pos;
+      while((pos=pendingR.indexOf('\n'))>=0){
+       const line=pendingR.slice(0,pos).trim();pendingR=pendingR.slice(pos+1);
+       if(!line||line==='data: [DONE]')continue;
+       const payload=line.startsWith('data:')?line.slice(5).trim():line;
+       if(!payload||payload==='[DONE]')continue;
+       let event;try{event=JSON.parse(payload)}catch{continue}
+       for(const source of collectGrokSources(event))webSources.set(source.url,source);
+       const delta=event.type==='response.output_text.delta'?event.delta:event.choices?.[0]?.delta?.content;
+       if(typeof delta==='string'&&delta){
+        if(!gotRewrite){emit({type:'replace',text:''});gotRewrite=true;rewritten=''}
+        rewritten+=delta;emit({type:'delta',text:delta});
+       }
+      }
+      if(done)break;
+     }
+     if(gotRewrite&&rewritten.trim()&&!looksLikeStatusAnswer(rewritten)){
+      answerText=rewritten;
+      receivedText=true;
+     }else if(looksLikeStatusAnswer(answerText)){
+      // Drop status prose from the client body; keep an honest guide stub.
+      const fallback='No tengo aún una ficha oficial completa para este trámite.\n\n## Enlace oficial\n- Confirma el procedimiento en la sede electrónica competente del municipio u organismo.\n\n¿En qué municipio o tipo de documento lo necesitas exactamente?\n\n';
+      emit({type:'replace',text:fallback});
+      answerText=fallback;
+     }
+    }catch(errRewrite){
+     console.error(JSON.stringify({event:'xai_guide_rewrite_failed',name:errRewrite?.name,message:String(errRewrite?.message||'').slice(0,160)}));
+     if(looksLikeStatusAnswer(answerText)){
+      const fallback='No he podido completar la guía del trámite en este intento. Vuelve a preguntar y seguiré buscando en la ficha oficial.\n\n';
+      emit({type:'replace',text:fallback});
+      answerText=fallback;
+     }
+    }
+   }
    if(needsSearch&&!completed&&!sawFinish){
     console.error(JSON.stringify({event:'xai_search_incomplete_but_usable'}));
    }
@@ -504,7 +557,7 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
     }
     // Si el rewrite sigue vacío, no inventar: pedir reintento (mejor que plantilla «no ficha»).
     if(!receivedText||looksLikeEmptyFichaAnswer(answerText)){
-     answerText='Estoy ampliando la búsqueda en la sede oficial para darte pasos y requisitos concretos. Vuelve a preguntar en unos segundos si no aparece la guía completa.\n\n';
+     answerText='Aún no tengo una ficha oficial completa para este trámite.\n\n## Enlace oficial\n- Confirma el procedimiento en la sede electrónica competente.\n\nVuelve a preguntar en unos segundos si quieres que reintente la guía con pasos y requisitos.\n\n';
      emit({type:'replace'});
      emit({type:'delta',text:answerText});
     }
@@ -516,8 +569,14 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
    const intentText=buildIntent({willFetch,proposalTitle,sedes,officialSedes,welfarePriority,intentProfile:queryProfile?.intent,spainMcp:wantSpainMcp,searchPlan});
    // Persistencia independiente del AbortSignal del cliente: si el navegador cierra el
    // stream tras el texto, el write a Supabase debe completarse igual.
-   // No cachear turnos con imagen: la clave textual no representa el adjunto.
-   if(!hasImages)await persistUsableAnswer(env,{question,response:answerText,sources:uniqueFinal,intent:intentText},fetcher);
+   // No cachear turnos con imagen ni prosa de estado («Compruebo…»).
+   if(hasImages){
+    console.error(JSON.stringify({event:'chat_cache_upsert_skip',reason:'has_images'}));
+   }else if(looksLikeStatusAnswer(answerText)){
+    console.error(JSON.stringify({event:'chat_cache_upsert_skip',reason:'status_shaped_answer',answer_len:answerText.trim().length}));
+   }else{
+    await persistUsableAnswer(env,{question,response:answerText,sources:uniqueFinal,intent:intentText},fetcher);
+   }
    emit({type:'done'});
    controller.close();
   }catch(error){

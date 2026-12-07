@@ -59,6 +59,17 @@ function looksLikeEmptyFichaCached(text){
   &&(/pasos/.test(t)||/requisitos/.test(t));
 }
 
+/** Status / "checking…" lines must never be reused as a final guide answer. */
+function isStatusShapedAnswer(text){
+ const raw=String(text||'').trim();
+ if(!raw)return true;
+ if(/^#{1,3}\s+\S+/m.test(raw))return false;
+ if(/^[-•*]\s+\S+/m.test(raw))return false;
+ const compact=raw.replace(/\s+/g,' ');
+ return /\b(compruebo|comprobando|verifico|verificando|voy a (consultar|comprobar|buscar|verificar)|antes de (indicarte|explicarte|decirte)|ficha oficial antes)\b/i.test(compact)
+  && compact.length<520;
+}
+
 /** Motivo de no cachear la respuesta (null = cacheable). */
 export function cacheSkipReason(question,response,sources){
  if(isVolatileQuery(question))return 'volatile';
@@ -67,6 +78,7 @@ export function cacheSkipReason(question,response,sources){
  if(typeof response!=='string'||response.trim().length<MIN_ANSWER_LEN)return 'short_answer';
  if(/no he podido (completar|conectar)|vuelve a (preguntar|intentarlo)|la b[uú]squeda en vivo no ha podido/i.test(response))return 'error_answer';
  if(looksLikeEmptyFichaCached(response))return 'empty_ficha';
+ if(isStatusShapedAnswer(response))return 'status_answer';
  return null;
 }
 
@@ -74,6 +86,7 @@ export function isCacheableAnswer(text,_sources){
  if(typeof text!=='string'||text.trim().length<MIN_ANSWER_LEN)return false;
  if(/no he podido (completar|conectar)|vuelve a (preguntar|intentarlo)|la b[uú]squeda en vivo no ha podido/i.test(text))return false;
  if(looksLikeEmptyFichaCached(text))return false;
+ if(isStatusShapedAnswer(text))return false;
  return true;
 }
 

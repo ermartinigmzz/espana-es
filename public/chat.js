@@ -103,28 +103,47 @@
    return `https://icons.duckduckgo.com/ip3/${encodeURIComponent(url.hostname.replace(/^www\./i,'').toLowerCase())}.ico`;
   }catch{return new URL('favicon.svg',location.href).href}
  }
- function linkHtml(href,label){
+ function linkHtml(href,label,{chip=false}={}){
   const safe=safeHref(href);if(!safe)return escapeHtml(label||href);
   const external=!safe.startsWith(location.origin);
   const text=escapeHtml(label||href);
-  if(external)return `<a class="chat-link" href="${escapeHtml(safe)}" target="_blank" rel="noopener noreferrer">${text}${EXTERNAL_ICON}</a>`;
-  return `<a class="chat-link chat-link-internal" href="${escapeHtml(safe)}">${text}</a>`;
+  const klass='chat-link'+(chip?' chat-link-chip':'')+(external?'':' chat-link-internal');
+  if(external)return `<a class="${klass}" href="${escapeHtml(safe)}" target="_blank" rel="noopener noreferrer">${text}${EXTERNAL_ICON}</a>`;
+  return `<a class="${klass}" href="${escapeHtml(safe)}">${text}</a>`;
  }
- function inlineFormat(text){
+ function inlineFormat(text,{chipLinks=false}={}){
   let s=escapeHtml(String(text).replace(/\[\[(\d+)\]\]\(/g,'[$1]('));
   // Enlaces markdown completos (https, http, www. o rutas relativas).
-  s=s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+|www\.[^)\s]+|\/?[^)\s]+)\)/gi,(_,label,href)=>linkHtml(href,label));
+  s=s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+|www\.[^)\s]+|\/?[^)\s]+)\)/gi,(_,label,href)=>linkHtml(href,label,{chip:chipLinks}));
   // Enlaces markdown truncados sin cierre: [texto](www.ejemplo...
-  s=s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)<]+|www\.[^\s)<]+)(?=$|[\s<])/gi,(_,label,href)=>linkHtml(href,label));
-  s=s.replace(/(^|[\s(])(https:\/\/[^\s<]+)(?=$|[\s).,;!?])/g,(_,pre,url)=>pre+linkHtml(url,url.replace(/^https:\/\//,'').slice(0,48)+(url.length>48?'…':'')));
+  s=s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)<]+|www\.[^\s)<]+)(?=$|[\s<])/gi,(_,label,href)=>linkHtml(href,label,{chip:chipLinks}));
+  s=s.replace(/(^|[\s(])(https:\/\/[^\s<]+)(?=$|[\s).,;!?])/g,(_,pre,url)=>pre+linkHtml(url,url.replace(/^https:\/\//,'').slice(0,48)+(url.length>48?'…':''),{chip:chipLinks}));
   s=s.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
   s=s.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g,'$1<em>$2</em>');
   return s;
  }
+ function isLinkOnlyBullet(text){
+  const t=String(text||'').trim();
+  return /^\[([^\]]+)\]\((https?:\/\/[^)\s]+|www\.[^)\s]+|\/?[^)\s]+)\)$/i.test(t)
+   || /^\*\*\[([^\]]+)\]\((https?:\/\/[^)\s]+|www\.[^)\s]+|\/?[^)\s]+)\)\*\*$/i.test(t);
+ }
+ function renderListItem(text,{nested=false}={}){
+  const chip=isLinkOnlyBullet(text);
+  const body=inlineFormat(text,{chipLinks:chip});
+  const nestClass=nested?' class="chat-li-nested'+(chip?' chat-li-chip':'')+'"':(chip?' class="chat-li-chip"':'');
+  return `<li${nestClass}>${body}</li>`;
+ }
  function renderMarkdown(md){
   const lines=String(md||'').replace(/\r\n/g,'\n').split('\n');
-  const out=[];let list=null;
-  const flush=()=>{if(!list)return;out.push(`<${list.tag}>${list.items.join('')}</${list.tag}>`);list=null};
+  const out=[];let list=null;let leadUsed=false;
+  const flush=()=>{
+   if(!list)return;
+   if(list.nested?.length&&list.items.length){
+    list.items[list.items.length-1]=list.items[list.items.length-1].replace(/<\/li>$/,`<ul class="chat-sublist">${list.nested.join('')}</ul></li>`);
+   }
+   out.push(`<${list.tag} class="chat-list">${list.items.join('')}</${list.tag}>`);
+   list=null;
+  };
   for(const raw of lines){
    const line=raw.trimEnd();
    if(!line.trim()){flush();continue}
@@ -138,12 +157,36 @@
     else out.push(`<p>${inlineFormat(line.trim())}</p>`);
     continue;
    }
+   const nestedUl=line.match(/^(?: {2,}|\t)[-•*]\s+(.+)$/);
+   if(nestedUl&&list){
+    if(!list.nested)list.nested=[];
+    list.nested.push(renderListItem(nestedUl[1],{nested:true}));
+    continue;
+   }
    const ol=line.match(/^\d+\.\s+(.+)$/);
-   if(ol){if(!list||list.tag!=='ol'){flush();list={tag:'ol',items:[]}}list.items.push(`<li>${inlineFormat(ol[1])}</li>`);continue}
+   if(ol){
+    if(!list||list.tag!=='ol'){flush();list={tag:'ol',items:[],nested:[]}}
+    else if(list.nested?.length){
+     list.items[list.items.length-1]=list.items[list.items.length-1].replace(/<\/li>$/,`<ul class="chat-sublist">${list.nested.join('')}</ul></li>`);
+     list.nested=[];
+    }
+    list.items.push(renderListItem(ol[1]));
+    continue;
+   }
    const ul=line.match(/^[-•*]\s+(.+)$/);
-   if(ul){if(!list||list.tag!=='ul'){flush();list={tag:'ul',items:[]}}list.items.push(`<li>${inlineFormat(ul[1])}</li>`);continue}
+   if(ul){
+    if(!list||list.tag!=='ul'){flush();list={tag:'ul',items:[],nested:[]}}
+    else if(list.nested?.length){
+     list.items[list.items.length-1]=list.items[list.items.length-1].replace(/<\/li>$/,`<ul class="chat-sublist">${list.nested.join('')}</ul></li>`);
+     list.nested=[];
+    }
+    list.items.push(renderListItem(ul[1]));
+    continue;
+   }
    flush();
-   out.push(`<p>${inlineFormat(line.trim())}</p>`);
+   const para=inlineFormat(line.trim());
+   if(!leadUsed&&out.length===0){out.push(`<p class="chat-lead">${para}</p>`);leadUsed=true}
+   else out.push(`<p>${para}</p>`);
   }
   flush();
   return out.join('')||'<p></p>';
@@ -506,11 +549,8 @@
   waiting.classList.add('chat-turn-ready');
   waiting.removeAttribute('aria-live');
   waiting.setAttribute('aria-label','España.es');
-  const ol=waiting.querySelector('.chat-thread');
-  if(ol){
-   markThreadDone(ol);
-   ol.classList.add('chat-thread-done');
-  }
+  // Drop status/thread UI so "Compruebo…" never remains as the visible answer body.
+  waiting.querySelector('.chat-thread')?.remove();
   waiting.querySelector('.chat-preparing')?.remove();
   const body=document.createElement('div');
   body.className='chat-body is-streaming';
@@ -987,10 +1027,22 @@ footer{margin-top:40px;font-size:11px;color:#626973;line-height:1.6}
      pendingCharts=Array.isArray(event.charts)?event.charts.slice(0,2):null;
      if(answer&&pendingCharts?.length)renderJonCharts(answer,pendingCharts);
     }else if(event.type==='status'){
+     // Status/thinking stays in the wait thread only — never append to the answer body.
+     if(answer)continue;
      setWaiting(waiting,{thinking:event.text,logos:event.logos});
     }else if(event.type==='replace'){
-     buffer='';
-     if(answer)articleStreamLive(answer,'');
+     if(!answer){
+      answer=waiting.isConnected?promoteWaiting(waiting):message('assistant','');
+      answer.classList.add('is-streaming');
+      if(reforma)answer.classList.add('chat-from-reforma');
+      if(fromCache){answer.classList.add('chat-from-cache');cacheHint(answer,{age:fromCache.age,mode:'hit'})}
+      if(pendingCharts?.length)renderJonCharts(answer,pendingCharts);
+     }
+     buffer=String(event.text||'');
+     if(answer._revealFrame){cancelAnimationFrame(answer._revealFrame);answer._revealFrame=0}
+     answer._revealText='';
+     answer._revealTarget='';
+     articleStreamLive(answer,buffer);
     }else if(event.type==='delta'){
      if(!answer){
       answer=waiting.isConnected?promoteWaiting(waiting):message('assistant','');
