@@ -3,7 +3,8 @@ import {gatherReformaContext,reformaLikely,REFORMA_LOGO,REFORMA_STATUS} from './
 import {gatherSpainMcpContext,spainMcpLikely,planSpainMcpJobs,SPAIN_MCP_STATUS} from './spain-mcp.mjs';
 import {gatherJonChartContext,jonChartLikely,JON_CHART_LOGO,JON_CHART_STATUS} from './jon-charts.mjs';
 import {gatherPablogguzLinksContext,pablogguzLinksLikely,PABLOGGUZ_STATUS} from './pablogguz-links.mjs';
-import {gatherSedesContext,prefersOfficialSedes} from './sedes.mjs';
+import {gatherGobiernoAlertaContext,gobiernoAlertaLikely,GOBIERNOALERTA_LOGO,GOBIERNOALERTA_STATUS} from './gobiernoalerta.mjs';
+import {gatherSedesContext,prefersOfficialSedes,padronProcedureIntent} from './sedes.mjs';
 import {cacheAgeLabel,isCacheableAnswer,lookupCachedResponse,upsertCachedResponse} from './response-cache.mjs';
 import {getLatestElectionData} from './election.mjs';
 import {
@@ -46,7 +47,7 @@ Prioriza, en este orden:
 1) el programa propuesto de España.es (CASA47, Mi Carpeta Ciudadana, ePadrón) solo cuando la pregunta trate explícitamente de esas propuestas;
 2) las sedes, fichas STA, catálogos y procedimientos oficiales (inventario + búsqueda en vivo);
 3) los datos públicos de Reforma Digital u otras fuentes oficiales del contexto;
-4) gráfico de Jon González (@jongonzlz) o enlace de @pablogguz_ solo como apoyo exploratorio — nunca como sustituto de la ficha oficial del trámite;
+4) gráfico de Jon González (@jongonzlz), enlace de @pablogguz_ o @GobiernoAlerta solo como apoyo exploratorio — nunca como sustituto de la ficha oficial del trámite ni de comunicados en sedes;
 5) una aclaración honesta si no hay evidencia oficial usable.
 
 Formato de respuesta (obligatorio, estilo america.gov):
@@ -58,8 +59,8 @@ Formato de respuesta (obligatorio, estilo america.gov):
 
 Contexto del hilo:
 - Interpreta seguimientos breves («y el volante?», «plazos», «¿y online?») con el tema y el municipio del historial reciente.
-- No mezcles trámites distintos: un volante/certificado de padrón no es un alta/inscripción ni una presentación en el Registro General.
-- Si el usuario corrige el trámite, abandona el anterior y responde solo al corregido.
+- No mezcles trámites distintos: un volante/certificado de padrón no es un alta/inscripción/procedimiento de empadronamiento ni una presentación en el Registro General.
+- Si el usuario corrige el trámite (p. ej. «el alta no es el volante»), abandona el anterior y responde solo al corregido, priorizando la ficha STA del ayuntamiento competente.
 
 Reglas:
 - No inventes importes, plazos, requisitos ni derechos. Si faltan, dilo y enlaza la sede competente.
@@ -127,13 +128,16 @@ export function buildQueryProfile(question){
  const tokenSet=new Set(tokens);
  const hasAny=(...arr)=>arr.some(x=>tokenSet.has(x));
  const kind=procedureKind(question);
+ const padronIntent=padronProcedureIntent(question);
+ const salamanca=hasAny('salamanca');
  const intent={
   dniRenewal:kind==='dni'||(hasAny('dni')&&hasAny('renovacion')),
   aeatCita:kind==='aeat_cita',
   segSocialAlta:kind==='seg_social_alta',
   tieRenewal:kind==='tie',
-  // Narrow Salamanca volante/alta split is owned by the padrón PR; keep legacy flag here.
-  volanteSalamanca:hasAny('volante','certificado','padron')&&hasAny('salamanca'),
+  // Salamanca: alta ≠ volante (from #24).
+  volanteSalamanca:salamanca&&padronIntent==='volante',
+  altaPadronSalamanca:salamanca&&padronIntent==='alta',
   welfareElection:hasAny('welfare','elecciones','escanos','pactometro','29n')||/\b(motor welfare|elecciones 29n|resultados electorales)\b/.test(normalized)
  };
  return {normalized,tokens,intent,procedureKind:kind};
@@ -164,7 +168,8 @@ function equivalentCacheQueries(focus,profile){
  if(profile?.intent?.aeatCita)variants.push('cita previa aeat','cita agencia tributaria');
  if(profile?.intent?.segSocialAlta)variants.push('alta seguridad social trabajador','alta tgss sistema red');
  if(profile?.intent?.tieRenewal)variants.push('renovar tie','tarjeta identidad extranjero');
- if(profile?.intent?.volanteSalamanca)variants.push('volante padron salamanca','volante de empadronamiento salamanca','padron salamanca');
+ if(profile?.intent?.volanteSalamanca)variants.push('volante padron salamanca','volante de empadronamiento salamanca','certificado de empadronamiento salamanca');
+ if(profile?.intent?.altaPadronSalamanca)variants.push('alta padron salamanca','procedimiento de empadronamiento salamanca','empadronamiento ayuntamiento salamanca');
  if(profile?.intent?.welfareElection)variants.push('welfare elecciones 29n');
  return [...new Set(variants.filter(v=>v&&v.length>=4))];
 }
@@ -175,6 +180,7 @@ function buildIntent({willFetch,proposalTitle,sedes,officialSedes,welfarePriorit
  if(intentProfile?.aeatCita)return 'Voy a consultar la cita previa oficial de la Agencia Tributaria.';
  if(intentProfile?.segSocialAlta)return 'Voy a consultar el alta en Seguridad Social (TGSS / Sistema RED).';
  if(intentProfile?.tieRenewal)return 'Voy a consultar la vía oficial para la TIE / extranjería.';
+ if(intentProfile?.altaPadronSalamanca)return 'Voy a consultar el procedimiento de alta/empadronamiento en el Ayuntamiento de Salamanca.';
  if(intentProfile?.volanteSalamanca)return 'Voy a consultar la sede del Ayuntamiento de Salamanca para volante o certificado de padrón.';
  if(searchPlan?.kind&&searchPlan.kind!=='generic'&&(officialSedes||sedes))return `Voy a buscar la ficha oficial: ${searchPlan.label}.`;
  if((willFetch||spainMcp)&&proposalTitle)return `Voy a consultar la propuesta de ${proposalTitle} y datos públicos en vivo.`;
@@ -187,8 +193,8 @@ function buildIntent({willFetch,proposalTitle,sedes,officialSedes,welfarePriorit
  return 'Voy a consultar el programa de España.es y las fuentes públicas disponibles.';
 }
 
-function finishSources(emit,{proposal,sedes,reforma,spainMcp,jonCharts,pablogguz,webSources}){
- const sources=[...(proposal?.sources||[]),...(sedes?.sources||[]),...(reforma?.sources||[]),...(spainMcp?.sources||[]),...(jonCharts?.sources||[]),...(pablogguz?.sources||[]),...(webSources?webSources.values():[])];
+function finishSources(emit,{proposal,sedes,reforma,spainMcp,jonCharts,pablogguz,gobiernoAlerta,webSources}){
+ const sources=[...(proposal?.sources||[]),...(sedes?.sources||[]),...(reforma?.sources||[]),...(spainMcp?.sources||[]),...(jonCharts?.sources||[]),...(pablogguz?.sources||[]),...(gobiernoAlerta?.sources||[]),...(webSources?webSources.values():[])];
  const uniqueSources=[...new Map(sources.map(s=>[s.url,{...s,title:/^\d+$/.test(s.title||'')?new URL(s.url,'https://example.test').hostname:s.title}])).values()];
  if(uniqueSources.length)emit({type:'sources',sources:uniqueSources});
 }
@@ -247,7 +253,7 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
   const emit=x=>controller.enqueue(encoder.encode(JSON.stringify(x)+'\n'));
   let receivedText=false,answerText='';
   const webSources=new Map();
-  let reforma=null,spainMcp=null,jonCharts=null,pablogguz=null,welfare=null;
+  let reforma=null,spainMcp=null,jonCharts=null,pablogguz=null,gobiernoAlerta=null,welfare=null;
   try{
    // Miss explícito para UX (hit ya emite cache:true vía streamCachedHit).
    emit({type:'cache',hit:false});
@@ -260,12 +266,13 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
     try{sedes=await gatherSedesContext(question,fetcher,signal?AbortSignal.any([signal,AbortSignal.timeout(12000)]):AbortSignal.timeout(12000))}catch{}
    }
    const proposalAsk=/(casa\s?47|epadron|e-padr[oó]n|mi carpeta ciudadana|propuestas?|programa de espa[nñ]a)/i.test(question);
-   officialSedes=!!(sedes&&prefersOfficialSedes(question))||(proceduralEarly&&!proposalAsk)||!!(queryProfile?.intent?.dniRenewal||queryProfile?.intent?.aeatCita||queryProfile?.intent?.segSocialAlta||queryProfile?.intent?.tieRenewal||queryProfile?.intent?.volanteSalamanca);
+   officialSedes=!!(sedes&&prefersOfficialSedes(question))||(proceduralEarly&&!proposalAsk)||!!(queryProfile?.intent?.dniRenewal||queryProfile?.intent?.aeatCita||queryProfile?.intent?.segSocialAlta||queryProfile?.intent?.tieRenewal||queryProfile?.intent?.volanteSalamanca||queryProfile?.intent?.altaPadronSalamanca);
    // Trámites oficiales: no mezclar corpus de propuestas ni saltar la búsqueda en vivo.
    if(officialSedes)proposal=null;
    const wantSpainMcp=spainMcpLikely(question);
    const wantJonCharts=jonChartLikely(question);
    const wantPablogguz=pablogguzLinksLikely(question);
+   const wantGobiernoAlerta=gobiernoAlertaLikely(question);
    const willFetch=reformaLikely(question)||welfarePriority||wantSpainMcp;
    const proposalTitle=proposal?globalThis.EspanaPropuestas?.groups?.[proposal.group]?.title:null;
    emit({type:'intent',text:buildIntent({willFetch,proposalTitle,sedes,officialSedes,welfarePriority,intentProfile:queryProfile?.intent,spainMcp:wantSpainMcp,searchPlan})});
@@ -304,6 +311,10 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
     try{pablogguz=gatherPablogguzLinksContext(question)}catch{}
     if(pablogguz?.links?.length)emit({type:'status',text:PABLOGGUZ_STATUS});
    }
+   if(wantGobiernoAlerta){
+    try{gobiernoAlerta=gatherGobiernoAlertaContext(question)}catch{}
+    if(gobiernoAlerta?.sources?.length)emit({type:'status',text:GOBIERNOALERTA_STATUS,logos:[GOBIERNOALERTA_LOGO]});
+   }
    if(welfarePriority){
     emit({type:'status',text:'Consultando el motor Welfare y resultados electorales publicados…'});
     try{welfare=await getLatestElectionData(env,fetcher,signal)}catch{}
@@ -316,6 +327,7 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
    if(spainMcp)system+=`\n\n## Datos públicos consultados en vivo (MCP España: Cómo va España / A dónde van mis impuestos)\n${spainMcp.text}\nCita estas fuentes cuando uses los datos. No inventes cifras fuera de este bloque.\n`;
    if(jonCharts)system+=`\n\n## Gráfico de apoyo (Jon González / @jongonzlz)\n${jonCharts.text}\nSi encaja, menciona la lectura en una frase y enlaza el archivo. No sustituye a INE/AEAT u otras fuentes oficiales.\n`;
    if(pablogguz)system+=`\n\n## Enlaces útiles (@pablogguz_)\n${pablogguz.text}\nSi encaja, menciona el recurso en una frase y enlázalo. No sustituye a sedes oficiales ni a INE/AEAT.\n`;
+   if(gobiernoAlerta)system+=`\n\n## Seguimiento en redes (@GobiernoAlerta)\n${gobiernoAlerta.text}\nSi encaja, menciona el perfil en una frase y enlázalo. No sustituye comunicados oficiales en sedes .gob.es.\n`;
    if(welfare&&(welfare.participacion||welfare.resultados)){
     system+=`\n\n## Motor Welfare · datos electorales publicados (fuente prioritaria para preguntas electorales)\n`+
      `${JSON.stringify(welfare)}\nUsa primero este bloque en preguntas sobre elecciones, escaños, participación o pactómetro. Si faltan campos, dilo explícitamente.\n`;
@@ -345,6 +357,7 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
     for(const id of spainMcp.identities)emit({type:'reforma',name:id.name,logo:id.logo});
    }
    if(jonCharts?.charts?.length)emit({type:'reforma',name:'Jon González',logo:JON_CHART_LOGO});
+   if(gobiernoAlerta?.sources?.length)emit({type:'reforma',name:'GobiernoAlerta',logo:GOBIERNOALERTA_LOGO});
 
    const reader=upstream.body.getReader();
    const decoder=new TextDecoder();
@@ -406,11 +419,11 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
    }
    if(!receivedText){
     // Último recurso: solo datos YA obtenidos en vivo (Reforma / MCP España), nunca catálogo local fingido.
-    const liveBlocks=[reforma?.text,spainMcp?.text,pablogguz?.text].filter(Boolean);
+    const liveBlocks=[reforma?.text,spainMcp?.text,pablogguz?.text,gobiernoAlerta?.text].filter(Boolean);
     if(liveBlocks.length){
      const liveAnswer='## Datos obtenidos en vivo\n\n'+liveBlocks.join('\n\n')+'\n\n';
      emit({type:'delta',text:liveAnswer});
-     const liveSources=[...(reforma?.sources||[]),...(spainMcp?.sources||[]),...(jonCharts?.sources||[]),...(pablogguz?.sources||[]),...webSources.values()];
+     const liveSources=[...(reforma?.sources||[]),...(spainMcp?.sources||[]),...(jonCharts?.sources||[]),...(pablogguz?.sources||[]),...(gobiernoAlerta?.sources||[]),...webSources.values()];
      const uniqueLive=[...new Map(liveSources.map(s=>[s.url,{...s,title:/^\d+$/.test(s.title||'')?new URL(s.url,'https://example.test').hostname:s.title}])).values()];
      if(uniqueLive.length)emit({type:'sources',sources:uniqueLive});
      await persistUsableAnswer(env,{
@@ -432,7 +445,7 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
     console.error(JSON.stringify({event:'xai_search_incomplete_but_usable'}));
    }
    const welfareSources=welfare?(Object.values(welfare).filter(Boolean).map(()=>({title:'Motor Welfare · datos electorales',url:'https://www.xn--espaa-es-g3a.es/api/election'}))):[];
-   const finalSources=[...(proposal?.sources||[]),...(sedes?.sources||[]),...(reforma?.sources||[]),...(spainMcp?.sources||[]),...(jonCharts?.sources||[]),...(pablogguz?.sources||[]),...welfareSources,...webSources.values()];
+   const finalSources=[...(proposal?.sources||[]),...(sedes?.sources||[]),...(reforma?.sources||[]),...(spainMcp?.sources||[]),...(jonCharts?.sources||[]),...(pablogguz?.sources||[]),...(gobiernoAlerta?.sources||[]),...welfareSources,...webSources.values()];
    const uniqueFinal=rankOfficialWebSources([...new Map(finalSources.map(s=>[s.url,{...s,title:/^\d+$/.test(s.title||'')?new URL(s.url,'https://example.test').hostname:s.title}])).values()],searchPlan);
    if(uniqueFinal.length)emit({type:'sources',sources:uniqueFinal});
    const intentText=buildIntent({willFetch,proposalTitle,sedes,officialSedes,welfarePriority,intentProfile:queryProfile?.intent,spainMcp:wantSpainMcp,searchPlan});
@@ -447,9 +460,9 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
     if(signal?.aborted&&!receivedText){controller.close();return}
     if(receivedText){
      // Parcial YA buscado en vivo: cerrar con eso y persistir si es usable.
-     const partialSources=[...(proposal?.sources||[]),...(sedes?.sources||[]),...(reforma?.sources||[]),...(spainMcp?.sources||[]),...(jonCharts?.sources||[]),...(pablogguz?.sources||[]),...webSources.values()];
+     const partialSources=[...(proposal?.sources||[]),...(sedes?.sources||[]),...(reforma?.sources||[]),...(spainMcp?.sources||[]),...(jonCharts?.sources||[]),...(pablogguz?.sources||[]),...(gobiernoAlerta?.sources||[]),...webSources.values()];
      const uniquePartial=[...new Map(partialSources.map(s=>[s.url,{...s,title:/^\d+$/.test(s.title||'')?new URL(s.url,'https://example.test').hostname:s.title}])).values()];
-     finishSources(emit,{proposal,sedes,reforma:null,spainMcp,jonCharts,pablogguz,webSources});
+     finishSources(emit,{proposal,sedes,reforma:null,spainMcp,jonCharts,pablogguz,gobiernoAlerta,webSources});
      await persistUsableAnswer(env,{question,response:answerText,sources:uniquePartial,intent:null},fetcher);
      emit({type:'done'});
      controller.close();
@@ -481,9 +494,9 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
      console.error(JSON.stringify({event:'xai_retry_failed',name:err2?.name,message:String(err2?.message||'').slice(0,200)}));
     }
     if(receivedText){
-     const retrySources=[...(proposal?.sources||[]),...(sedes?.sources||[]),...(spainMcp?.sources||[]),...(jonCharts?.sources||[]),...(pablogguz?.sources||[]),...webSources.values()];
+     const retrySources=[...(proposal?.sources||[]),...(sedes?.sources||[]),...(spainMcp?.sources||[]),...(jonCharts?.sources||[]),...(pablogguz?.sources||[]),...(gobiernoAlerta?.sources||[]),...webSources.values()];
      const uniqueRetry=[...new Map(retrySources.map(s=>[s.url,{...s,title:/^\d+$/.test(s.title||'')?new URL(s.url,'https://example.test').hostname:s.title}])).values()];
-     finishSources(emit,{proposal,sedes,reforma:null,spainMcp,jonCharts,pablogguz,webSources});
+     finishSources(emit,{proposal,sedes,reforma:null,spainMcp,jonCharts,pablogguz,gobiernoAlerta,webSources});
      await persistUsableAnswer(env,{question,response:answerText,sources:uniqueRetry,intent:null},fetcher);
      emit({type:'done'});
      controller.close();
@@ -543,7 +556,7 @@ export async function handleChat(request,env,fetcher=fetch){
  let sedes=null;
 
  const proceduralFocus=isAdministrativeProcedure(focus);
- const officialSedes=!!(queryProfile.intent.volanteSalamanca||queryProfile.intent.dniRenewal||queryProfile.intent.aeatCita||queryProfile.intent.segSocialAlta||queryProfile.intent.tieRenewal||proceduralFocus&&!/(casa\s?47|epadron|e-padr[oó]n|mi carpeta ciudadana|propuestas?|programa de espa[nñ]a)/i.test(focus)||(sedes&&prefersOfficialSedes(focus)));
+ const officialSedes=!!(queryProfile.intent.volanteSalamanca||queryProfile.intent.altaPadronSalamanca||queryProfile.intent.dniRenewal||queryProfile.intent.aeatCita||queryProfile.intent.segSocialAlta||queryProfile.intent.tieRenewal||proceduralFocus&&!/(casa\s?47|epadron|e-padr[oó]n|mi carpeta ciudadana|propuestas?|programa de espa[nñ]a)/i.test(focus)||(sedes&&prefersOfficialSedes(focus)));
  // Enrutado a sedes oficiales: no mezclar identidad/fuentes del corpus de propuestas.
  if(officialSedes)proposal=null;
 

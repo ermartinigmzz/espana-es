@@ -36,17 +36,18 @@ La compilación genera `dist/server/index.js`, un Worker con los recursos incorp
 | `public/chat.js` | Interfaz de conversación |
 | `public/transport.js` | Cliente de `/api/chat` |
 | `public/assets/` | Fotos, logotipos y fuentes locales |
-| `backend/` | Servidor, Grok, propuestas, sedes, Reforma Digital, gráficos Jon González y enlaces @pablogguz_ |
+| `backend/` | Servidor, Grok, propuestas, sedes, Reforma Digital, gráficos Jon González, enlaces @pablogguz_ y @GobiernoAlerta |
 | `data/admin-sedes-sources.json` | Inventario incompleto de sedes/portales (enrutado del chat) |
 | `data/jon-gonzalez-charts.json` | Catálogo vendored de gráficos económicos de Jon González (@jongonzlz) |
 | `data/pablogguz-links.json` | Catálogo curado de enlaces exploratorios de @pablogguz_ |
+| `data/gobiernoalerta.json` | Perfil curado de @GobiernoAlerta (avisos / redes institucionales) |
 | `scripts/build.mjs` | Compilación para Sites |
 | `tests/` | Pruebas de propuestas, sedes, API, persistencia e idempotencia |
 | `drizzle/` | Migraciones de la base de opiniones |
 | `.cursor/mcp.json` | Servidores MCP (Reforma Digital + datos públicos España) |
 | `.vscode/mcp.json` | Los mismos servidores MCP para VS Code |
 
-El buscador llama a `/api/chat`. Con el secreto `XAI_API_KEY` responde con Grok, el programa propuesto, coincidencias del inventario de sedes (lectura en vivo de catálogos activados: Salamanca, Barcelona, Madrid y Tarragona) y datos públicos de Reforma Digital más, cuando encaja, Cómo va España y A dónde van mis impuestos. En preguntas económicas con encaje fuerte (salarios, IRPF, pensiones, vivienda, deuda, etc.) puede adjuntar **como máximo 1–2** gráficos de Jon González (@jongonzlz) desde el archivo público. En preguntas con encaje fuerte (barrios, renta/ingresos, población extranjera, NTA, criminalidad, qué estudiar) puede adjuntar **como máximo 1–2** enlaces curados de @pablogguz_. Trámites (padrón, TIE, etc.) no fuerzan ni gráficos ni esos enlaces. Sin clave, usa el corpus local, el inventario de sedes y la guía de Salamanca. No introducir claves en los archivos.
+El buscador llama a `/api/chat`. Con el secreto `XAI_API_KEY` responde con Grok, el programa propuesto, coincidencias del inventario de sedes (lectura en vivo de catálogos activados: Salamanca, Barcelona, Madrid y Tarragona) y datos públicos de Reforma Digital más, cuando encaja, Cómo va España y A dónde van mis impuestos. En preguntas económicas con encaje fuerte (salarios, IRPF, pensiones, vivienda, deuda, etc.) puede adjuntar **como máximo 1–2** gráficos de Jon González (@jongonzlz) desde el archivo público. En preguntas con encaje fuerte (barrios, renta/ingresos, población extranjera, NTA, criminalidad, qué estudiar) puede adjuntar **como máximo 1–2** enlaces curados de @pablogguz_. En preguntas sobre avisos o actividad de cuentas institucionales en redes, alertas ciudadanas o incidencias digitales públicas puede adjuntar **como máximo 1** chip de @GobiernoAlerta (perfil en X). Trámites (padrón, TIE, etc.) no fuerzan gráficos, enlaces exploratorios ni GobiernoAlerta. Sin clave, usa el corpus local, el inventario de sedes y la guía de Salamanca. No introducir claves en los archivos.
 
 ### Gráficos Jon González
 
@@ -55,6 +56,10 @@ Catálogo local: `data/jon-gonzalez-charts.json` (246 entradas: `n`, `cat`, `tit
 ### Enlaces @pablogguz_
 
 Catálogo local: `data/pablogguz-links.json` (7 entradas: `id`, `title`, `url`, `blurb`, `tags`). Matcher en `backend/pablogguz-links.mjs`: solo sugiere cuando la relevancia es alta; nunca lista el catálogo entero. Aparecen en el contexto de Grok y en el panel de fuentes con atribución `@pablogguz_`.
+
+### @GobiernoAlerta
+
+Perfil curado: `data/gobiernoalerta.json` (`handle`, `url`, `blurb`, `avatar`, `posts` vacío por ahora). Matcher en `backend/gobiernoalerta.mjs`: solo cuando la pregunta trata redes/avisos institucionales, alertas o caídas de servicios públicos digitales; **máximo 1** fuente (el perfil https://x.com/GobiernoAlerta). No hay fetch de timeline en producción (X MCP es de Cursor, no del runtime de la app); `posts[]` queda listo para un feed oficial/API futuro. Trámites y padrón no activan esta fuente.
 
 ### Servidores MCP
 
