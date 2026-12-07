@@ -19,12 +19,50 @@ test('persiste bytes como datos, conserva reintentos y rechaza conflictos',async
  assert.equal((await handleFeedback(request(data),{DB})).status,200);assert.equal((await DB.prepare('SELECT COUNT(*) AS total FROM feedback').first()).total,1);
  assert.equal((await handleFeedback(request({...data,message:'Este es otro mensaje diferente.'}),{DB})).status,409);
  DB.close();DB=openLocalDatabase(dir);assert.equal((await DB.prepare('SELECT COUNT(*) AS total FROM feedback').first()).total,1);
- const status=await (await handleStatus(new Request('https://example.test/api/status'),{DB})).json();assert.equal(status.services.find(s=>s.name==='Enviar opinión').state,'operational');assert.equal(status.services.filter(s=>s.state==='inactive').length,2);
+ const fetchStub=async(url)=>{
+  const href=String(url);
+  if(href.includes('reforma-digital.es'))return new Response(JSON.stringify({jsonrpc:'2.0',id:1,result:{tools:[]}}),{status:200});
+  if(href.includes('aytosalamanca.gob.es'))return new Response('<html>catálogo</html>',{status:200});
+  return new Response('no',{status:404});
+ };
+ const status=await (await handleStatus(new Request('https://example.test/api/status'),{DB},fetchStub)).json();
+ assert.equal(status.services.find(s=>s.name==='Enviar opinión').state,'operational');
+ assert.equal(status.services.filter(s=>s.state==='inactive').length,2);
+ assert.equal(status.services.find(s=>s.name==='Reforma Digital · MCP').state,'operational');
+ assert.equal(status.services.find(s=>s.name==='Catálogos municipales').state,'operational');
+ assert.ok(status.services.find(s=>s.name==='Directorio de sedes').sources>0);
+ assert.equal(status.services.find(s=>s.name==='Datos electorales').state,'unknown');
+ assert.equal(status.overall,'partial');
  }finally{DB.close();rmSync(dir,{recursive:true,force:true})}
 });
-test('el estado distingue el buzón caído de los servicios futuros',async()=>{const status=await (await handleStatus(new Request('https://example.test/api/status'))).json();assert.equal(status.services.find(s=>s.name==='Enviar opinión').state,'unavailable');assert.ok(Date.parse(status.checked_at));assert.equal((await handleStatus(new Request('https://example.test/api/status',{method:'POST'}))).status,405)});
+test('el estado distingue el buzón caído de los servicios futuros',async()=>{
+ const fetchStub=async(url)=>{
+  const href=String(url);
+  if(href.includes('reforma-digital.es')||href.includes('aytosalamanca.gob.es'))throw Error('offline');
+  return new Response('no',{status:503});
+ };
+ const status=await (await handleStatus(new Request('https://example.test/api/status'),{},fetchStub)).json();
+ assert.equal(status.services.find(s=>s.name==='Enviar opinión').state,'unavailable');
+ assert.equal(status.services.find(s=>s.name==='Reforma Digital · MCP').state,'unavailable');
+ assert.equal(status.services.find(s=>s.name==='Catálogos municipales').state,'unavailable');
+ assert.equal(status.services.find(s=>s.name==='Datos electorales').state,'unknown');
+ assert.equal(status.overall,'degraded');
+ assert.ok(Date.parse(status.checked_at));
+ assert.equal((await handleStatus(new Request('https://example.test/api/status',{method:'POST'}))).status,405);
+});
 
-test('una clave configurada no demuestra disponibilidad de Grok ni de fuentes externas',async()=>{const result=await (await handleStatus(new Request('https://example.test/api/status'),{XAI_API_KEY:'test-not-a-real-key'})).json();assert.equal(result.services.find(s=>s.name==='Asistente con Grok').state,'unknown');assert.equal(result.services.find(s=>s.name==='Reforma Digital · MCP').state,'unknown')});
+test('una clave configurada no demuestra disponibilidad de Grok ni inventa sondas externas',async()=>{
+ const fetchStub=async(url)=>{
+  const href=String(url);
+  if(href.includes('reforma-digital.es'))throw Error('mcp down');
+  if(href.includes('aytosalamanca.gob.es'))throw Error('catalog down');
+  return new Response('no',{status:404});
+ };
+ const result=await (await handleStatus(new Request('https://example.test/api/status'),{XAI_API_KEY:'test-not-a-real-key'},fetchStub)).json();
+ assert.equal(result.services.find(s=>s.name==='Asistente con Grok').state,'unknown');
+ assert.equal(result.services.find(s=>s.name==='Reforma Digital · MCP').state,'unavailable');
+ assert.equal(result.overall,'degraded');
+});
 
 test('el buzón Supabase conserva referencias y propaga fallo de guardado',async()=>{
  const original=globalThis.fetch;

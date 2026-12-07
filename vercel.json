@@ -8,7 +8,7 @@
       "includeFiles": "{backend/**,public/proposals.js,data/**}"
     },
     "api/status.js": {
-      "includeFiles": "backend/**"
+      "includeFiles": "{backend/**,data/admin-sedes-sources.json}"
     },
     "api/feedback.js": {
       "includeFiles": "backend/**"

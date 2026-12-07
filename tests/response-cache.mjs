@@ -225,7 +225,13 @@ const hashA=queryHash(normalizeQuery('hola mundo'),null);
 const hashB=queryHash(normalizeQuery('HOLA   mundo'),null);
 assert.equal(hashA,hashB);
 
-const statusRes=await handleStatus(new Request('https://example.test/api/status'),{VERCEL:'1'});
+const statusFetch=async(url)=>{
+ const href=String(url);
+ if(href.includes('reforma-digital.es'))return new Response(JSON.stringify({jsonrpc:'2.0',id:1,result:{tools:[]}}),{status:200});
+ if(href.includes('aytosalamanca.gob.es'))return new Response('ok',{status:200});
+ return new Response('no',{status:404});
+};
+const statusRes=await handleStatus(new Request('https://example.test/api/status'),{VERCEL:'1'},statusFetch);
 const statusJson=await statusRes.json();
 const cacheSvc=statusJson.services.find(s=>s.name==='Caché de respuestas');
 assert.ok(cacheSvc);
@@ -233,5 +239,6 @@ assert.equal(cacheSvc.backend,'unconfigured');
 assert.equal(cacheSvc.state,'unavailable');
 assert.equal(cacheSvc.ttlDays,180);
 assert.ok(cacheSvc.ttlMs>0);
+assert.equal(statusJson.overall,'degraded');
 
 console.log('response-cache: ok');
