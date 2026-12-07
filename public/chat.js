@@ -54,7 +54,10 @@
   'seg-social.es':'assets/logos-gub/TGSS.png',
   'www.seg-social.es':'assets/logos-gub/TGSS.png',
   'sede.seg-social.gob.es':'assets/logos-gub/TGSS.png',
-  'reforma-digital.es':'assets/reforma-digital.svg'
+  'reforma-digital.es':'assets/reforma-digital.svg',
+  'comovaespana.es':'assets/como-va-espana.png',
+  'www.comovaespana.es':'assets/como-va-espana.png',
+  'adonde-van-mis-impuestos.vercel.app':'assets/adonde-van-mis-impuestos.png'
  };
  function lookupLocalFavicon(hostname){
   const full=String(hostname||'').toLowerCase();
@@ -79,6 +82,8 @@
    const mapped=lookupLocalFavicon(url.hostname);
    if(mapped)return new URL(mapped,location.href).href;
    if(/reforma-digital\.es$/i.test(url.hostname))return new URL('assets/reforma-digital.svg',location.href).href;
+   if(/comovaespana\.es$/i.test(url.hostname))return new URL('assets/como-va-espana.png',location.href).href;
+   if(/adonde-van-mis-impuestos\.vercel\.app$/i.test(url.hostname))return new URL('assets/adonde-van-mis-impuestos.png',location.href).href;
    // Solo DDG para el resto; onerror cae a favicon.svg sin reintentos.
    return `https://icons.duckduckgo.com/ip3/${encodeURIComponent(url.hostname.replace(/^www\./i,'').toLowerCase())}.ico`;
   }catch{return new URL('favicon.svg',location.href).href}
@@ -628,7 +633,11 @@ footer{margin-top:40px;font-size:11px;color:#626973;line-height:1.6}
      if(answer){
       let hasReforma=!!reforma;
       for(const source of pendingSources){
-       try{const url=new URL(source.url,location.href);if(/reforma-digital\.es$/i.test(url.hostname)||url.hostname.endsWith('.reforma-digital.es'))hasReforma=true}catch{}
+       try{
+        const url=new URL(source.url,location.href);
+        if(/reforma-digital\.es$/i.test(url.hostname)||url.hostname.endsWith('.reforma-digital.es'))hasReforma=true;
+        if(/comovaespana\.es$/i.test(url.hostname)||/adonde-van-mis-impuestos\.vercel\.app$/i.test(url.hostname))hasReforma=true;
+       }catch{}
       }
       if(hasReforma){answer.classList.add('chat-from-reforma');if(!reforma){const logo=safeLogo('assets/reforma-digital.svg');if(logo)reforma={name:'Reforma Digital',logo}}}
       sourcesPill(answer,pendingSources);

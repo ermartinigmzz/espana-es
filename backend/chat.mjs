@@ -1,5 +1,6 @@
 import {simulateChat} from './simulator.mjs';
 import {gatherReformaContext,reformaLikely,REFORMA_LOGO,REFORMA_STATUS} from './reforma.mjs';
+import {gatherSpainMcpContext,spainMcpLikely,planSpainMcpJobs,SPAIN_MCP_STATUS} from './spain-mcp.mjs';
 import {gatherSedesContext,prefersOfficialSedes} from './sedes.mjs';
 import {cacheAgeLabel,isCacheableAnswer,lookupCachedResponse,upsertCachedResponse} from './response-cache.mjs';
 import {getLatestElectionData} from './election.mjs';
@@ -155,20 +156,22 @@ function equivalentCacheQueries(focus,profile){
  return [...new Set(variants.filter(v=>v&&v.length>=4))];
 }
 
-function buildIntent({willFetch,proposalTitle,sedes,officialSedes,welfarePriority,intentProfile}){
+function buildIntent({willFetch,proposalTitle,sedes,officialSedes,welfarePriority,intentProfile,spainMcp}){
  if(welfarePriority)return 'Voy a consultar primero el motor Welfare y los últimos datos electorales publicados.';
  if(intentProfile?.dniRenewal)return 'Voy a consultar la vía oficial para renovar el DNI y sus requisitos vigentes.';
  if(intentProfile?.volanteSalamanca)return 'Voy a consultar la sede del Ayuntamiento de Salamanca para volante o certificado de padrón.';
- if(willFetch&&proposalTitle)return `Voy a consultar la propuesta de ${proposalTitle} y datos públicos de Reforma Digital.`;
- if(willFetch&&sedes)return 'Voy a consultar sedes del inventario y datos públicos de Reforma Digital.';
+ if((willFetch||spainMcp)&&proposalTitle)return `Voy a consultar la propuesta de ${proposalTitle} y datos públicos en vivo.`;
+ if((willFetch||spainMcp)&&sedes)return 'Voy a consultar sedes del inventario y datos públicos en vivo.';
+ if(willFetch&&spainMcp)return 'Voy a consultar datos públicos de Reforma Digital y otras fuentes MCP de España.';
+ if(spainMcp)return 'Voy a consultar datos públicos de Cómo va España / A dónde van mis impuestos.';
  if(willFetch)return 'Voy a consultar datos públicos de Reforma Digital.';
  if(officialSedes||sedes)return 'Voy a consultar sedes y portales del inventario público.';
  if(proposalTitle)return `Voy a consultar la propuesta de ${proposalTitle} en el programa de España.es.`;
  return 'Voy a consultar el programa de España.es y las fuentes públicas disponibles.';
 }
 
-function finishSources(emit,{proposal,sedes,reforma,webSources}){
- const sources=[...(proposal?.sources||[]),...(sedes?.sources||[]),...(reforma?.sources||[]),...(webSources?webSources.values():[])];
+function finishSources(emit,{proposal,sedes,reforma,spainMcp,webSources}){
+ const sources=[...(proposal?.sources||[]),...(sedes?.sources||[]),...(reforma?.sources||[]),...(spainMcp?.sources||[]),...(webSources?webSources.values():[])];
  const uniqueSources=[...new Map(sources.map(s=>[s.url,{...s,title:/^\d+$/.test(s.title||'')?new URL(s.url,'https://example.test').hostname:s.title}])).values()];
  if(uniqueSources.length)emit({type:'sources',sources:uniqueSources});
 }
@@ -227,7 +230,7 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
   const emit=x=>controller.enqueue(encoder.encode(JSON.stringify(x)+'\n'));
   let receivedText=false,answerText='';
   const webSources=new Map();
-  let reforma=null,welfare=null;
+  let reforma=null,spainMcp=null,welfare=null;
   try{
    // Miss explícito para UX (hit ya emite cache:true vía streamCachedHit).
    emit({type:'cache',hit:false});
@@ -239,18 +242,32 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
     try{sedes=await gatherSedesContext(question,fetcher,signal?AbortSignal.any([signal,AbortSignal.timeout(12000)]):AbortSignal.timeout(12000))}catch{}
    }
    officialSedes=!!(sedes&&prefersOfficialSedes(question))||(proceduralEarly&&!/(casa\s?47|epadron|e-padr[oó]n|mi carpeta ciudadana|propuestas?|programa de espa[nñ]a)/i.test(question));if(officialSedes)proposal=null;
-   const willFetch=reformaLikely(question)||welfarePriority;
+   const wantSpainMcp=spainMcpLikely(question);
+   const willFetch=reformaLikely(question)||welfarePriority||wantSpainMcp;
    const proposalTitle=proposal?globalThis.EspanaPropuestas?.groups?.[proposal.group]?.title:null;
-   emit({type:'intent',text:buildIntent({willFetch,proposalTitle,sedes,officialSedes,welfarePriority,intentProfile:queryProfile?.intent})});
+   emit({type:'intent',text:buildIntent({willFetch,proposalTitle,sedes,officialSedes,welfarePriority,intentProfile:queryProfile?.intent,spainMcp:wantSpainMcp})});
    if(sedes){
     const sedeLogos=(sedes.logos?.length?sedes.logos:sedes.sources?.map(s=>s.url).filter(Boolean)||[]).slice(0,5);
     emit({type:'status',text:'Vista previa lista. Ahora busco en fuentes oficiales…',logos:sedeLogos.length?sedeLogos:undefined});
    }
 
    if(willFetch){
-    emit({type:'status',text:REFORMA_STATUS,logos:[REFORMA_LOGO]});
+    const logos=[];
+    if(reformaLikely(question))logos.push(REFORMA_LOGO);
+    if(wantSpainMcp){
+     const planned=planSpainMcpJobs(question);
+     for(const j of planned){
+      if(j.server==='como-va-espana')logos.push('assets/como-va-espana.png');
+      if(j.server==='adonde-van-mis-impuestos')logos.push('assets/adonde-van-mis-impuestos.png');
+     }
+     if(!planned.length)logos.push('assets/como-va-espana.png','assets/adonde-van-mis-impuestos.png');
+    }
+    emit({type:'status',text:wantSpainMcp&&!reformaLikely(question)?SPAIN_MCP_STATUS:REFORMA_STATUS,logos:[...new Set(logos)]});
     emit({type:'thinking',step:'sources',text:'Consultando datos públicos en vivo…'});
-    try{reforma=await gatherReformaContext(question,fetcher,signal)}catch{}
+    const tasks=[];
+    if(reformaLikely(question)||welfarePriority)tasks.push(gatherReformaContext(question,fetcher,signal).then(r=>{reforma=r}).catch(()=>{}));
+    if(wantSpainMcp)tasks.push(gatherSpainMcpContext(question,fetcher,signal).then(r=>{spainMcp=r}).catch(()=>{}));
+    if(tasks.length)await Promise.all(tasks);
    }
    if(welfarePriority){
     emit({type:'status',text:'Consultando el motor Welfare y resultados electorales publicados…'});
@@ -261,13 +278,14 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
    if(proposal)system+=`\n\n## Programa propuesto de España.es (atribución obligatoria)\n${proposal.text}\n`;
    if(sedes)system+=`\n\n## Vista previa del inventario (contexto; verifica en vivo)\n${sedes.text}\nUsa esto solo como pista de sedes/enlaces. La respuesta final debe basarse en lo que compruebes con la búsqueda en vivo.\n`;
    if(reforma)system+=`\n\n## Datos públicos consultados en vivo (Reforma Digital / fuentes oficiales)\n${reforma.text}\nCita estas fuentes cuando uses los datos. No inventes cifras fuera de este bloque.\n`;
+   if(spainMcp)system+=`\n\n## Datos públicos consultados en vivo (MCP España: Cómo va España / A dónde van mis impuestos)\n${spainMcp.text}\nCita estas fuentes cuando uses los datos. No inventes cifras fuera de este bloque.\n`;
    if(welfare&&(welfare.participacion||welfare.resultados)){
     system+=`\n\n## Motor Welfare · datos electorales publicados (fuente prioritaria para preguntas electorales)\n`+
      `${JSON.stringify(welfare)}\nUsa primero este bloque en preguntas sobre elecciones, escaños, participación o pactómetro. Si faltan campos, dilo explícitamente.\n`;
    }
    const procedural=proceduralEarly;
    // Trámites: siempre búsqueda en vivo (el inventario es solo preview/contexto).
-   const needsSearch=!proposal&&(procedural||willFetch||!!sedes||(!reforma&&!sedes?.liveRead))&&!/^(hola[!,. ¿?]*|gracias[!. ]*|buenos dias[!. ]*|buenas tardes[!. ]*)$/i.test(question.normalize('NFD').replace(/[\u0300-\u036f]/g,''));
+   const needsSearch=!proposal&&(procedural||willFetch||!!sedes||(!reforma&&!spainMcp&&!sedes?.liveRead))&&!/^(hola[!,. ¿?]*|gracias[!. ]*|buenos dias[!. ]*|buenas tardes[!. ]*)$/i.test(question.normalize('NFD').replace(/[\u0300-\u036f]/g,''));
    if(needsSearch){
     emit({type:'status',text:'Buscando en fuentes oficiales. Esto puede tardar…'});
     emit({type:'thinking',step:'search',text:'Sigo buscando…'});
@@ -283,6 +301,9 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
     if(g)emit({type:'identity',name:g.title+' · Propuesta',logo:g.logo});
    }
    if(reforma)emit({type:'reforma',name:'Reforma Digital',logo:REFORMA_LOGO});
+   if(spainMcp?.identities?.length){
+    for(const id of spainMcp.identities)emit({type:'reforma',name:id.name,logo:id.logo});
+   }
 
    const reader=upstream.body.getReader();
    const decoder=new TextDecoder();
@@ -343,18 +364,19 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
     }
    }
    if(!receivedText){
-    // Último recurso: solo datos YA obtenidos en vivo (Reforma), nunca catálogo local fingido.
-    if(reforma?.text){
-     const reformaAnswer='## Datos obtenidos en vivo\n\n'+reforma.text+'\n\n';
-     emit({type:'delta',text:reformaAnswer});
-     const reformaSources=[...(reforma?.sources||[]),...webSources.values()];
-     const uniqueReforma=[...new Map(reformaSources.map(s=>[s.url,{...s,title:/^\d+$/.test(s.title||'')?new URL(s.url,'https://example.test').hostname:s.title}])).values()];
-     if(uniqueReforma.length)emit({type:'sources',sources:uniqueReforma});
+    // Último recurso: solo datos YA obtenidos en vivo (Reforma / MCP España), nunca catálogo local fingido.
+    const liveBlocks=[reforma?.text,spainMcp?.text].filter(Boolean);
+    if(liveBlocks.length){
+     const liveAnswer='## Datos obtenidos en vivo\n\n'+liveBlocks.join('\n\n')+'\n\n';
+     emit({type:'delta',text:liveAnswer});
+     const liveSources=[...(reforma?.sources||[]),...(spainMcp?.sources||[]),...webSources.values()];
+     const uniqueLive=[...new Map(liveSources.map(s=>[s.url,{...s,title:/^\d+$/.test(s.title||'')?new URL(s.url,'https://example.test').hostname:s.title}])).values()];
+     if(uniqueLive.length)emit({type:'sources',sources:uniqueLive});
      await persistUsableAnswer(env,{
       question,
-      response:reformaAnswer,
-      sources:uniqueReforma,
-      intent:buildIntent({willFetch,proposalTitle,sedes,officialSedes,welfarePriority,intentProfile:queryProfile?.intent})
+      response:liveAnswer,
+      sources:uniqueLive,
+      intent:buildIntent({willFetch,proposalTitle,sedes,officialSedes,welfarePriority,intentProfile:queryProfile?.intent,spainMcp:wantSpainMcp})
      },fetcher);
      emit({type:'done'});
      controller.close();
@@ -369,10 +391,10 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
     console.error(JSON.stringify({event:'xai_search_incomplete_but_usable'}));
    }
    const welfareSources=welfare?(Object.values(welfare).filter(Boolean).map(()=>({title:'Motor Welfare · datos electorales',url:'https://www.xn--espaa-es-g3a.es/api/election'}))):[];
-   const finalSources=[...(proposal?.sources||[]),...(sedes?.sources||[]),...(reforma?.sources||[]),...welfareSources,...webSources.values()];
+   const finalSources=[...(proposal?.sources||[]),...(sedes?.sources||[]),...(reforma?.sources||[]),...(spainMcp?.sources||[]),...welfareSources,...webSources.values()];
    const uniqueFinal=[...new Map(finalSources.map(s=>[s.url,{...s,title:/^\d+$/.test(s.title||'')?new URL(s.url,'https://example.test').hostname:s.title}])).values()];
    if(uniqueFinal.length)emit({type:'sources',sources:uniqueFinal});
-   const intentText=buildIntent({willFetch,proposalTitle,sedes,officialSedes,welfarePriority,intentProfile:queryProfile?.intent});
+   const intentText=buildIntent({willFetch,proposalTitle,sedes,officialSedes,welfarePriority,intentProfile:queryProfile?.intent,spainMcp:wantSpainMcp});
    // Persistencia independiente del AbortSignal del cliente: si el navegador cierra el
    // stream tras el texto, el write a Supabase debe completarse igual.
    await persistUsableAnswer(env,{question,response:answerText,sources:uniqueFinal,intent:intentText},fetcher);
@@ -384,9 +406,9 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
     if(signal?.aborted&&!receivedText){controller.close();return}
     if(receivedText){
      // Parcial YA buscado en vivo: cerrar con eso y persistir si es usable.
-     const partialSources=[...(proposal?.sources||[]),...(sedes?.sources||[]),...(reforma?.sources||[]),...webSources.values()];
+     const partialSources=[...(proposal?.sources||[]),...(sedes?.sources||[]),...(reforma?.sources||[]),...(spainMcp?.sources||[]),...webSources.values()];
      const uniquePartial=[...new Map(partialSources.map(s=>[s.url,{...s,title:/^\d+$/.test(s.title||'')?new URL(s.url,'https://example.test').hostname:s.title}])).values()];
-     finishSources(emit,{proposal,sedes,reforma:null,webSources});
+     finishSources(emit,{proposal,sedes,reforma:null,spainMcp,webSources});
      await persistUsableAnswer(env,{question,response:answerText,sources:uniquePartial,intent:null},fetcher);
      emit({type:'done'});
      controller.close();
@@ -418,9 +440,9 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
      console.error(JSON.stringify({event:'xai_retry_failed',name:err2?.name,message:String(err2?.message||'').slice(0,200)}));
     }
     if(receivedText){
-     const retrySources=[...(proposal?.sources||[]),...(sedes?.sources||[]),...webSources.values()];
+     const retrySources=[...(proposal?.sources||[]),...(sedes?.sources||[]),...(spainMcp?.sources||[]),...webSources.values()];
      const uniqueRetry=[...new Map(retrySources.map(s=>[s.url,{...s,title:/^\d+$/.test(s.title||'')?new URL(s.url,'https://example.test').hostname:s.title}])).values()];
-     finishSources(emit,{proposal,sedes,reforma:null,webSources});
+     finishSources(emit,{proposal,sedes,reforma:null,spainMcp,webSources});
      await persistUsableAnswer(env,{question,response:answerText,sources:uniqueRetry,intent:null},fetcher);
      emit({type:'done'});
      controller.close();

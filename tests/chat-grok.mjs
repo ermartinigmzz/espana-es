@@ -21,6 +21,9 @@ const fetcher=async(url,{body}={})=>{
   return new Response(sse(['Hola. ','Según el programa, ' ,'CASA47 propone VPO.']),{status:200,headers:{'Content-Type':'text/event-stream'}});
  }
  if(String(url).includes('reforma-digital.es'))return new Response(JSON.stringify({ok:true,demo:true}),{status:200,headers:{'Content-Type':'application/json'}});
+ if(String(url).includes('comovaespana.es')||String(url).includes('adonde-van-mis-impuestos')){
+  return new Response(JSON.stringify({jsonrpc:'2.0',id:1,result:{content:[{type:'text',text:'{}'}]}}),{status:200,headers:{'Content-Type':'application/json'}});
+ }
  throw new Error('unexpected url '+url);
 };
 
@@ -56,6 +59,9 @@ const reformaFetcher=async(url,{body}={})=>{
   reformaCalls++;
   await new Promise(r=>setTimeout(r,20));
   return new Response(JSON.stringify({delays:[{train:'AVE',minutes:12}]}),{status:200,headers:{'Content-Type':'application/json'}});
+ }
+ if(String(url).includes('comovaespana.es')||String(url).includes('adonde-van-mis-impuestos')){
+  return new Response(JSON.stringify({jsonrpc:'2.0',id:1,result:{content:[{type:'text',text:'{}'}]}}),{status:200,headers:{'Content-Type':'application/json'}});
  }
  if(String(url).includes('api.x.ai')){
   const payload=JSON.parse(body);
