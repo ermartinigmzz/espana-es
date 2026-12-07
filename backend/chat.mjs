@@ -11,6 +11,13 @@ import {
  buildLiveSearchPlan,liveSearchAddon,answerStructureAddon,broadenSearchAddon,
  rankOfficialWebSources,procedureKind,looksLikeEmptyFichaAnswer
 } from './search-quality.mjs';
+import {
+ ATTACH_LIMITS,
+ normalizeAttachments,
+ mergePdfTextIntoContent,
+ buildGrokInputMessages,
+ attachmentSystemHint
+} from './attachments.mjs';
 
 /** Persistencia tras cualquier respuesta usable; no depende del AbortSignal del cliente. */
 async function persistUsableAnswer(env,{question,response,sources=[],intent=null},fetcher){
@@ -244,20 +251,26 @@ async function openGrokStream({fetcher,needsSearch,model,env,key,input,signal,em
  throw lastErr||new Error('Grok no respondió');
 }
 
-async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,officialSedes,queryProfile}){
+async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,officialSedes,queryProfile,attachments=[]}){
  const encoder=new TextEncoder();
  const model=env.XAI_MODEL||'grok-4.7';
  const key=env.XAI_API_KEY.trim();
  let upstream=null;
+ const hasImages=attachments.some(a=>a.kind==='image');
 
  const stream=new ReadableStream({async start(controller){
   const emit=x=>controller.enqueue(encoder.encode(JSON.stringify(x)+'\n'));
   let receivedText=false,answerText='';
   const webSources=new Map();
   let reforma=null,spainMcp=null,jonCharts=null,pablogguz=null,gobiernoAlerta=null,welfare=null;
+  let system=instructions;
   try{
    // Miss explícito para UX (hit ya emite cache:true vía streamCachedHit).
    emit({type:'cache',hit:false});
+   if(attachments.length){
+    emit({type:'status',text:hasImages?'Leyendo la imagen adjunta…':'Leyendo el documento adjunto…'});
+    emit({type:'thinking',step:'attachments',text:'Procesando adjuntos…'});
+   }
    const proceduralEarly=isAdministrativeProcedure(question);
    const searchPlan=buildLiveSearchPlan(question,queryProfile);
    const welfarePriority=!!queryProfile?.intent?.welfareElection;
@@ -323,7 +336,6 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
     try{welfare=await getLatestElectionData(env,fetcher,signal)}catch{}
    }
 
-   let system=instructions;
    if(proposal)system+=`\n\n## Programa propuesto de España.es (atribución obligatoria)\n${proposal.text}\n`;
    if(sedes)system+=`\n\n## Vista previa del inventario (contexto; verifica en vivo)\n${sedes.text}\nUsa esto solo como pista de sedes/enlaces. La respuesta final debe basarse en lo que compruebes con la búsqueda en vivo.\n`;
    if(reforma)system+=`\n\n## Datos públicos consultados en vivo (Reforma Digital / fuentes oficiales)\n${reforma.text}\nCita estas fuentes cuando uses los datos. No inventes cifras fuera de este bloque.\n`;
@@ -338,7 +350,10 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
    const procedural=proceduralEarly;
    const greeting=/^(hola[!,. ¿?]*|gracias[!. ]*|buenos dias[!. ]*|buenas tardes[!. ]*)$/i.test(question.normalize('NFD').replace(/[\u0300-\u036f]/g,''));
    // Trámites: siempre búsqueda en vivo (inventario = preview). Proposals already nulled when officialSedes.
-   const needsSearch=!proposal&&(procedural||officialSedes||willFetch||!!sedes||(!reforma&&!spainMcp&&!sedes?.liveRead))&&!greeting;
+// Vision turns stay on chat/completions (multimodal); PDF-only can keep live search.
+   let needsSearch=!proposal&&(procedural||officialSedes||willFetch||!!sedes||(!reforma&&!spainMcp&&!sedes?.liveRead))&&!greeting;
+   if(hasImages)needsSearch=false;
+   system+=attachmentSystemHint(attachments);
    const catalogMiss=!!(sedes?.catalogMiss||sedes?.weakHit);
    if(needsSearch){
     emit({type:'status',text:catalogMiss?'Catálogo incompleto: amplío la búsqueda en sedes oficiales…':'Buscando en fuentes oficiales. Esto puede tardar…'});
@@ -348,7 +363,8 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
     if(catalogMiss)system+=broadenSearchAddon(searchPlan);
     system+=answerStructureAddon();
    }else emit({type:'thinking',step:'draft',text:'Redactando la respuesta…'});
-   const input=[{role:'system',content:system},...messages.map(m=>({role:m.role,content:m.content}))];
+   const mode=needsSearch?'responses':'completions';
+   const input=[{role:'system',content:system},...buildGrokInputMessages(messages,{attachments,mode})];
 
    // Sin timeout artificial: Vercel maxDuration + cancelación del usuario.
    upstream=await openGrokStream({fetcher,needsSearch,model,env,key,input,signal,emit});
@@ -399,9 +415,13 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
     if(done)break;
    }
    if(!receivedText){
-    // Reintento extra de búsqueda en vivo (nunca inventario local como cierre).
+    // Reintento: vision se queda en completions; texto vuelve a búsqueda en vivo.
     emit({type:'thinking',step:'retry',text:'Sigo buscando: no recibí texto aún…'});
-    upstream=await openGrokStream({fetcher,needsSearch:true,model,env,key,input,signal,emit});
+    const retrySearch=!hasImages;
+    const retryInput=retrySearch
+     ?[{role:'system',content:system},...buildGrokInputMessages(messages,{attachments,mode:'responses'})]
+     :input;
+    upstream=await openGrokStream({fetcher,needsSearch:retrySearch,model,env,key,input:retryInput,signal,emit});
     const reader2=upstream.body.getReader();
     const decoder2=new TextDecoder();
     let pending2='';
@@ -455,7 +475,7 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
     emit({type:'status',text:'Amplío la búsqueda: aún no hay pasos/requisitos útiles…'});
     emit({type:'replace'});
     const rewriteSystem=system+broadenSearchAddon(searchPlan)+'\nLa respuesta anterior quedó vacía. Reescribe el trámite completo con Pasos y Requisitos reales a partir de la búsqueda ampliada y las URLs prioritarias. No uses plantillas de «no hay ficha».';
-    const rewriteInput=[{role:'system',content:rewriteSystem},...messages.map(m=>({role:m.role,content:m.content}))];
+    const rewriteInput=[{role:'system',content:rewriteSystem},...buildGrokInputMessages(messages,{attachments,mode:'responses'})];
     answerText='';
     receivedText=false;
     try{
@@ -496,7 +516,8 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
    const intentText=buildIntent({willFetch,proposalTitle,sedes,officialSedes,welfarePriority,intentProfile:queryProfile?.intent,spainMcp:wantSpainMcp,searchPlan});
    // Persistencia independiente del AbortSignal del cliente: si el navegador cierra el
    // stream tras el texto, el write a Supabase debe completarse igual.
-   await persistUsableAnswer(env,{question,response:answerText,sources:uniqueFinal,intent:intentText},fetcher);
+   // No cachear turnos con imagen: la clave textual no representa el adjunto.
+   if(!hasImages)await persistUsableAnswer(env,{question,response:answerText,sources:uniqueFinal,intent:intentText},fetcher);
    emit({type:'done'});
    controller.close();
   }catch(error){
@@ -515,7 +536,9 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
     }
     emit({type:'thinking',step:'retry',text:'Sigo buscando en fuentes oficiales…'});
     try{
-     upstream=await openGrokStream({fetcher,needsSearch:true,model,env,key,input:[{role:'system',content:instructions},...messages.map(m=>({role:m.role,content:m.content}))],signal,emit});
+     const retrySearch=!hasImages;
+     const retryInput=[{role:'system',content:system},...buildGrokInputMessages(messages,{attachments,mode:retrySearch?'responses':'completions'})];
+     upstream=await openGrokStream({fetcher,needsSearch:retrySearch,model,env,key,input:retryInput,signal,emit});
      const reader=upstream.body.getReader();
      const decoder=new TextDecoder();
      let pending='';
@@ -570,34 +593,46 @@ export async function handleChat(request,env,fetcher=fetch){
   }catch{return json({error:'Origen no permitido.'},403)}
  }
  if(!request.headers.get('content-type')?.startsWith('application/json'))return json({error:'Se requiere JSON.'},415);
- const raw=await request.text();if(raw.length>40000)return json({error:'Conversación demasiado larga.'},413);
+ const raw=await request.text();if(raw.length>ATTACH_LIMITS.maxBodyBytes)return json({error:'Conversación o adjuntos demasiado grandes.'},413);
  let payload;try{payload=JSON.parse(raw)}catch{return json({error:'Solicitud inválida.'},400)}
  const messages=payload.messages;
  if(!Array.isArray(messages)||messages.length<1||messages.length>20||messages.some(m=>!['user','assistant'].includes(m.role)||typeof m.content!=='string'||!m.content.trim()||m.content.length>6000)||messages.at(-1).role!=='user')return json({error:'Mensajes inválidos.'},400);
 
- const text=messages.at(-1).content||'';
+ const parsedAttachments=normalizeAttachments(payload.attachments);
+ if(!parsedAttachments.ok)return json({error:parsedAttachments.error},400);
+ const attachments=parsedAttachments.attachments;
+
+ // Copia mutable: inyecta texto de PDF en el último turno (las imágenes van aparte a vision).
+ const enriched=[...messages];
+ const last={...enriched.at(-1)};
+ last.content=mergePdfTextIntoContent(last.content,attachments);
+ if(last.content.length>24000)last.content=last.content.slice(0,24000);
+ enriched[enriched.length-1]=last;
+
+ // Perfil / caché / búsqueda usan la pregunta del usuario, no el volcado del PDF.
  const focus=conversationFocus(messages);
  const queryProfile=buildQueryProfile(focus);
- if(/\bsimulador\b/i.test(text)||!env.XAI_API_KEY?.trim()){
-  return new Response(demoStream(messages,request.signal),{headers:ndjsonHeaders()});
+ if(/\bsimulador\b/i.test(messages.at(-1).content||'')||!env.XAI_API_KEY?.trim()){
+  return new Response(demoStream(enriched,request.signal),{headers:ndjsonHeaders()});
  }
 
- // Caché fresca (< TTL, ~6 meses por defecto): sirve hit.
- // Stale o miss → flujo live; al completar, upsert actualiza espana_chat_cache.
- try{
-  const variants=equivalentCacheQueries(focus,queryProfile);
-  for(let i=0;i<variants.length;i++){
-   const hit=await lookupCachedResponse(env,variants[i],{fetcher,signal:request.signal});
-   if(hit?.response){
-    const from=i===0?(hit.from||'supabase'):'equivalence';
-    return new Response(streamCachedHit({...hit,from},request.signal),{headers:ndjsonHeaders()});
+ // Caché solo para turnos sin adjuntos (la clave es textual).
+ if(!attachments.length){
+  try{
+   const variants=equivalentCacheQueries(focus,queryProfile);
+   for(let i=0;i<variants.length;i++){
+    const hit=await lookupCachedResponse(env,variants[i],{fetcher,signal:request.signal});
+    if(hit?.response){
+     const from=i===0?(hit.from||'supabase'):'equivalence';
+     return new Response(streamCachedHit({...hit,from},request.signal),{headers:ndjsonHeaders()});
+    }
    }
+  }catch(err){
+   if(err?.name==='AbortError')throw err;
   }
- }catch(err){
-  if(err?.name==='AbortError')throw err;
  }
 
- let proposal=globalThis.EspanaPropuestas?.retrieve?.(messages)||null;
+ let proposal=attachments.length?null:globalThis.EspanaPropuestas?.retrieve?.(enriched)||null;
  let sedes=null;
 
  const proceduralFocus=isAdministrativeProcedure(focus);
@@ -606,7 +641,7 @@ export async function handleChat(request,env,fetcher=fetch){
  if(officialSedes)proposal=null;
 
  return streamGrok({
-  messages,env,fetcher,signal:request.signal,proposal,sedes,question:focus,officialSedes,queryProfile
+  messages:enriched,env,fetcher,signal:request.signal,proposal,sedes,question:focus,officialSedes,queryProfile,attachments
  });
 }
 
