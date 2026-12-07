@@ -50,6 +50,20 @@
     },
     "serpavi": {
       "url": "https://reforma-digital.es/mcp/serpavi"
+    },
+    "como-va-espana": {
+      "url": "https://comovaespana.es/mcp"
+    },
+    "adonde-van-mis-impuestos": {
+      "url": "https://adonde-van-mis-impuestos.vercel.app/api/mcp"
+    },
+    "es-ine": {
+      "command": "uvx",
+      "args": ["--with", "mcp>=1.6,<1.12", "--with", "pydantic<2.12", "--from", "ine-mcp", "ine_mcp"]
+    },
+    "dgt": {
+      "command": "uvx",
+      "args": ["--with", "mcp>=1.6,<1.12", "--with", "pydantic<2.12", "--from", "dgt-cli[mcp]", "dgt", "mcp"]
     }
   }
 }

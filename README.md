@@ -41,12 +41,23 @@ La compilación genera `dist/server/index.js`, un Worker con los recursos incorp
 | `scripts/build.mjs` | Compilación para Sites |
 | `tests/` | Pruebas de propuestas, sedes, API, persistencia e idempotencia |
 | `drizzle/` | Migraciones de la base de opiniones |
-| `.cursor/mcp.json` | Servidores MCP de Reforma Digital (Cursor Desktop) |
+| `.cursor/mcp.json` | Servidores MCP (Reforma Digital + datos públicos España) |
 | `.vscode/mcp.json` | Los mismos servidores MCP para VS Code |
 
-El buscador llama a `/api/chat`. Con el secreto `XAI_API_KEY` responde con Grok, el programa propuesto, coincidencias del inventario de sedes (lectura en vivo de catálogos activados: Salamanca, Barcelona, Madrid y Tarragona) y datos públicos de Reforma Digital. Sin clave, usa el corpus local, el inventario de sedes y la guía de Salamanca. No introducir claves en los archivos.
+El buscador llama a `/api/chat`. Con el secreto `XAI_API_KEY` responde con Grok, el programa propuesto, coincidencias del inventario de sedes (lectura en vivo de catálogos activados: Salamanca, Barcelona, Madrid y Tarragona) y datos públicos de Reforma Digital más, cuando encaja, Cómo va España y A dónde van mis impuestos. Sin clave, usa el corpus local, el inventario de sedes y la guía de Salamanca. No introducir claves en los archivos.
 
-Los 17 servidores MCP de Reforma Digital están en `.cursor/mcp.json` y `.vscode/mcp.json` (guía: https://reforma-digital.es/developers/mcp.md). En Cursor Desktop, recarga MCP tras abrir el repo.
+### Servidores MCP
+
+En `.cursor/mcp.json` y `.vscode/mcp.json`:
+
+- **17 de Reforma Digital** (HTTP Instinct, sin clave): guía https://reforma-digital.es/developers/mcp.md
+- **Cómo va España** (`como-va-espana`): `https://comovaespana.es/mcp` — indicadores y resumen; el chat lo consulta por HTTP
+- **A dónde van mis impuestos** (`adonde-van-mis-impuestos`): `https://adonde-van-mis-impuestos.vercel.app/api/mcp` — impuestos, gasto, IPC, salarios, presupuestos municipales; el chat lo consulta por HTTP
+- **INE oficial** (`es-ine`, stdio): `uvx --with 'mcp>=1.6,<1.12' --with 'pydantic<2.12' --from ine-mcp ine_mcp` (requiere [uv](https://docs.astral.sh/uv/)). Clave distinta de Reforma `ine`. En producción el chat sigue usando Reforma `/ine` (HTTP); Desktop Cursor usa `es-ine` vía uvx
+- **DGT** (`dgt`, stdio): `uvx --with 'mcp>=1.6,<1.12' --with 'pydantic<2.12' --from 'dgt-cli[mcp]' dgt mcp`. En producción el chat sigue usando Reforma `/trafico` para incidencias HTTP
+- **SpainOS**: no hay MCP (`/mcp` 404) y los términos impiden usar `/api` desde fuera. Logo en `public/assets/spainos.png` para uso futuro. Citación solo vía https://spainos.com/llms.txt hasta que publiquen MCP o den acceso (info@spainos.com)
+
+Logotipos en `public/assets/`: `como-va-espana.png`, `adonde-van-mis-impuestos.png`, `es-ine.png`, `dgt.png`, `spainos.png`. En Cursor Desktop, recarga MCP tras abrir el repo.
 
 ## Despliegue en Vercel
 

@@ -168,6 +168,9 @@ const fetcher=async(url,{body}={})=>{
   return new Response(sse(['Respuesta live de prueba sobre CASA47 con suficiente texto para cachear la entrada. ']),{status:200,headers:{'Content-Type':'text/event-stream'}});
  }
  if(String(url).includes('reforma-digital.es'))return new Response('{}',{status:200});
+ if(String(url).includes('comovaespana.es')||String(url).includes('adonde-van-mis-impuestos')){
+  return new Response(JSON.stringify({jsonrpc:'2.0',id:1,result:{content:[{type:'text',text:'{}'}]}}),{status:200});
+ }
  throw new Error('unexpected '+url);
 };
 

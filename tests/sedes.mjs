@@ -62,6 +62,9 @@ const staError=`<!DOCTYPE html><div class="error">Faltan parámetros necesarios 
 
 const fetcher=async(url,{method,body}={})=>{
  const u=String(url);
+ if(u.includes('comovaespana.es')||u.includes('adonde-van-mis-impuestos')||u.includes('reforma-digital.es')){
+  return new Response(JSON.stringify({jsonrpc:'2.0',id:1,result:{content:[{type:'text',text:'{}'}]}}),{status:200,headers:{'Content-Type':'application/json'}});
+ }
  if(u.includes('aytosalamanca.gob.es')&&u.includes('doEvent')&&!u.includes('APP_CODE=')){
   return new Response(staError,{status:400,headers:{'Content-Type':'text/html'}});
  }
