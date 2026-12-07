@@ -85,6 +85,11 @@
       "type": "stdio",
       "command": "uvx",
       "args": ["--with", "mcp>=1.6,<1.12", "--with", "pydantic<2.12", "--from", "dgt-cli[mcp]", "dgt", "mcp"]
+    },
+    "renfe-cli": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["${workspaceFolder}/scripts/renfe-mcp.mjs"]
     }
   }
 }

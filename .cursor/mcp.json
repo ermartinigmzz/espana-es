@@ -64,6 +64,10 @@
     "dgt": {
       "command": "uvx",
       "args": ["--with", "mcp>=1.6,<1.12", "--with", "pydantic<2.12", "--from", "dgt-cli[mcp]", "dgt", "mcp"]
+    },
+    "renfe-cli": {
+      "command": "node",
+      "args": ["scripts/renfe-mcp.mjs"]
     }
   }
 }
