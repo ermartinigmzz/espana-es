@@ -4,7 +4,8 @@ import {fileURLToPath} from 'node:url';
 import {dirname,join} from 'node:path';
 import {
  procedureKind,expandAdminToken,catalogKindScoreDelta,
- isAltaCatalogTitle,isVolanteCatalogTitle,inventoryOfficialBoost
+ isAltaCatalogTitle,isVolanteCatalogTitle,inventoryOfficialBoost,
+ knownProcedureLinks
 } from './search-quality.mjs';
 
 const ROOT=dirname(fileURLToPath(import.meta.url));
@@ -137,7 +138,7 @@ export function prefersOfficialSedes(question){
  return /\b(sede electronica|sedes electronicas|catalogo|donde tramit|donde presentar)\b/.test(q)
   ||(/\bsede\b/.test(q)&&/\b(aeat|dgt|sepe|inss|seguridad social|catastro|boe|fnmt|imserso|ayuntamiento|oager|salamanca|barcelona|madrid|tarragona)\b/.test(q))
   ||/\b(oager|seguridad social|seg[.]?\s*social|tgss|sistema red)\b/.test(q)
-  ||(cities.length>0&&/\b(tramite|tramites|catalogo|procedimiento|ayuntamiento|empadronamiento|empadronar|padron|volante|recaudacion|impuesto|tributo|ibi|plusvalia|sede)\b/.test(q));
+  ||(cities.length>0&&/\b(tramite|tramites|catalogo|procedimiento|ayuntamiento|empadronamiento|empadronar(?:me|se|te|nos|os)?|padron|volante|recaudacion|impuesto|tributo|ibi|plusvalia|sede)\b/.test(q));
 }
 
 function wantsOager(question){
@@ -377,7 +378,7 @@ function wantsCityCatalog(question,cityId,matches){
  const q=normalize(question);
  const city=CITY_CATALOGS[cityId];
  if(!city?.cityRe.test(q))return false;
- if(/\b(catalogo|tramite|tramites|procedimiento|empadronamiento|empadronar|empadron|padron|volante|volant|ayuntamiento|ajuntament|sede)\b/.test(q))return true;
+ if(/\b(catalogo|tramite|tramites|procedimiento|empadronamiento|empadronar(?:me|se|te|nos|os)?|empadron|padron|volante|volant|ayuntamiento|ajuntament|sede)\b/.test(q))return true;
  return matches.some(s=>s.verification==='live_catalog_read_enabled'&&city.cityRe.test(normalize(s.name+' '+(s.aliases||[]).join(' '))));
 }
 
@@ -500,6 +501,8 @@ export async function gatherSedesContext(question,fetcher=fetch,signal){
  const logos=[];
  let liveRead=false;
  let knownService=false;
+ let catalogMiss=false;
+ let weakHit=false;
  let skipSalamancaCatalog=false;
  // Accesos municipales conocidos: no seguir autenticación ni guardar instancias personales.
  if(/\bsalamanca\b/.test(normalize(question))){
@@ -522,6 +525,19 @@ export async function gatherSedesContext(question,fetcher=fetch,signal){
    knownService=true;
    // Volante: ficha canónica basta. Alta: seguir leyendo el catálogo STA para priorizar «Alta en el Padrón…».
    skipSalamancaCatalog=padronIntent==='volante'||registro;
+  }
+ }
+
+ // Madrid: fichas conocidas de padrón (la sede a menudo no parsea bien el listado).
+ if(/\bmadrid\b/.test(normalize(question))){
+  const padronIntent=padronProcedureIntent(question);
+  if(padronIntent==='alta'||padronIntent==='volante'){
+   const service=padronIntent==='volante'?MADRID_SERVICES.volante:MADRID_SERVICES.alta;
+   parts.unshift(`### ${service.title}\n${service.description}\nFicha pública prioritaria: ${service.infoUrl}\nGuía/asistente: ${(service.extraUrls||[]).map(u=>u.url).join(' | ')}\nComprobado el ${service.checkedAt}: URLs públicas de sede.madrid.es / madrid.es; no se ha presentado el trámite. Extrae pasos y requisitos de estas fichas o de la búsqueda en vivo; no cierres con plantilla vacía ni solo con el índice genérico de trámites.`);
+   sources.unshift({title:service.title+' · ficha oficial',url:service.infoUrl,origin:'sedes'});
+   for(const extra of service.extraUrls||[])sources.push({title:extra.title,url:extra.url,origin:'sedes'});
+   logos.push(CITY_CATALOGS.madrid.favicon);
+   knownService=true;
   }
  }
 
@@ -582,13 +598,32 @@ export async function gatherSedesContext(question,fetcher=fetch,signal){
   if(catalog.ok){
    liveRead=liveRead||catalog.hits.length>0;
    const block=formatCatalogBlock(catalog,question);
+   if(block.weakHit){
+    weakHit=true;
+    catalogMiss=true;
+   }
    parts.push(block.text);
    sources.push(...block.sources);
    logos.push(...(block.logos||[]));
+   if(block.weakHit){
+    const hints=knownProcedureLinks(question);
+    if(hints.length){
+     parts.push(`### Ampliar búsqueda (sin coincidencia de catálogo)\nNo hay ficha indexada usable. Antes de admitir fallo, consulta estas URLs oficiales y extrae Pasos/Requisitos:\n`+hints.map(h=>`- ${h.title}: ${h.url}`).join('\n'));
+     for(const h of hints)sources.push({title:h.title,url:h.url,origin:'sedes'});
+    }
+   }
   }else{
+   catalogMiss=true;
    const city=catalog.city||CITY_CATALOGS[cityId];
-   parts.push(`### Catálogo · ${city.label}\nNo se pudo leer el catálogo en vivo (${catalog.error}). Enlace oficial: ${catalog.url}`);
+   const hints=knownProcedureLinks(question);
+   parts.push(`### Catálogo · ${city.label}\nNo se pudo leer el catálogo en vivo (${catalog.error}). No cierres con Pasos/Requisitos vacíos: amplía la búsqueda en la sede (${city.portal||catalog.url}), páginas del catálogo y fichas conocidas.`);
    sources.push({title:`Catálogo · ${city.label}`,url:catalog.url});
+   if(hints.length){
+    parts.push(`### URLs oficiales prioritarias · ${city.label}\n`+hints.map(h=>`- ${h.title}: ${h.url}`).join('\n'));
+    for(const h of hints)sources.push({title:h.title,url:h.url,origin:'sedes'});
+   }else{
+    sources.push({title:`Sede · ${city.label}`,url:city.portal||catalog.url});
+   }
    logos.push(...(catalog.logos||[city.favicon]));
   }
  }
@@ -628,7 +663,7 @@ export async function gatherSedesContext(question,fetcher=fetch,signal){
  }
 
  const disclaimer='\n\nAtribución: enlaces de administraciones públicas. España.es no presenta trámites ni sustituye la sede competente. Inventario completo: '+String(!!inventory.complete)+'.';
- return {text:parts.join('\n\n')+disclaimer,sources:unique.slice(0,12),logos:uniqueLogos,liveRead,knownService};
+ return {text:parts.join('\n\n')+disclaimer,sources:unique.slice(0,12),logos:uniqueLogos,liveRead,knownService,catalogMiss,weakHit};
 }
 
 export {loadInventory,matchInventory,wantsSedes,wantsOager,CITY_CATALOGS,isStaErrorPage,searchCatalog,formatCatalogBlock};
@@ -674,6 +709,30 @@ async function readBilbaoCatalog(question,fetcher,signal){
  if(!items.length)return {ok:false,error:result.error||'sin procedimientos legibles; verificar con búsqueda web',url,city};
  return {ok:true,url,total:items.length,hits:searchCatalog(items,question,{extraStop:['bilbao','bilbo','habitantes']}),city,logos:[city.favicon]};
 }
+
+/** Madrid · padrón: fichas públicas estables cuando el parser del catálogo falla. */
+export const MADRID_SERVICES={
+ alta:{
+  title:'Madrid · Padrón · Empadronamiento (altas y cambios de domicilio)',
+  infoUrl:'https://sede.madrid.es/portal/site/tramites/menuitem.62876cb64654a55e2dbd7003a8a409a0/?vgnextchannel=775ba38813180210VgnVCM100000c90da8c0RCRD&vgnextfmt=default&vgnextoid=3e3debb41f6e2410VgnVCM2000000c205a0aRCRD',
+  checkedAt:'07-12-2026',
+  description:'Trámite de la sede electrónica del Ayuntamiento de Madrid: «Padrón Municipal. Empadronamiento (altas y cambios de domicilio)». Inscripción o cambio de domicilio en el padrón de Madrid capital. No es el volante/certificado. Canales habituales: sede electrónica (con identificación) u oficinas de atención con cita. Extraer requisitos (identidad, acreditación de vivienda, autorizaciones) de la ficha, la guía PDF y el asistente de documentación.',
+  extraUrls:[
+   {title:'Madrid · Guía ciudadana alta en padrón (PDF)',url:'https://sede.madrid.es/UnidadesDescentralizadas/UDCEstadistica/TramitesMunicipales/Ficheros/Guia%20ALTA%20PADRON%20SEDE%20ORIENTADA%20AL%20CIUDADANO.pdf'},
+   {title:'Madrid · Asistente de documentación para el padrón',url:'https://sede.madrid.es/portal/site/tramites/menuitem.06fd2bf9ef855e5361bada0488a409a0/?vgnextchannel=bad0adb92e389210VgnVCM100000171f5a0aRCRD&vgnextfmt=default&vgnextoid=c3381df6efd04810VgnVCM1000008a4a900aRCRD'},
+   {title:'Madrid · Cita previa trámites de padrón',url:'https://www.madrid.es/portales/munimadrid/es/Inicio/Sistema-municipal-de-cita-previa/Tramites-de-Padron-y-censo-electoral-con-cita-previa/?vgnextchannel=a87c90aaaeb30810VgnVCM1000001d4a900aRCRD&vgnextoid=3da7968042610810VgnVCM1000001d4a900aRCRD'}
+  ]
+ },
+ volante:{
+  title:'Madrid · Padrón · Volante / certificado (buscar en sede)',
+  infoUrl:'https://sede.madrid.es/portal/site/tramites',
+  checkedAt:'07-12-2026',
+  description:'Para volante o certificado de empadronamiento en Madrid, localizar el trámite concreto en la sede (no confundir con el alta). Usar búsqueda en vivo sobre sede.madrid.es y cita previa de padrón si aplica.',
+  extraUrls:[
+   {title:'Madrid · Cita previa trámites de padrón',url:'https://www.madrid.es/portales/munimadrid/es/Inicio/Sistema-municipal-de-cita-previa/Tramites-de-Padron-y-censo-electoral-con-cita-previa/?vgnextchannel=a87c90aaaeb30810VgnVCM1000001d4a900aRCRD&vgnextoid=3da7968042610810VgnVCM1000001d4a900aRCRD'}
+  ]
+ }
+};
 
 /** Padrón (alta ≠ volante) y Registro General son servicios distintos; las URLs con UUID de instancia no son enlaces reutilizables. */
 export const SALAMANCA_SERVICES={

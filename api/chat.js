@@ -38,7 +38,7 @@ export default async function handler(req,res){
   return;
  }
  try{
-  const body=await readBody(req,40000);
+  const body=await readBody(req,1_500_000);
   const request=toWebRequest(req,body);
   const response=await handleChat(request,process.env);
   await sendWebResponse(res,response);
