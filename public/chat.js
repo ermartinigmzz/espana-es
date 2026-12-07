@@ -87,6 +87,7 @@
    if(/comovaespana\.es$/i.test(url.hostname))return new URL('assets/como-va-espana.png',location.href).href;
    if(/adonde-van-mis-impuestos\.vercel\.app$/i.test(url.hostname))return new URL('assets/adonde-van-mis-impuestos.png',location.href).href;
    if(/graficos-jongonzlz\.vercel\.app$/i.test(url.hostname)||/elequidistante\.github\.io$/i.test(url.hostname))return new URL('assets/jon-gonzalez.svg',location.href).href;
+   if(/^(x|twitter)\.com$/i.test(url.hostname)&&/^\/gobiernoalerta\/?$/i.test(url.pathname))return new URL('assets/gobiernoalerta.jpg',location.href).href;
    // Solo DDG para el resto; onerror cae a favicon.svg sin reintentos.
    return `https://icons.duckduckgo.com/ip3/${encodeURIComponent(url.hostname.replace(/^www\./i,'').toLowerCase())}.ico`;
   }catch{return new URL('favicon.svg',location.href).href}
@@ -499,13 +500,18 @@ function conciseStatusText(text){
   for(const source of sources){
    const url=new URL(source.url),internal=url.origin===location.origin;
    const a=document.createElement('a');a.className='chat-source-item';
-   const img=document.createElement('img');img.src=resolveIcon(url.href)||'favicon.svg';img.alt='';img.width=16;img.height=16;img.referrerPolicy='no-referrer';
+   const img=document.createElement('img');
+   const localImage=typeof source.image==='string'&&source.image&&!/^https?:/i.test(source.image)?new URL(source.image,location.href).href:null;
+   img.src=(source.origin==='gobiernoalerta'&&localImage)||resolveIcon(url.href)||'favicon.svg';
+   img.alt='';img.width=16;img.height=16;img.referrerPolicy='no-referrer';
    img.onerror=()=>{if(img.dataset.fallback==='1'){img.remove();return}img.dataset.fallback='1';img.src='favicon.svg'};
    const text=document.createElement('span');text.className='chat-source-text';
    const title=document.createElement('span');title.textContent=source.title;
    const domain=document.createElement('small');
    if(source.origin==='jon-gonzalez')domain.textContent='Jon González (@jongonzlz)';
-   else{
+   else if(source.origin==='gobiernoalerta'||source.attribution==='@GobiernoAlerta'){
+    domain.textContent=source.blurb||'Los movimientos en redes sociales de cuentas institucionales y de miembros actuales y pasados de las administraciones en España';
+   }else{
     const originNote=source.origin==='web'?' · Búsqueda de Grok'
      :(source.origin==='pablogguz'||source.attribution==='@pablogguz_')?' · @pablogguz_'
      :'';
