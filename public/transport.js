@@ -46,8 +46,10 @@ Consulta los formularios y requisitos vigentes en los enlaces oficiales antes de
  yield {type:'sources',sources:[{title:'Formularios · Ayuntamiento de Salamanca',url:'https://www.aytosalamanca.gob.es/sta/CarpetaPublic/doEvent?APP_CODE=STA&PAGE_CODE=ASAL_DES_FOR'},{title:'Hoja de inscripción y documentación (PDF)',url:'https://aytosalamanca.es/documents/20119/671211/Hoja%2Bde%2Binscripcion/a89eccd8-6d8f-b531-8afb-c6eaf45525cf?t=1715620718481'}]};
 }
 
-async function* fromApi({messages,signal}){
- const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({messages}),signal});
+async function* fromApi({messages,attachments,signal}){
+ const body={messages};
+ if(Array.isArray(attachments)&&attachments.length)body.attachments=attachments;
+ const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(body),signal});
  if(!response.ok){
   const error=await response.json().catch(()=>({}));
   throw new Error(error.error||`El asistente no respondió (${response.status}).`);
@@ -79,12 +81,12 @@ async function* fromApi({messages,signal}){
  }finally{await reader.cancel().catch(()=>{})}
 }
 
-window.EspanaChat.setTransport(async function*({messages,signal}){
+window.EspanaChat.setTransport(async function*({messages,attachments,signal}){
  let started=false;
  // Reintenta /api/chat: no sustituir una búsqueda fallida por inventario estático.
  for(let attempt=1;attempt<=3;attempt++){
   try{
-   for await(const event of fromApi({messages,signal})){if(event.type==='delta')started=true;yield event;}
+   for await(const event of fromApi({messages,attachments,signal})){if(event.type==='delta')started=true;yield event;}
    return;
   }catch(err){
    if(err.name==='AbortError')throw err;

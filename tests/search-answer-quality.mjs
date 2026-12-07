@@ -4,11 +4,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
- procedureKind,buildLiveSearchPlan,liveSearchAddon,answerStructureAddon,
+ procedureKind,buildLiveSearchPlan,liveSearchAddon,answerStructureAddon,broadenSearchAddon,
  rankOfficialWebSources,expandAdminToken,catalogKindScoreDelta,
- isAltaCatalogTitle,isVolanteCatalogTitle,looksLikeStatusAnswer,hasGuideSkeleton
+ isAltaCatalogTitle,isVolanteCatalogTitle,looksLikeEmptyFichaAnswer,looksLikeStatusAnswer,
+ hasGuideSkeleton,knownProcedureLinks
 } from '../backend/search-quality.mjs';
-import {searchCatalog,parseStaCatalog} from '../backend/sedes.mjs';
+import {searchCatalog,parseStaCatalog,gatherSedesContext,MADRID_SERVICES} from '../backend/sedes.mjs';
 import {handleChat,buildQueryProfile,isAdministrativeProcedure} from '../backend/chat.mjs';
 
 const STA_FIXTURE=`<!DOCTYPE html><html><body><script>
@@ -84,17 +85,18 @@ test('rankOfficialWebSources: sede/gob before foros',()=>{
  assert.ok(!ranked.some(s=>/Foro|Wiki/.test(s.title)));
 });
 
-test('answer + search addons exigen guía y no-good-hit',()=>{
+test('answer + search addons exigen guía y ampliar si falla ficha',()=>{
  const plan=buildLiveSearchPlan('cita previa AEAT');
  const search=liveSearchAddon(plan);
  const answer=answerStructureAddon();
  assert.match(search,/Plan de búsqueda en vivo/);
- assert.match(search,/no hay ficha oficial usable/i);
+ assert.match(search,/NUNCA cierres con Pasos\/Requisitos vacíos/i);
+ assert.match(search,/AMPLÍA la búsqueda/i);
  assert.match(search,/suplemento/i);
- assert.match(answer,/## Cómo solicitar|## Requisitos|## Enlace oficial/);
- assert.match(answer,/Compruebo/);
- assert.match(answer,/viñetas/);
- assert.match(answer,/evidencia es débil/i);
+ assert.match(answer,/## Cómo solicitar|## Requisitos|## Pasos|Formato guía/);
+ assert.match(answer,/## Enlace oficial/);
+ assert.match(answer,/Compruebo|No los detallo/i);
+ assert.match(broadenSearchAddon(plan),/Ampliación obligatoria/i);
 });
 
 test('looksLikeStatusAnswer rejects checking prose, accepts guide',()=>{
@@ -102,6 +104,99 @@ test('looksLikeStatusAnswer rejects checking prose, accepts guide',()=>{
  assert.equal(looksLikeStatusAnswer('Voy a consultar la sede electrónica.'),true);
  assert.equal(looksLikeStatusAnswer('Puedes solicitar el **alta en el padrón** en la [sede de Tarragona](https://seu.tarragona.cat).\n\n## Cómo solicitar\n- **Online:** entra en la ficha.\n- [Ficha oficial](https://seu.tarragona.cat/sta)\n\n## Requisitos\n- DNI en vigor.\n'),false);
  assert.equal(hasGuideSkeleton('Puedes renovar el DNI con cita previa.\n\n## Cómo solicitar\n- Pide cita en la web oficial.\n\n## Enlace oficial\n- [Cita DNI](https://www.citapreviadnie.es/)\n'),true);
+});
+
+test('Madrid empadronamiento: plan + URLs conocidas + detector vacío',()=>{
+ const plan=buildLiveSearchPlan('Cómo empadronarte en Madrid');
+ assert.equal(plan.kind,'alta_padron');
+ assert.equal(plan.city,'madrid');
+ assert.ok(plan.queries.some(q=>/madrid/i.test(q)));
+ assert.ok(plan.preferredHosts.some(h=>/madrid\.es/i.test(h)));
+ assert.ok(plan.knownLinks.length>=1);
+ assert.ok(plan.knownLinks.some(l=>/sede\.madrid\.es/i.test(l.url)&&/vgnextoid=/i.test(l.url)));
+ const addon=liveSearchAddon(plan,{catalogMiss:true});
+ assert.match(addon,/sede\.madrid\.es|Empadronamiento/i);
+ assert.match(addon,/catálogo\/STA local NO dio ficha/i);
+ assert.ok(knownProcedureLinks('empadronamiento Madrid','alta_padron').some(l=>l.url===MADRID_SERVICES.alta.infoUrl));
+
+ const empty=`Empadronarte en Madrid es un alta en el padrón del Ayuntamiento de Madrid. No encuentro el procedimiento concreto: la ficha oficial no se ha podido consultar.
+
+## Pasos
+No los detallo: no hay ficha oficial usable.
+
+## Requisitos
+No constan en la información verificada. Compruébalos en la sede del Ayuntamiento de Madrid antes de iniciar el trámite.
+
+## Enlace oficial
+- [Trámites del Ayuntamiento de Madrid](https://sede.madrid.es/portal/site/tramites)
+- [Catálogo de trámites del Ayuntamiento de Madrid](https://sede.madrid.es/portal/site/tramites)`;
+ assert.equal(looksLikeEmptyFichaAnswer(empty),true);
+ assert.equal(looksLikeEmptyFichaAnswer('## Pasos\n- Identifícate en la sede.\n\n## Requisitos\n- DNI.\n'),false);
+});
+
+test('Madrid catalog miss injects known ficha and catalogMiss flag',async()=>{
+ const ctx=await gatherSedesContext('Cómo empadronarte en Madrid',async()=>new Response('Forbidden',{status:403}));
+ assert.ok(ctx);
+ assert.equal(ctx.catalogMiss,true);
+ assert.ok(ctx.knownService);
+ assert.match(ctx.text,/Empadronamiento \(altas y cambios/i);
+ assert.ok(ctx.sources.some(s=>s.url===MADRID_SERVICES.alta.infoUrl));
+ assert.ok(!ctx.sources.every(s=>/portal\/site\/tramites\/?$/i.test(s.url)));
+});
+
+test('similar miss: Bilbao 403 still forces broaden guidance in chat system',async()=>{
+ let system='';
+ const res=await handleChat(new Request('https://test.example/api/chat',{
+  method:'POST',
+  headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({messages:[{role:'user',content:'Empadronamiento en Bilbao'}]})
+ }),{XAI_API_KEY:'test'},async(url,opt)=>{
+  if(!String(url).includes('api.x.ai'))return new Response('Forbidden',{status:403});
+  system=JSON.parse(opt.body).input[0].content;
+  assert.match(system,/AMPLÍA la búsqueda|Ampliación obligatoria|NUNCA cierres/i);
+  assert.match(system,/## Pasos/);
+  return new Response('data: '+JSON.stringify({type:'response.output_text.delta',delta:'Empadronarte en Bilbao se gestiona en el Ayuntamiento.\n\n## Pasos\n- Entra en la sede.\n\n## Requisitos\n- DNI.\n\n## Enlace oficial\n- [Padrón Bilbao](https://www.bilbao.eus/padron)\n'})+'\n\ndata: '+JSON.stringify({type:'response.completed'})+'\n\n');
+ });
+ const txt=await res.text();
+ assert.match(txt,/"type":"done"/);
+ assert.match(system,/Plan de búsqueda en vivo/);
+});
+
+test('empadronarte Madrid cuenta como trámite y fuerza búsqueda',()=>{
+ assert.equal(isAdministrativeProcedure('Cómo empadronarte en Madrid'),true);
+ assert.equal(buildQueryProfile('Cómo empadronarte en Madrid').procedureKind,'alta_padron');
+});
+
+test('empty ficha draft triggers rewrite stream',async()=>{
+ let calls=0;
+ const empty=`No encuentro el procedimiento concreto: la ficha oficial no se ha podido consultar.\n\n## Pasos\nNo los detallo: no hay ficha oficial usable.\n\n## Requisitos\nNo constan en la información verificada.\n\n## Enlace oficial\n- [Trámites del Ayuntamiento de Madrid](https://sede.madrid.es/portal/site/tramites)\n`;
+ const good=`**Empadronarte en Madrid** es el alta en el padrón municipal.\n\n## Pasos\n- Accede a la ficha de empadronamiento en la sede.\n- Identifícate electrónicamente o pide cita.\n- Aporta identidad y acreditación de vivienda.\n\n## Requisitos\n- DNI/NIE o pasaporte.\n- Contrato o título de la vivienda.\n\n## Enlace oficial\n- [Empadronamiento Madrid](${MADRID_SERVICES.alta.infoUrl})\n`;
+ const res=await handleChat(new Request('https://test.example/api/chat',{
+  method:'POST',
+  headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({messages:[{role:'user',content:'Cómo empadronarte en Madrid'}]})
+ }),{XAI_API_KEY:'test'},async(url,opt)=>{
+  if(!String(url).includes('api.x.ai'))return new Response('Forbidden',{status:403});
+  calls++;
+  const body=JSON.parse(opt.body);
+  assert.ok(body.tools?.[0]?.type==='web_search','debe usar web_search');
+  if(calls===1){
+   assert.match(body.input[0].content,/sede\.madrid\.es|Empadronamiento/i);
+   return new Response('data: '+JSON.stringify({type:'response.output_text.delta',delta:empty})+'\n\ndata: '+JSON.stringify({type:'response.completed'})+'\n\n');
+  }
+  assert.match(body.input[0].content,/Ampliación obligatoria|respuesta anterior quedó vacía/i);
+  return new Response('data: '+JSON.stringify({type:'response.output_text.delta',delta:good})+'\n\ndata: '+JSON.stringify({type:'response.completed'})+'\n\n');
+ });
+ const txt=await res.text();
+ assert.ok(calls>=2,'debe reescribir tras plantilla vacía');
+ assert.match(txt,/"type":"replace"/);
+ assert.match(txt,/Accede a la ficha de empadronamiento/);
+ assert.match(txt,/vgnextoid=3e3debb41f6e2410/i);
+ // Tras el replace, el cuerpo final útil no debe ser la plantilla vacía.
+ const afterReplace=txt.split(/"type":"replace"/).at(-1)||'';
+ assert.match(afterReplace,/Accede a la ficha de empadronamiento/);
+ assert.doesNotMatch(afterReplace,/No los detallo: no hay ficha oficial usable/);
+ assert.match(txt,/"type":"done"/);
 });
 
 test('query profile: DNI / AEAT / TGSS intents',()=>{
@@ -125,7 +220,7 @@ test('negative: licencia en municipio desconocido fuerza búsqueda y plan débil
   const system=body.input[0].content;
   assert.match(system,/Plan de búsqueda en vivo/);
   assert.match(system,/municipio/i);
-  assert.match(system,/## Enlace oficial|Formato guía/);
+  assert.match(system,/## Pasos|Formato guía|## Enlace oficial/);
   return new Response('data: '+JSON.stringify({type:'response.output_text.delta',delta:'Indica el **municipio**.\n\n## Cómo solicitar\n- Confirma la ficha en la sede local.\n\n## Enlace oficial\n- [Directorio de sedes](https://administracion.gob.es)\n\n'})+'\n\ndata: '+JSON.stringify({type:'response.completed'})+'\n\n');
  });
  const txt=await res.text();
@@ -182,9 +277,8 @@ test('status-shaped answer triggers replace rewrite',async()=>{
  assert.match(txt,/"type":"replace"/);
  assert.match(txt,/## Cómo solicitar/);
  assert.match(txt,/Ficha de alta/);
- assert.match(txt,/"type":"done"/);
- // Early status delta may appear, but the rewrite path must also emit thinking/format.
  assert.match(txt,/Redactando la guía del trámite/);
+ assert.match(txt,/"type":"done"/);
 });
 
 test('catalogKindScoreDelta unit',()=>{

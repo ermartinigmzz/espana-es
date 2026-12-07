@@ -141,17 +141,19 @@ const KIND_SEARCH={
   label:'alta / inscripción en padrón',
   queries:[
    'alta padrón municipal sede electrónica ayuntamiento procedimiento',
-   'empadronamiento inscripción requisitos ficha STA oficial'
+   'empadronamiento inscripción requisitos ficha STA oficial',
+   'padrón municipal catálogo trámites sede ayuntamiento pasos requisitos'
   ],
-  preferredHosts:['administracion.gob.es']
+  preferredHosts:['administracion.gob.es','madrid.es','sede.madrid.es']
  },
  volante_padron:{
   label:'volante / certificado de empadronamiento',
   queries:[
    'volante certificado empadronamiento sede electrónica ayuntamiento',
-   'certificado de empadronamiento ficha oficial STA'
+   'certificado de empadronamiento ficha oficial STA',
+   'volante padrón catálogo trámites sede ayuntamiento requisitos'
   ],
-  preferredHosts:['administracion.gob.es']
+  preferredHosts:['administracion.gob.es','madrid.es','sede.madrid.es']
  },
  registro:{
   label:'Registro General / instancia',
@@ -187,8 +189,34 @@ const KIND_SEARCH={
  }
 };
 
+/** Known deep links when STA/catalog parse fails (prefer over generic «trámites del ayuntamiento»). */
+export const KNOWN_PROCEDURE_URLS={
+ madrid:{
+  alta_padron:[
+   {title:'Madrid · Empadronamiento (altas y cambios de domicilio)',url:'https://sede.madrid.es/portal/site/tramites/menuitem.62876cb64654a55e2dbd7003a8a409a0/?vgnextchannel=775ba38813180210VgnVCM100000c90da8c0RCRD&vgnextfmt=default&vgnextoid=3e3debb41f6e2410VgnVCM2000000c205a0aRCRD'},
+   {title:'Madrid · Guía ciudadana alta en padrón (PDF)',url:'https://sede.madrid.es/UnidadesDescentralizadas/UDCEstadistica/TramitesMunicipales/Ficheros/Guia%20ALTA%20PADRON%20SEDE%20ORIENTADA%20AL%20CIUDADANO.pdf'},
+   {title:'Madrid · Asistente de documentación para el padrón',url:'https://sede.madrid.es/portal/site/tramites/menuitem.06fd2bf9ef855e5361bada0488a409a0/?vgnextchannel=bad0adb92e389210VgnVCM100000171f5a0aRCRD&vgnextfmt=default&vgnextoid=c3381df6efd04810VgnVCM1000008a4a900aRCRD'},
+   {title:'Madrid · Cita previa trámites de padrón',url:'https://www.madrid.es/portales/munimadrid/es/Inicio/Sistema-municipal-de-cita-previa/Tramites-de-Padron-y-censo-electoral-con-cita-previa/?vgnextchannel=a87c90aaaeb30810VgnVCM1000001d4a900aRCRD&vgnextoid=3da7968042610810VgnVCM1000001d4a900aRCRD'}
+  ],
+  volante_padron:[
+   {title:'Madrid · Sede de trámites (buscar volante/certificado de empadronamiento)',url:'https://sede.madrid.es/portal/site/tramites'},
+   {title:'Madrid · Cita previa trámites de padrón',url:'https://www.madrid.es/portales/munimadrid/es/Inicio/Sistema-municipal-de-cita-previa/Tramites-de-Padron-y-censo-electoral-con-cita-previa/?vgnextchannel=a87c90aaaeb30810VgnVCM1000001d4a900aRCRD&vgnextoid=3da7968042610810VgnVCM1000001d4a900aRCRD'}
+  ]
+ }
+};
+
+export function knownProcedureLinks(question,kind=null){
+ const q=normalize(question);
+ const k=kind||procedureKind(question)||'generic';
+ const city=(q.match(/\b(madrid|salamanca|barcelona|bilbao|tarragona)\b/)||[])[0]||null;
+ if(!city)return [];
+ const byCity=KNOWN_PROCEDURE_URLS[city];
+ if(!byCity)return [];
+ return byCity[k]||byCity.alta_padron||[];
+}
+
 /**
- * Plan live web_search: preferred queries, hosts, and when to admit no good hit.
+ * Plan live web_search: preferred queries, hosts, known deep links, broaden on miss.
  */
 export function buildLiveSearchPlan(question,profile={}){
  const kind=procedureKind(question)||(profile?.intent?.dniRenewal?'dni':null);
@@ -196,20 +224,30 @@ export function buildLiveSearchPlan(question,profile={}){
  const q=normalize(question);
  const city=(q.match(/\b(salamanca|madrid|barcelona|bilbao|tarragona|valencia|sevilla|zaragoza|malaga|murcia|palma|las palmas|vigo|gijon|hospitalet|cordoba|valladolid|vitoria|coruna|a coruna|pamplona|santander)\b/)||[])[0]||null;
  const queries=[...base.queries];
+ const preferredHosts=[...base.preferredHosts];
  if(city){
   queries.unshift(`${base.label} ${city} sede electrónica oficial`);
+  queries.push(`site:sede.${city}.es OR site:${city}.es ${base.label} requisitos pasos`);
   if(kind==='alta_padron'||kind==='volante_padron'){
    queries.unshift(`${kind==='volante_padron'?'volante certificado':'alta inscripción'} padrón ${city} catálogo STA ayuntamiento`);
+   queries.push(`empadronamiento ${city} sede electrónica catálogo trámites requisitos documentación`);
+  }
+  if(city==='madrid'){
+   preferredHosts.unshift('sede.madrid.es','madrid.es');
+   queries.unshift('Padrón Municipal Empadronamiento altas cambios domicilio sede.madrid.es');
   }
  }
+ const knownLinks=knownProcedureLinks(question,kind||'generic');
  const needsMunicipality=/\b(padron|empadron\w*|volante|licencia|ayuntamiento|registro general)\b/.test(q)&&!city
   &&!/\b(aeat|dni|nie|tie|seguridad social|tgss|sepe|dgt|nacional|estatal)\b/.test(q);
 
  return {
   kind:kind||'generic',
   label:base.label,
-  queries:queries.slice(0,4),
-  preferredHosts:base.preferredHosts,
+  queries:[...new Set(queries)].slice(0,6),
+  preferredHosts:[...new Set(preferredHosts)],
+  knownLinks,
+  city,
   needsMunicipality,
   clarifyingQuestion:needsMunicipality
    ?'¿En qué municipio o provincia necesitas el trámite? Sin ese dato no puedo apuntar a la ficha oficial correcta.'
@@ -218,17 +256,38 @@ export function buildLiveSearchPlan(question,profile={}){
 }
 
 /** System block injected when live search is on. */
-export function liveSearchAddon(plan){
+export function liveSearchAddon(plan,{catalogMiss=false}={}){
  const lines=[
   'Plan de búsqueda en vivo (obligatorio):',
   `- Trámite objetivo: ${plan.label} (kind=${plan.kind}). No sustituyas por un trámite próximo (p. ej. volante ≠ alta; Registro General ≠ padrón).`,
   `- Prioriza fichas STA / sede electrónica / .gob.es / ayuntamiento oficial. Evita foros, blogs y Wikipedia como fuente principal.`,
   `- Consulta o reformula hacia: ${plan.queries.map(x=>`«${x}»`).join('; ')}.`,
-  '- Si no hay ficha oficial usable: dilo en una frase, ofrece el directorio o sede genérica competente, y formula como máximo UNA pregunta aclaratoria (municipio o tipo de documento). No inventes pasos.',
+  '- Si la ficha STA/catálogo primaria falla o no coincide: AMPLÍA la búsqueda (sede del ayuntamiento, páginas del catálogo, guías PDF oficiales y URLs conocidas abajo). Extrae Pasos y Requisitos de lo que leas.',
+  '- NUNCA cierres con Pasos/Requisitos vacíos («No los detallo», «no hay ficha usable», «No constan…») mientras puedas seguir buscando en la web. Solo si falta el municipio y no es estatal, pregunta UNA vez el municipio.',
+  '- En Enlace oficial usa la ficha concreta del trámite (o guía PDF / asistente), no el portal genérico «Trámites del Ayuntamiento» ni solo el catálogo índice.',
   '- MCP, gráficos o enlaces exploratorios son suplemento: nunca sustituyen la ficha oficial del trámite.'
  ];
+ if(plan.knownLinks?.length){
+  lines.push('- URLs oficiales prioritarias a abrir/citar:');
+  for(const link of plan.knownLinks.slice(0,4))lines.push(`  · [${link.title}](${link.url})`);
+ }
+ if(catalogMiss){
+  lines.push('- El catálogo/STA local NO dio ficha usable: la búsqueda en vivo es la fuente principal. No digas «no encuentro el procedimiento» sin haber contrastado las URLs y consultas de arriba.');
+ }
  if(plan.clarifyingQuestion)lines.push(`- Si falta el municipio: pregunta exactamente — ${plan.clarifyingQuestion}`);
  return '\n'+lines.join('\n');
+}
+
+/** Extra pressure when catalog miss / empty-ficha draft must be rewritten. */
+export function broadenSearchAddon(plan){
+ const links=(plan.knownLinks||[]).slice(0,4).map(l=>`- ${l.title}: ${l.url}`).join('\n');
+ return `
+Ampliación obligatoria (catálogo/ficha primaria falló o la respuesta quedó vacía):
+1) Busca de nuevo en sede electrónica / catálogo / guías oficiales del municipio competente.
+2) Debes rellenar ## Pasos (3–6 viñetas) y ## Requisitos con lo verificado en esas páginas.
+3) Prohibido: «No los detallo», «no hay ficha oficial usable», «No constan en la información verificada» como cierre.
+4) Enlace oficial = ficha concreta, no el home de trámites.
+${links?`5) Empieza por estas URLs:\n${links}`:''}`;
 }
 
 /** Compact answer-structure rules appended for trámites (guide UI, not status prose). */
@@ -236,11 +295,24 @@ export function answerStructureAddon(){
  return `
 Formato guía de trámite (obligatorio — estilo ficha limpia, no estado de búsqueda):
 1) UNA frase inicial con negrita en el dato clave y, si hay URL, enlace markdown inline [texto](https://…). Nunca uses esa frase para narrar la búsqueda.
-2) Después, 2–4 secciones ## con títulos cortos (p. ej. ## Cómo solicitar, ## Requisitos, ## Tipos / canales, ## Enlace oficial).
+2) Después, 2–4 secciones ## con títulos cortos (p. ej. ## Cómo solicitar, ## Requisitos / ## Pasos, ## Tipos / canales, ## Enlace oficial).
 3) Bajo cada ##: viñetas "- " (3–6). Empieza muchas con **Etiqueta:** y añade enlaces markdown en la misma viñeta o en una subviñeta indentada "  - [Texto del enlace](https://…)".
-4) ## Enlace oficial — 1 o 2 links markdown a sede/ficha (https completo). Sin sección «Fuentes».
-5) Prohibido como respuesta final (aunque sea temporal): «Compruebo…», «Voy a consultar/comprobar/buscar…», «antes de indicarte…», «estoy verificando…», o cualquier frase de estado sin ## ni viñetas.
-6) Si la evidencia es débil: dilo en la frase inicial, ofrece el mejor enlace de sede y UNA pregunta (municipio/documento). No improvises pasos inventados.`;
+4) ## Enlace oficial — 1 o 2 links markdown a la ficha/guía concreta (https completo), no al índice genérico. Sin sección «Fuentes».
+5) Prohibido como respuesta final: «Compruebo…», «Voy a consultar/comprobar/buscar…», «antes de indicarte…», «estoy verificando…», plantillas vacías («No los detallo / no hay ficha usable»), o cualquier frase de estado sin ## ni viñetas.
+6) Si solo falta el municipio: una pregunta. Si el municipio ya está, sigue buscando en su sede hasta poder dar pasos verificados.`;
+}
+
+/** Detect the empty «no ficha» template the user rejected. */
+export function looksLikeEmptyFichaAnswer(text){
+ const t=normalize(String(text||''));
+ if(!t)return false;
+ const deniesFicha=/no encuentro el procedimiento|ficha oficial no se ha podido|no hay ficha oficial usable|no los detallo|no constan en la informacion verificada|sin coincidencia fiable/.test(t);
+ const emptyPasos=/##\s*pasos[\s\S]{0,160}(no los detallo|no hay ficha|no constan|no puedo detall)/.test(t)
+  ||(/pasos/.test(t)&&/no los detallo/.test(t));
+ const emptyReq=/##\s*requisitos[\s\S]{0,200}(no constan|compruebalos en la sede|no hay ficha)/.test(t)
+  ||(/requisitos/.test(t)&&/no constan en la informacion verificada/.test(t));
+ const genericPortalOnly=/tramites del ayuntamiento/.test(t)&&!/vgnextoid=|detalle=|guia|asistente|pdf/.test(t);
+ return deniesFicha&&(emptyPasos||emptyReq||genericPortalOnly);
 }
 
 /**
@@ -256,7 +328,6 @@ export function looksLikeStatusAnswer(text){
  const compact=raw.replace(/\s+/g,' ').trim();
  const statusVerb=/\b(compruebo|comprobando|verifico|verificando|consultando|buscando|redactando|estoy (comprobando|verificando|consultando|buscando)|voy a (consultar|comprobar|buscar|verificar|revisar)|antes de (indicarte|explicarte|decirte|dar(te)?|mostrar(te)?)|ficha oficial antes)\b/i;
  if(statusVerb.test(compact)&&compact.length<520)return true;
- // Short unstructured prose with no links/sections — typical truncated status dump.
  if(compact.length<320&&!/\[.+\]\(https?:\/\//i.test(raw)&&!/https?:\/\//i.test(raw)){
   if(/\b(tr[aá]mite|padr[oó]n|requisitos?|pasos?|ayuntamiento|sede)\b/i.test(compact)&&statusVerb.test(compact))return true;
  }

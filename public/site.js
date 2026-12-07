@@ -1,6 +1,13 @@
 'use strict';
-const iconNames=new Set('close send chevron-left chevron-right chevron-down pause play info search sun moon monitor phone tablet lock shield eye-off location message folder home building users heart file file-check check circle check-circle refresh plus copy download external alert sparkles passport-chip laurel thumb-up thumb-down'.split(' '));
-function icon(name){if(!iconNames.has(name))name='circle';return `<svg class="ui-icon" aria-hidden="true"><use href="assets/icons.svg?v=20261128z#${name}"></use></svg>`}
+const iconNames=new Set('close send chevron-left chevron-right chevron-down pause play info search sun moon monitor phone tablet lock shield eye-off location message folder home building users heart file file-check check circle check-circle refresh plus copy download external alert sparkles passport-chip laurel thumb-up thumb-down attachment file-pdf'.split(' '));
+const neatIcons=new Set('close send search plus copy download check thumb-up thumb-down attachment file-pdf'.split(' '));
+const ICON_SPRITE='assets/icons.svg?v=20261128z';
+const NEAT_SPRITE='assets/neat-icons.svg?v=20261207c';
+function icon(name){
+ if(!iconNames.has(name))name='circle';
+ const sprite=neatIcons.has(name)?NEAT_SPRITE:ICON_SPRITE;
+ return `<svg class="ui-icon" aria-hidden="true"><use href="${sprite}#${name}"></use></svg>`;
+}
 (()=>{
  const menu=document.getElementById('siteMenu'),feedback=document.getElementById('feedbackDialog');
  let theme='light';try{theme=localStorage.getItem('espana-theme')||'light'}catch{}
