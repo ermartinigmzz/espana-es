@@ -318,9 +318,42 @@ export function parseMadridTramites(html,base='https://sede.madrid.es'){
  return items.filter(it=>{if(seen.has(it.url))return false;seen.add(it.url);return true});
 }
 
-function expandAdminToken(token){
- if(token.startsWith('empadron')||token.startsWith('padron'))return ['empadron','padron','volante','volant'];
- if(token.startsWith('volante')||token.startsWith('volant'))return ['volante','volant','empadron','padron'];
+/**
+ * Distingue alta/inscripción en padrón vs volante/certificado.
+ * Genérico «padrón/empadronamiento» → alta (procedimiento), no certificado.
+ */
+export function padronProcedureIntent(question){
+ const q=normalize(question);
+ // «empadronamiento» no hace frontera tras «empadron»; usar prefijo.
+ if(!/\b(padron(es)?|empadron\w*|volantes?|volants?|certificados?)\b/.test(q))return null;
+ const negatesVolante=/\bno es (el )?volante\b|\bno (quiero|busco|pido|necesito) (el )?volante\b|\bvolante no\b|\bno el volante\b/.test(q);
+ const explicitVolante=/\bvolantes?\b|\bvolants?\b|\bcertificados? de empadronamiento\b/.test(q)
+  ||(/\bcertificados?\b/.test(q)&&/\b(padron(es)?|empadron\w*)\b/.test(q));
+ const explicitAlta=/\balta(s)? (en|del|de|por) (el )?padron\b|\balta(s)? (en|de) (el )?empadronamiento\b|\bempadronarme\b|\bempadronarse\b|\binscri(pcion|bir|birse) (en )?(el )?padron\b|\bcambio de domicilio\b|\brenovacion del alta\b|\bprocedimiento(s)? de empadronamiento\b|\btramites? de empadronamiento\b/.test(q)
+  ||(/\b(procedimientos?|tramites?)\b/.test(q)&&/\b(empadron\w*|padron(es)?)\b/.test(q)&&!explicitVolante)
+  ||(/\bempadronar(me|se|nos|te)?\b/.test(q));
+ if(negatesVolante||(explicitAlta&&!(explicitVolante&&!negatesVolante)))return 'alta';
+ if(explicitVolante&&!negatesVolante)return 'volante';
+ // «padrón / empadronamiento» sin pedir documento → procedimiento de alta, no volante.
+ if(/\b(padron(es)?|empadron\w*)\b/.test(q))return 'alta';
+ return null;
+}
+
+function expandAdminToken(token,intent){
+ if(token.startsWith('empadron')||token.startsWith('padron')){
+  if(intent==='volante')return ['empadron','padron','volante','volant','certificado'];
+  if(intent==='alta')return ['empadron','padron','alta','inscripcion','habitantes'];
+  return ['empadron','padron'];
+ }
+ if(token.startsWith('volante')||token.startsWith('volant')){
+  if(intent==='alta')return ['volante','volant'];
+  return ['volante','volant','empadron','padron','certificado'];
+ }
+ if(token==='alta'||token.startsWith('inscri')){
+  if(intent==='volante')return [token];
+  return ['alta','empadron','padron','inscripcion','habitantes'];
+ }
+ if(token.startsWith('certific')&&intent!=='alta')return ['certificado','volante','volant','empadron','padron'];
  return [token];
 }
 
@@ -328,11 +361,22 @@ function catalogStopwords(extra=[]){
  return new Set(['salamanca','barcelona','madrid','tarragona','ayuntamiento','ajuntament','catalogo','sede','tramite','tramites','procedimiento','procedimientos','donde','como','solicitud','solicitar','telematic','telematico','telematics',...extra]);
 }
 
+function isVolanteCatalogTitle(name){
+ return /\b(volante|volant|certificado)\b/.test(name);
+}
+function isAltaCatalogTitle(name){
+ return /\b(alta|inscripcion|cambio de domicilio|renovacion del alta)\b/.test(name)
+  ||(/\bempadronamiento\b/.test(name)&&!isVolanteCatalogTitle(name));
+}
+
 function searchCatalog(items,question,{extraStop=[]}={}){
  const stop=catalogStopwords(extraStop);
- const qTokens=[...new Set(tokens(question).filter(t=>!stop.has(t)).flatMap(expandAdminToken))];
- const scored=items.map(item=>{
-  const name=normalize(`${item.name||''} ${item.code||''}`);
+ const intent=padronProcedureIntent(question);
+ const qTokens=[...new Set(tokens(question).filter(t=>!stop.has(t)).flatMap(t=>expandAdminToken(t,intent)))];
+ const named=items.map(item=>({item,name:normalize(`${item.name||''} ${item.code||''}`)}));
+ const hasAltaAlt=named.some(x=>isAltaCatalogTitle(x.name)&&!isVolanteCatalogTitle(x.name));
+ const hasVolanteAlt=named.some(x=>isVolanteCatalogTitle(x.name));
+ const scored=named.map(({item,name})=>{
   const desc=normalize(stripHtml(item.descriptionExt||item.description||''));
   const nameParts=name.split(/[^a-z0-9]+/);
   let score=0;
@@ -340,6 +384,15 @@ function searchCatalog(items,question,{extraStop=[]}={}){
    if(nameParts.includes(t)||nameParts.some(p=>p.startsWith(t)&&t.length>=5))score+=6;
    else if(t.length>3&&name.includes(t))score+=4;
    else if(desc.split(/[^a-z0-9]+/).includes(t))score+=1;
+  }
+  if(intent==='volante'){
+   if(isVolanteCatalogTitle(name))score+=10;
+   if(hasAltaAlt&&isAltaCatalogTitle(name)&&!isVolanteCatalogTitle(name))score-=8;
+  }else if(intent==='alta'){
+   if(isAltaCatalogTitle(name)&&!isVolanteCatalogTitle(name))score+=10;
+   // Solo penalizar volantes si el catálogo ofrece una alternativa de alta/inscripción.
+   if(hasAltaAlt&&isVolanteCatalogTitle(name))score-=10;
+   else if(!hasAltaAlt&&hasVolanteAlt&&isVolanteCatalogTitle(name))score+=2; // no ocultar el único padrón disponible
   }
   return {item,score};
  }).filter(x=>x.score>=4).sort((a,b)=>b.score-a.score||String(a.item.name).localeCompare(String(b.item.name),'es'));
@@ -468,16 +521,24 @@ export async function gatherSedesContext(question,fetcher=fetch,signal){
  // Accesos municipales conocidos: no seguir autenticación ni guardar instancias personales.
  if(/\bsalamanca\b/.test(normalize(question))){
   const q=normalize(question);
-  const padron=/\b(volantes?|padron|empadronamiento|empadronar|empadronarme)\b/.test(q);
-  const registro=/\b(registro|registrar|instancia|instancias)\b/.test(q)&&!padron;
-  if(padron||registro){
-   const service=padron?SALAMANCA_SERVICES.padron:SALAMANCA_SERVICES.registro;
-   parts.unshift(`### ${service.title}\n${service.description}\nFicha pública: ${service.infoUrl}${service.startUrl?`\nAcceso actualizado: ${service.startUrl}`:''}\nComprobado el ${service.checkedAt}: catálogo público y carga de la aplicación de acceso; no se ha iniciado sesión ni presentado una solicitud. No afirmar descarga inmediata, éxito de autenticación ni emisión del documento. No pedir credenciales en el chat.\nImportante: volante/padrón ≠ Registro General / «alta» de instancia.`);
+  const padronIntent=padronProcedureIntent(q);
+  const registro=/\b(registro|registrar|instancia|instancias)\b/.test(q)&&!padronIntent;
+  if(padronIntent==='volante'||padronIntent==='alta'||registro){
+   const service=padronIntent==='volante'?SALAMANCA_SERVICES.volante
+    :padronIntent==='alta'?SALAMANCA_SERVICES.alta
+    :SALAMANCA_SERVICES.registro;
+   const distinguish=padronIntent==='volante'
+    ?'Importante: el volante/certificado acredita el empadronamiento; no es el alta ni una presentación en el Registro General.'
+    :padronIntent==='alta'
+    ?'Importante: el alta/inscripción en el padrón es el procedimiento de empadronamiento; no confundir con el volante o certificado de empadronamiento ni con el Registro General.'
+    :'Importante: Registro General / aportación de instancia ≠ volante de padrón ni alta de empadronamiento.';
+   parts.unshift(`### ${service.title}\n${service.description}\nFicha pública: ${service.infoUrl}${service.startUrl?`\nAcceso actualizado: ${service.startUrl}`:''}\nComprobado el ${service.checkedAt}: catálogo público y carga de la aplicación de acceso; no se ha iniciado sesión ni presentado una solicitud. No afirmar descarga inmediata, éxito de autenticación ni emisión del documento. No pedir credenciales en el chat.\n${distinguish}`);
    sources.unshift({title:service.title+' · ficha oficial',url:service.infoUrl});
    if(service.startUrl)sources.unshift({title:service.title+' · acceso digital',url:service.startUrl});
    logos.push(CITY_CATALOGS.salamanca.favicon,'assets/logos-gub/ayuntamiento-salamanca.png');
    knownService=true;
-   skipSalamancaCatalog=true; // evita el timeout del catálogo STA cuando ya hay ficha canónica
+   // Volante: ficha canónica basta. Alta: seguir leyendo el catálogo STA para priorizar «Alta en el Padrón…».
+   skipSalamancaCatalog=padronIntent==='volante'||registro;
   }
  }
 
@@ -631,19 +692,27 @@ async function readBilbaoCatalog(question,fetcher,signal){
  return {ok:true,url,total:items.length,hits:searchCatalog(items,question,{extraStop:['bilbao','bilbo','habitantes']}),city,logos:[city.favicon]};
 }
 
-/** Padrón y Registro General son servicios distintos; las URLs con UUID de instancia no son enlaces reutilizables. */
+/** Padrón (alta ≠ volante) y Registro General son servicios distintos; las URLs con UUID de instancia no son enlaces reutilizables. */
 export const SALAMANCA_SERVICES={
- padron:{
+ alta:{
+  title:'Salamanca · Padrón · Alta en el Padrón Municipal de Habitantes',
+  infoUrl:'https://www.aytosalamanca.gob.es/sta/CarpetaPublic/?APP_CODE=STA&PAGE_CODE=CATALOGO&DETALLE=6269000905575977507633',
+  checkedAt:'07-12-2026',
+  description:'Trámite del catálogo STA (código 0302): «Alta en el Padrón Municipal de Habitantes». Es la inscripción / procedimiento de empadronamiento en Salamanca capital. No es el volante ni el certificado de empadronamiento. Consultar requisitos y canal en la ficha oficial del Ayuntamiento; no afirmar presentación ni plazos no leídos.'
+ },
+ volante:{
   title:'Salamanca · Padrón · Volantes de empadronamiento',
   infoUrl:'https://www.aytosalamanca.gob.es/sta/CarpetaPublic/?APP_CODE=STA&PAGE_CODE=CATALOGO&DETALLE=6269000900643688507633',
   startUrl:'https://www.aytosalamanca.gob.es/sta/reg/auth/es/6269000900643688507633',
   checkedAt:'28-11-2026',
-  description:'Padrón dispone de un acceso digital actualizado para obtener volantes de empadronamiento. El catálogo denomina el trámite «Volante o/y certificado de empadronamiento», dentro de Padrón de Habitantes. Un volante acredita el empadronamiento; no es una presentación en el Registro General. No confundir volante con certificado: seleccionar el documento que pide el organismo destinatario. La identificación y la obtención se realizan exclusivamente en la sede municipal.'
+  description:'Padrón dispone de un acceso digital actualizado para obtener volantes de empadronamiento. El catálogo denomina el trámite «Volante o/y certificado de empadronamiento» (código 0312), dentro de Padrón de Habitantes. Un volante acredita el empadronamiento ya existente; no es el alta ni una presentación en el Registro General. No confundir volante con certificado: seleccionar el documento que pide el organismo destinatario. La identificación y la obtención se realizan exclusivamente en la sede municipal.'
  },
- registro:{
+registro:{
   title:'Salamanca · Registro General · Aportación de documentación',
   infoUrl:'https://www.aytosalamanca.gob.es/sta/CarpetaPublic/?APP_CODE=STA&PAGE_CODE=CATALOGO&DETALLE=6269000900643903307633',
   checkedAt:'28-11-2026',
-  description:'Trámite del catálogo: «Aportación o entrega de documentación en el Registro General del Ayuntamiento». Para presentar escritos o aportar documentación, iniciar una nueva tramitación desde la ficha oficial. No sirve para obtener un volante de Padrón. No reutilizar enlaces /sta/reg/tramite/.../<UUID>/credentials/ porque corresponden a una instancia concreta del flujo. No afirmar que el formulario está enviado ni copiar datos de otra solicitud.'
+  description:'Trámite del catálogo: «Aportación o entrega de documentación en el Registro General del Ayuntamiento». Para presentar escritos o aportar documentación, iniciar una nueva tramitación desde la ficha oficial. No sirve para obtener un volante de Padrón ni para el alta de empadronamiento. No reutilizar enlaces /sta/reg/tramite/.../<UUID>/credentials/ porque corresponden a una instancia concreta del flujo. No afirmar que el formulario está enviado ni copiar datos de otra solicitud.'
  }
 };
+/** Alias legado: apunta al volante. No usar para consultas de alta/empadronamiento. */
+SALAMANCA_SERVICES.padron=SALAMANCA_SERVICES.volante;

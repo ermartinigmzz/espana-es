@@ -175,6 +175,8 @@
   const q=(text||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   if(/\b(renfe|ave|cercanias|retraso)/.test(q))return 'Voy a consultar los datos públicos de Renfe y retrasos.';
   if(/\boager\b/.test(q)||(/\bsalamanca\b/.test(q)&&/\b(ibi|plusvalia|recaudacion|impuesto|tributo)\b/.test(q)))return 'Voy a consultar OAGER y la recaudación municipal de Salamanca.';
+  if(/\bsalamanca\b/.test(q)&&/\b(alta|procedimiento|empadron|padron)\b/.test(q)&&!/\b(volante|certificado)\b/.test(q))return 'Voy a consultar el procedimiento de alta/empadronamiento en el Ayuntamiento de Salamanca.';
+  if(/\bsalamanca\b/.test(q)&&/\b(volante|certificado)\b/.test(q))return 'Voy a consultar la sede del Ayuntamiento de Salamanca para volante o certificado de padrón.';
   if(/\b(sede|sedes|aeat|dgt|sepe|catastro|ayuntamiento|salamanca|barcelona|madrid|tarragona)\b/.test(q)&&/\b(tramite|sede|catalogo|portal|empadron)\b/.test(q))return 'Voy a consultar sedes y portales del inventario público.';
   if(/\b(epadron|padron|empadron|domicilio|mudanz)/.test(q))return 'Voy a consultar la propuesta de ePadrón y las fuentes oficiales del padrón.';
   if(/\b(casa\s?47|vpo|vivienda)/.test(q))return 'Voy a consultar la propuesta de CASA47 en el programa de España.es.';

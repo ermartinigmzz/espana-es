@@ -3,7 +3,7 @@ import {gatherReformaContext,reformaLikely,REFORMA_LOGO,REFORMA_STATUS} from './
 import {gatherSpainMcpContext,spainMcpLikely,planSpainMcpJobs,SPAIN_MCP_STATUS} from './spain-mcp.mjs';
 import {gatherJonChartContext,jonChartLikely,JON_CHART_LOGO,JON_CHART_STATUS} from './jon-charts.mjs';
 import {gatherPablogguzLinksContext,pablogguzLinksLikely,PABLOGGUZ_STATUS} from './pablogguz-links.mjs';
-import {gatherSedesContext,prefersOfficialSedes} from './sedes.mjs';
+import {gatherSedesContext,prefersOfficialSedes,padronProcedureIntent} from './sedes.mjs';
 import {cacheAgeLabel,isCacheableAnswer,lookupCachedResponse,upsertCachedResponse} from './response-cache.mjs';
 import {getLatestElectionData} from './election.mjs';
 
@@ -55,8 +55,8 @@ Formato de respuesta (obligatorio, estilo america.gov):
 
 Contexto del hilo:
 - Interpreta seguimientos breves («y el volante?», «plazos», «¿y online?») con el tema y el municipio del historial reciente.
-- No mezcles trámites distintos: un volante de padrón no es un alta/empadronamiento ni una presentación en el Registro General.
-- Si el usuario corrige el trámite, abandona el anterior y responde solo al corregido.
+- No mezcles trámites distintos: un volante/certificado de padrón no es un alta/inscripción/procedimiento de empadronamiento ni una presentación en el Registro General.
+- Si el usuario corrige el trámite (p. ej. «el alta no es el volante»), abandona el anterior y responde solo al corregido, priorizando la ficha STA del ayuntamiento competente.
 
 Reglas:
 - No inventes importes, plazos, requisitos ni derechos. Si faltan en el contexto, dilo y sugiere la sede competente.
@@ -125,9 +125,13 @@ export function buildQueryProfile(question){
  const tokens=tokenizeSpanishIntent(question);
  const tokenSet=new Set(tokens);
  const hasAny=(...arr)=>arr.some(x=>tokenSet.has(x));
+ const padronIntent=padronProcedureIntent(question);
+ const salamanca=hasAny('salamanca');
  const intent={
   dniRenewal:hasAny('dni')&&hasAny('renovacion'),
-  volanteSalamanca:hasAny('volante','certificado','padron')&&hasAny('salamanca'),
+  // Solo certificado/volante — no conflar con alta/procedimiento de empadronamiento.
+  volanteSalamanca:salamanca&&padronIntent==='volante',
+  altaPadronSalamanca:salamanca&&padronIntent==='alta',
   welfareElection:hasAny('welfare','elecciones','escanos','pactometro','29n')||/\b(motor welfare|elecciones 29n|resultados electorales)\b/.test(normalized)
  };
  return {normalized,tokens,intent};
@@ -155,7 +159,8 @@ function equivalentCacheQueries(focus,profile){
  const tokenLine=(profile?.tokens||[]).join(' ').trim();
  if(tokenLine)variants.push(tokenLine);
  if(profile?.intent?.dniRenewal)variants.push('renovacion dni','renovar dni');
- if(profile?.intent?.volanteSalamanca)variants.push('volante padron salamanca','volante de empadronamiento salamanca','padron salamanca');
+ if(profile?.intent?.volanteSalamanca)variants.push('volante padron salamanca','volante de empadronamiento salamanca','certificado de empadronamiento salamanca');
+ if(profile?.intent?.altaPadronSalamanca)variants.push('alta padron salamanca','procedimiento de empadronamiento salamanca','empadronamiento ayuntamiento salamanca');
  if(profile?.intent?.welfareElection)variants.push('welfare elecciones 29n');
  return [...new Set(variants.filter(v=>v&&v.length>=4))];
 }
@@ -163,6 +168,7 @@ function equivalentCacheQueries(focus,profile){
 function buildIntent({willFetch,proposalTitle,sedes,officialSedes,welfarePriority,intentProfile,spainMcp}){
  if(welfarePriority)return 'Voy a consultar primero el motor Welfare y los últimos datos electorales publicados.';
  if(intentProfile?.dniRenewal)return 'Voy a consultar la vía oficial para renovar el DNI y sus requisitos vigentes.';
+ if(intentProfile?.altaPadronSalamanca)return 'Voy a consultar el procedimiento de alta/empadronamiento en el Ayuntamiento de Salamanca.';
  if(intentProfile?.volanteSalamanca)return 'Voy a consultar la sede del Ayuntamiento de Salamanca para volante o certificado de padrón.';
  if((willFetch||spainMcp)&&proposalTitle)return `Voy a consultar la propuesta de ${proposalTitle} y datos públicos en vivo.`;
  if((willFetch||spainMcp)&&sedes)return 'Voy a consultar sedes del inventario y datos públicos en vivo.';
@@ -522,7 +528,7 @@ export async function handleChat(request,env,fetcher=fetch){
  let proposal=globalThis.EspanaPropuestas?.retrieve?.(messages)||null;
  let sedes=null;
 
- const officialSedes=!!(queryProfile.intent.volanteSalamanca||queryProfile.intent.dniRenewal||(sedes&&prefersOfficialSedes(focus)));
+ const officialSedes=!!(queryProfile.intent.volanteSalamanca||queryProfile.intent.altaPadronSalamanca||queryProfile.intent.dniRenewal||(sedes&&prefersOfficialSedes(focus)));
  // Enrutado a sedes oficiales: no mezclar identidad/fuentes del corpus de propuestas.
  if(officialSedes)proposal=null;
 
