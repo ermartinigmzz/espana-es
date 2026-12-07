@@ -958,6 +958,9 @@ footer{margin-top:40px;font-size:11px;color:#626973;line-height:1.6}
      if(answer&&pendingCharts?.length)renderJonCharts(answer,pendingCharts);
     }else if(event.type==='status'){
      setWaiting(waiting,{thinking:event.text,logos:event.logos});
+    }else if(event.type==='replace'){
+     buffer='';
+     if(answer)articleStreamLive(answer,'');
     }else if(event.type==='delta'){
      if(!answer){
       answer=waiting.isConnected?promoteWaiting(waiting):message('assistant','');
