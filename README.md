@@ -85,7 +85,7 @@ El directorio `public/` es la web estática y `api/` las funciones serverless (`
 2. En **Settings → Environment Variables** añade `XAI_API_KEY` (Production y Preview). Plantilla: `.env.example`.
 3. Opcional: `XAI_MODEL=grok-4.7` (ese es el valor por defecto si no lo defines).
 4. Redesplega tras cambiar variables. Comprueba:
-   - `GET /api/status` → el servicio «Asistente con Grok» en `operational` si la clave está.
+   - `GET /api/status` → «Asistente con Grok» en `unknown` si la clave está (no se hace una llamada de pago) e `inactive` si falta.
    - `POST /api/chat` con `{"messages":[{"role":"user","content":"¿Qué propone CASA47?"}]}` → NDJSON con `intent`/`delta`/`done` (no 404 ni solo el error de conexión).
 
 Sin `XAI_API_KEY` en Vercel el endpoint sigue existiendo y responde con el corpus local + inventario de sedes.

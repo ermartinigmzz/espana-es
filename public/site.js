@@ -63,9 +63,96 @@ function icon(name){
  function revealHash(){let id;try{id=decodeURIComponent(location.hash.slice(1))}catch{return}const target=document.getElementById(id);if(target?.tagName==='DETAILS'){target.open=true;requestAnimationFrame(()=>target.scrollIntoView({block:'center'}))}}
  addEventListener('hashchange',revealHash);revealHash();
  const statusList=document.getElementById('serviceList');
- async function checkStatus(){const button=document.getElementById('refreshStatus'),banner=document.getElementById('serviceBanner');button.disabled=true;banner.textContent='Comprobando el servicio…';banner.classList.remove('degraded');try{const response=await fetch('/api/status',{cache:'no-store',signal:AbortSignal.timeout(10000)});if(!response.ok)throw Error();const data=await response.json();statusList.replaceChildren();data.services.forEach(s=>{const row=document.createElement('div');row.className='service-item';const mark=document.createElement('span');mark.className='service-symbol';mark.innerHTML=icon(s.state==='operational'?'check-circle':s.state==='inactive'?'circle':'alert');const body=document.createElement('div'),name=document.createElement('strong'),description=document.createElement('p'),tag=document.createElement('span');name.textContent=s.name;description.textContent=s.description;tag.className='service-tag '+s.state;tag.textContent={operational:'Operativo',inactive:'Próximamente',unavailable:'No disponible',unknown:'Sin verificar'}[s.state]||'Sin comprobar';body.append(name,description);row.append(mark,body,tag);statusList.append(row)});const degraded=data.services.some(s=>s.state==='unavailable');banner.textContent=degraded?'Hay una incidencia en el prototipo.':'Comprobación local completada. Las conexiones externas se indican por separado.';banner.classList.toggle('degraded',degraded);document.getElementById('statusChecked').textContent=`Última comprobación: ${new Intl.DateTimeFormat('es-ES',{dateStyle:'medium',timeStyle:'medium'}).format(new Date(data.checked_at))}.`}
- catch{banner.textContent='No se ha podido comprobar el servicio. Vuelve a intentarlo.';banner.classList.add('degraded');document.getElementById('statusChecked').textContent='No hay una comprobación reciente disponible.'}
- finally{button.disabled=false}}
+ const statusLabels={operational:'Operativo',inactive:'Próximamente',unavailable:'No disponible',unknown:'Sin verificar'};
+ const statusIcons={operational:'check-circle',inactive:'circle',unavailable:'alert',unknown:'info'};
+ function setStatusDots(overall){
+  document.querySelectorAll('.status-dot').forEach(dot=>{
+   dot.classList.remove('ok','warn','bad');
+   dot.classList.add(overall==='degraded'?'bad':overall==='partial'?'warn':'ok');
+   dot.title=overall==='degraded'?'Hay incidencias':overall==='partial'?'Algunos servicios sin verificar':'Servicios operativos';
+  });
+ }
+ function statusIconClass(state){
+  if(state==='unavailable')return 'service-icon warning';
+  if(state==='inactive'||state==='unknown')return 'service-icon planned';
+  return 'service-icon';
+ }
+ function renderStatusSkeleton(){
+  statusList.replaceChildren();
+  statusList.dataset.empty='false';
+  for(let i=0;i<5;i++){
+   const row=document.createElement('div');
+   row.className='service-item service-skeleton';
+   row.setAttribute('aria-hidden','true');
+   row.innerHTML='<span class="service-icon planned"></span><div><strong></strong><p></p></div><span class="service-tag"></span>';
+   statusList.append(row);
+  }
+ }
+ function renderStatusEmpty(message){
+  statusList.replaceChildren();
+  statusList.dataset.empty='true';
+  const empty=document.createElement('p');
+  empty.className='service-empty';
+  empty.textContent=message;
+  statusList.append(empty);
+ }
+ async function checkStatus(){
+  const button=document.getElementById('refreshStatus'),banner=document.getElementById('serviceBanner'),checked=document.getElementById('statusChecked');
+  button.disabled=true;
+  banner.classList.remove('degraded','warning');
+  banner.textContent='Comprobando el servicio…';
+  statusList.setAttribute('aria-busy','true');
+  renderStatusSkeleton();
+  try{
+   const response=await fetch('/api/status',{cache:'no-store',signal:AbortSignal.timeout(15000)});
+   if(!response.ok)throw Error('status '+response.status);
+   const data=await response.json();
+   const services=Array.isArray(data.services)?data.services:[];
+   statusList.replaceChildren();
+   statusList.dataset.empty=services.length?'false':'true';
+   if(!services.length){
+    renderStatusEmpty('No hay servicios que mostrar en esta comprobación.');
+   }else{
+    services.forEach(s=>{
+     const state=statusLabels[s.state]?s.state:'unknown';
+     const row=document.createElement('div');
+     row.className='service-item';
+     const mark=document.createElement('span');
+     mark.className=statusIconClass(state);
+     mark.innerHTML=icon(statusIcons[state]);
+     const body=document.createElement('div'),name=document.createElement('strong'),description=document.createElement('p'),tag=document.createElement('span');
+     name.textContent=s.name;
+     description.textContent=s.description||'';
+     tag.className='service-tag '+state;
+     tag.textContent=statusLabels[state];
+     body.append(name,description);
+     row.append(mark,body,tag);
+     statusList.append(row);
+    });
+   }
+   const overall=data.overall||(services.some(s=>s.state==='unavailable')?'degraded':services.some(s=>s.state==='unknown')?'partial':'operational');
+   const degraded=overall==='degraded';
+   banner.classList.toggle('degraded',degraded);
+   banner.classList.toggle('warning',overall==='partial'||degraded);
+   banner.textContent=degraded
+    ?'Hay una incidencia en el prototipo.'
+    :overall==='partial'
+     ?'Comprobación completada. Algunos servicios quedan sin verificar a propósito.'
+     :'Comprobación completada. Los servicios locales y las sondas externas responden.';
+   setStatusDots(overall);
+   const when=data.checked_at&&Date.parse(data.checked_at)?new Date(data.checked_at):new Date();
+   checked.textContent=`Última comprobación: ${new Intl.DateTimeFormat('es-ES',{dateStyle:'medium',timeStyle:'medium'}).format(when)}.`;
+  }catch{
+   banner.textContent='No se ha podido comprobar el servicio. Vuelve a intentarlo.';
+   banner.classList.add('degraded','warning');
+   setStatusDots('degraded');
+   renderStatusEmpty('Sin datos de estado. Revisa la conexión y pulsa «Volver a comprobar».');
+   checked.textContent='No hay una comprobación reciente disponible.';
+  }finally{
+   statusList.removeAttribute('aria-busy');
+   button.disabled=false;
+  }
+ }
  if(statusList){document.getElementById('refreshStatus').onclick=checkStatus;checkStatus()}
  window.EspanaUI=Object.freeze({icon,openMenu,openFeedback,lock});
 })();

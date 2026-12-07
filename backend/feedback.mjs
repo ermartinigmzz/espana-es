@@ -1,12 +1,32 @@
 import {feedbackContextFromBody,notifyFeedbackReview} from './notify-feedback.mjs';
 import {cacheStatus} from './response-cache.mjs';
+import {callReformaMcp} from './reforma.mjs';
+import {loadInventory,CITY_CATALOGS} from './sedes.mjs';
+import {getLatestElectionData} from './election.mjs';
 
 const supabaseInbox={url:'https://vwejghgsnibjbqkuhklv.supabase.co/functions/v1/espana-feedback'};
 const feedbackHeaders={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
 const feedbackCategories=new Set(['idea','problem','design','answer']);
 const feedbackBuckets=new Map();
 const BODY_LIMIT=48000;
+const STATUS_PROBE_MS=5000;
+const CATALOG_PROBE_URL=CITY_CATALOGS.salamanca.urls[0];
 function feedbackResponse(data,status=200,extra={}){return Response.json(data,{status,headers:{...feedbackHeaders,...extra}})}
+
+async function probeHttp(fetcher,url,init={}){
+ try{
+  const response=await fetcher(url,{...init,redirect:'follow',signal:AbortSignal.timeout(STATUS_PROBE_MS)});
+  return {ok:response.ok,status:response.status};
+ }catch(err){
+  return {ok:false,error:String(err?.name||err?.message||'error').slice(0,80)};
+ }
+}
+
+function summarizeOverall(services){
+ if(services.some(s=>s.state==='unavailable'))return 'degraded';
+ if(services.some(s=>s.state==='unknown'))return 'partial';
+ return 'operational';
+}
 
 export async function handleFeedback(request,env={}){
  if(request.method!=='POST')return feedbackResponse({error:'Método no permitido.'},405,{'Allow':'POST'});
@@ -51,9 +71,9 @@ export async function handleFeedback(request,env={}){
   return feedbackResponse({id:saved.id,notified:Boolean(notify.github?.ok||notify.webhook?.ok)},201);
  }catch{return feedbackResponse({error:'No se ha podido guardar el comentario. Puedes volver a intentarlo sin duplicarlo.'},503)}
 }
- export async function handleStatus(request,env={}){
+export async function handleStatus(request,env={},fetcher=fetch){
  if(request.method!=='GET')return feedbackResponse({error:'Método no permitido.'},405,{'Allow':'GET'});
- let feedbackOk=false;try{if(env.FEEDBACK_STORAGE==='supabase'){const r=await fetch(supabaseInbox.url,{headers:{Authorization:'Bearer '+env.SUPABASE_FEEDBACK_ANON_KEY,apikey:env.SUPABASE_FEEDBACK_ANON_KEY},signal:AbortSignal.timeout(5000)});feedbackOk=r.ok;}else if(env.DB){await env.DB.prepare('SELECT id FROM feedback LIMIT 1').first();feedbackOk=true}}catch{}
+ const grokConfigured=Boolean(env.XAI_API_KEY?.trim());
  const cache=cacheStatus(env);
  const cacheState=cache.backend==='supabase'?'operational':cache.backend==='memory'?'unknown':'unavailable';
  const ttlNote=`TTL servir caché: ~${cache.ttlDays} días (~6 meses); más antiguo → live + update.`;
@@ -62,15 +82,117 @@ export async function handleFeedback(request,env={}){
   :cache.backend==='memory'
    ?`Sin URL/service_role resolubles: mock en memoria local. ${ttlNote}`
    :`Faltan secretos de Supabase en el runtime (URL y/o service_role). ${ttlNote}`;
- return feedbackResponse({checked_at:new Date().toISOString(),services:[
-  {name:'Web y propuestas',description:'Páginas informativas y programa de CASA47, Mi Carpeta Ciudadana y ePadrón.',state:'operational'},
-  {name:'Buscador de propuestas',description:'Respuestas locales basadas en el programa de este proyecto.',state:'operational'},
-  {name:'Enviar opinión',description:feedbackOk?'Recepción, guardado y aviso al Project de comentarios del prototipo.':'El buzón no puede confirmar el guardado de comentarios.',state:feedbackOk?'operational':'unavailable'},
-  {name:'Asistente con Grok',description:env.XAI_API_KEY?.trim()?'Clave configurada. Esta comprobación no valida el saldo, el modelo ni la disponibilidad de xAI.':'Sin clave configurada: se utiliza el modo local.',state:env.XAI_API_KEY?.trim()?'unknown':'inactive'},
-  {name:'Caché de respuestas',description:cacheDescription,state:cacheState,backend:cache.backend,ttlDays:cache.ttlDays,ttlMs:cache.ttlMs},
-  {name:'Directorio de sedes',description:'Inventario disponible para orientar consultas; cobertura parcial y enlaces pendientes de validación.',state:'operational'},
-  {name:'Reforma Digital · MCP',description:'Consultas HTTP de solo lectura integradas. La disponibilidad de cada fuente se comprueba al preguntar, no en este panel.',state:'unknown'},
-  {name:'Catálogos municipales',description:'Consultas integradas para Salamanca, Madrid, Barcelona y Tarragona, además de OAGER. Las conexiones externas no se verifican en este panel.',state:'unknown'},
-  {name:'Motor Welfare',description:'Editor electoral, hemiciclo y exportación local disponibles.',state:'operational'},
-  {name:'Trámites y servicios personales',description:'Las integraciones con las administraciones son una propuesta futura.',state:'inactive'}]});
+
+ const feedbackProbe=(async()=>{
+  try{
+   if(env.FEEDBACK_STORAGE==='supabase'){
+    const r=await fetcher(supabaseInbox.url,{headers:{Authorization:'Bearer '+env.SUPABASE_FEEDBACK_ANON_KEY,apikey:env.SUPABASE_FEEDBACK_ANON_KEY},signal:AbortSignal.timeout(STATUS_PROBE_MS)});
+    return r.ok;
+   }
+   if(env.DB){await env.DB.prepare('SELECT id FROM feedback LIMIT 1').first();return true}
+  }catch{}
+  return false;
+ })();
+
+ const catalogProbe=probeHttp(fetcher,CATALOG_PROBE_URL,{method:'GET',headers:{Accept:'text/html','User-Agent':'espana-es-status/1.0'}});
+ const reformaProbe=(async()=>{
+  try{await callReformaMcp('boe','tools/list',{},fetcher);return true}
+  catch{return false}
+ })();
+ const sedesProbe=(async()=>{
+  try{
+   const inventory=loadInventory();
+   const count=Array.isArray(inventory?.sources)?inventory.sources.length:0;
+   return {ok:count>0,count,complete:Boolean(inventory?.complete)};
+  }catch{return {ok:false,count:0,complete:false}}
+ })();
+ const electionProbe=(async()=>{
+  if(!env.SUPABASE_FEEDBACK_ANON_KEY)return {state:'unknown',description:'Sin clave anónima de Supabase: la isla electoral no se puede consultar desde este entorno.'};
+  try{
+   const data=await getLatestElectionData(env,fetcher);
+   const hasRows=Boolean(data?.participacion||data?.resultados);
+   return hasRows
+    ?{state:'operational',description:'Hay filas publicadas de participación o resultados en Supabase.'}
+    :{state:'unknown',description:'Conexión lista, pero no hay filas publicadas que mostrar ahora.'};
+  }catch{
+   return {state:'unavailable',description:'No se han podido leer los datos electorales publicados.'};
+  }
+ })();
+
+ const [feedbackOk,catalog,reformaOk,sedes,election]=await Promise.all([
+  feedbackProbe,catalogProbe,reformaProbe,sedesProbe,electionProbe
+ ]);
+
+ const services=[
+  {
+   name:'Web y propuestas',
+   description:'Páginas informativas y programa de CASA47, Mi Carpeta Ciudadana y ePadrón en este despliegue.',
+   state:'operational'
+  },
+  {
+   name:'Buscador de propuestas',
+   description:'Corpus local de propuestas disponible en el runtime del buscador (sin llamada de pago).',
+   state:'operational'
+  },
+  {
+   name:'Enviar opinión',
+   description:feedbackOk?'Recepción, guardado y aviso al Project de comentarios del prototipo.':'El buzón no puede confirmar el guardado de comentarios.',
+   state:feedbackOk?'operational':'unavailable'
+  },
+  {
+   name:'Asistente con Grok',
+   description:grokConfigured
+    ?'Clave configurada. Esta comprobación no valida el saldo, el modelo ni la disponibilidad de xAI.'
+    :'Sin clave configurada: se utiliza el modo local.',
+   state:grokConfigured?'unknown':'inactive'
+  },
+  {
+   name:'Caché de respuestas',
+   description:cacheDescription,
+   state:cacheState,
+   backend:cache.backend,
+   ttlDays:cache.ttlDays,
+   ttlMs:cache.ttlMs
+  },
+  {
+   name:'Directorio de sedes',
+   description:sedes.ok
+    ?`Inventario local con ${sedes.count} fuentes${sedes.complete?'':' (cobertura parcial; enlaces pendientes de validación)'}.`
+    :'El inventario de sedes no está disponible en este runtime.',
+   state:sedes.ok?'operational':'unavailable',
+   sources:sedes.count
+  },
+  {
+   name:'Reforma Digital · MCP',
+   description:reformaOk
+    ?'Probe HTTP gratuito a Reforma Digital (tools/list · BOE) correcto. Otras fuentes se comprueban al preguntar.'
+    :'No se ha podido contactar con Reforma Digital MCP en esta comprobación.',
+   state:reformaOk?'operational':'unavailable'
+  },
+  {
+   name:'Catálogos municipales',
+   description:catalog.ok
+    ?'Probe al catálogo STA de Salamanca correcto. Madrid, Barcelona, Tarragona y OAGER se consultan al preguntar.'
+    :'No se ha podido verificar el catálogo de Salamanca ahora. El resto se comprueba al preguntar.',
+   state:catalog.ok?'operational':'unavailable'
+  },
+  {
+   name:'Motor Welfare',
+   description:'Editor electoral, hemiciclo y exportación local incluidos en /welfare/ de este despliegue.',
+   state:'operational'
+  },
+  {
+   name:'Datos electorales',
+   description:election.description,
+   state:election.state
+  },
+  {
+   name:'Trámites y servicios personales',
+   description:'Las integraciones con las administraciones son una propuesta futura.',
+   state:'inactive'
+  }
+ ];
+
+ const checked_at=new Date().toISOString();
+ return feedbackResponse({checked_at,overall:summarizeOverall(services),services});
 }

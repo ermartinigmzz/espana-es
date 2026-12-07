@@ -305,6 +305,36 @@
   const text=extractPdfTextFromBuffer(buffer);
   return {kind:'pdf',name:file.name||'documento.pdf',text};
  }
+ function pasteImageName(mime){
+  const type=String(mime||'').toLowerCase();
+  if(type==='image/png')return 'pegado.png';
+  if(type==='image/webp')return 'pegado.webp';
+  if(type==='image/gif')return 'pegado.gif';
+  return 'pegado.jpg';
+ }
+ /** Extrae imágenes del portapapeles (Ctrl/Cmd+V). Solo image/*; el texto sigue el pegado nativo. */
+ function clipboardImageFiles(data){
+  const out=[];
+  if(!data)return out;
+  const seen=new Set();
+  const push=file=>{
+   if(!file||seen.has(file))return;
+   const mime=(file.type||'').toLowerCase();
+   if(!(ATTACH.imageMime.has(mime)||/^image\//i.test(mime)))return;
+   seen.add(file);
+   if(file.name&&file.name.trim())out.push(file);
+   else out.push(new File([file],pasteImageName(mime||file.type),{type:file.type||mime||'image/jpeg',lastModified:file.lastModified||Date.now()}));
+  };
+  for(const item of data.items||[]){
+   if(item.kind!=='file')continue;
+   if(!/^image\//i.test(item.type||''))continue;
+   try{push(item.getAsFile())}catch{}
+  }
+  if(!out.length){
+   for(const file of data.files||[])push(file);
+  }
+  return out;
+ }
  async function addAttachmentFiles(fileList){
   const files=[...fileList||[]];
   if(!files.length)return;
@@ -1109,6 +1139,15 @@ footer{margin-top:40px;font-size:11px;color:#626973;line-height:1.6}
    e.preventDefault();form.classList.remove('is-drop');
    if(controller)return;
    await addAttachmentFiles(e.dataTransfer?.files);
+  });
+  // Pegar imagen (Ctrl/Cmd+V) → mismo pipeline que el file picker.
+  form.addEventListener('paste',async e=>{
+   if(controller)return;
+   const images=clipboardImageFiles(e.clipboardData);
+   if(!images.length)return;
+   e.preventDefault();
+   await addAttachmentFiles(images);
+   if(view.open)input.focus();
   });
  }
  view.querySelectorAll('[data-chat-ask]').forEach(btn=>btn.addEventListener('click',()=>{
