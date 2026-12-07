@@ -1,0 +1,1977 @@
+{
+  "source": "https://graficos-jongonzlz.vercel.app/",
+  "attribution": "Jon González (@jongonzlz)",
+  "archive": "https://graficos-jongonzlz.vercel.app/",
+  "images": "https://elequidistante.github.io/graficos-jongonzlz/",
+  "note": "Vendored from public archive; Notion DB not used as live feed.",
+  "charts": [
+    {
+      "n": 6,
+      "cat": "demografia_y_migracion",
+      "title": "Variación de la población residente en España por país de nacimiento, 2022–2025",
+      "takeaway": "En 2070 habrá más de seis veces más personas de 95 años o más que hoy",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-6",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/demografia_y_migracion/001__grafico_006_pag03.png"
+    },
+    {
+      "n": 7,
+      "cat": "demografia_y_migracion",
+      "title": "Variación de la población residente por país de nacimiento en Andalucía, 2022–2025",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-7",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/demografia_y_migracion/002__grafico_007_pag03.png"
+    },
+    {
+      "n": 8,
+      "cat": "demografia_y_migracion",
+      "title": "Variación de la población residente en España por país de nacimiento, 2022–2025",
+      "takeaway": "Los nacidos fuera de España son el 24 % de los hombres de 15 a 39 años y el 65 % de las detenciones en el País Vasco",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-8",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/demografia_y_migracion/003__grafico_008_pag03.png"
+    },
+    {
+      "n": 9,
+      "cat": "demografia_y_migracion",
+      "title": "Variación de la población en los países de la UE, 2022–2025",
+      "takeaway": "Las detenciones por habitante van de 729 entre los nacidos en España a 11.342 entre los nacidos en el Magreb",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-9",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/demografia_y_migracion/004__grafico_009_pag04.png"
+    },
+    {
+      "n": 26,
+      "cat": "demografia_y_migracion",
+      "title": "Situación demográfica en España: estimación 2050 frente a 2024",
+      "takeaway": "El 44 % de los bebés que nacen en Cataluña tiene madre nacida en el extranjero",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-26",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/demografia_y_migracion/005__grafico_026_pag10.png"
+    },
+    {
+      "n": 27,
+      "cat": "demografia_y_migracion",
+      "title": "Estimación de la situación demográfica en España al final de 2050",
+      "takeaway": "En Cataluña, el 45,5 % de las personas de 30 a 34 años ha nacido en el extranjero",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-27",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/demografia_y_migracion/006__grafico_027_pag10.png"
+    },
+    {
+      "n": 28,
+      "cat": "demografia_y_migracion",
+      "title": "Población residente en España en 2024 y proyección a 2070",
+      "takeaway": "En Madrid, el 42,2 % de las personas de 25 a 29 años ha nacido en el extranjero",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-28",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/demografia_y_migracion/007__grafico_028_pag10.png"
+    },
+    {
+      "n": 38,
+      "cat": "demografia_y_migracion",
+      "title": "Personas extranjeras en España según nacionalidad y lugar de nacimiento",
+      "takeaway": "Uno de cada tres euros de gasto público va a pensiones e incapacidad temporal",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-38",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/demografia_y_migracion/008__grafico_038_pag14.png"
+    },
+    {
+      "n": 39,
+      "cat": "demografia_y_migracion",
+      "title": "Proporción de detenciones de hombres según lugar de nacimiento",
+      "takeaway": "Con los recortes de 2011-2017 el gasto real cayó 42.285 M€, pero el de pensiones subió 25.786 M€",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-39",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/demografia_y_migracion/009__grafico_039_pag15.png"
+    },
+    {
+      "n": 40,
+      "cat": "demografia_y_migracion",
+      "title": "Incidencia de detenciones e investigaciones de hombres según lugar de nacimiento",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-40",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/demografia_y_migracion/010__grafico_040_pag15.png"
+    },
+    {
+      "n": 41,
+      "cat": "demografia_y_migracion",
+      "title": "Incidencia de investigaciones según lugar de nacimiento",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-41",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/demografia_y_migracion/011__grafico_041_pag15.png"
+    },
+    {
+      "n": 42,
+      "cat": "demografia_y_migracion",
+      "title": "Incidencia de detenciones según lugar de nacimiento",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-42",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/demografia_y_migracion/012__grafico_042_pag16.png"
+    },
+    {
+      "n": 44,
+      "cat": "demografia_y_migracion",
+      "title": "Situación demográfica en España al final de 2024",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-44",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/demografia_y_migracion/013__grafico_044_pag16.png"
+    },
+    {
+      "n": 51,
+      "cat": "demografia_y_migracion",
+      "title": "Variación 2018–2025 de la población en edad de trabajar",
+      "takeaway": "El gasto en pensiones por habitante ha subido 507 € reales desde 2017, más que cualquier otra partida",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-51",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/demografia_y_migracion/014__grafico_051_pag19.png"
+    },
+    {
+      "n": 52,
+      "cat": "demografia_y_migracion",
+      "title": "Personas nacidas en el extranjero sobre la población en edad de trabajar",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-52",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/demografia_y_migracion/015__grafico_052_pag19.png"
+    },
+    {
+      "n": 61,
+      "cat": "demografia_y_migracion",
+      "title": "Renta relativa de los mayores de 65 sobre la población en edad de trabajar en la UE",
+      "takeaway": "La Rioja recibe 898 € más por habitante ajustado que Murcia",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-61",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/demografia_y_migracion/016__grafico_061_pag22.png"
+    },
+    {
+      "n": 62,
+      "cat": "demografia_y_migracion",
+      "title": "Saldo neto de migración interna de 25 a 34 años, 2023",
+      "takeaway": "Madrid aporta el 25 % de sus ingresos tributarios al sistema; Canarias recibe el equivalente al 101 % de los suyos",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-62",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/demografia_y_migracion/017__grafico_062_pag22.png"
+    },
+    {
+      "n": 126,
+      "cat": "demografia_y_migracion",
+      "title": "Porcentaje de nacimientos por país de nacimiento de la madre, 2023",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-126",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/demografia_y_migracion/018__grafico_126_pag45.png"
+    },
+    {
+      "n": 127,
+      "cat": "demografia_y_migracion",
+      "title": "Nivel educativo de grupos de población en España, 2024",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-127",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/demografia_y_migracion/019__grafico_127_pag45.png"
+    },
+    {
+      "n": 128,
+      "cat": "demografia_y_migracion",
+      "title": "Tasa de empleo de las principales nacionalidades extranjeras (16 a 64 años)",
+      "takeaway": "La pensión de un hombre con ingresos medios vale 17,5 veces sus ingresos anuales en España; en la OCDE, 12,2",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-128",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/demografia_y_migracion/020__grafico_128_pag45.png"
+    },
+    {
+      "n": 137,
+      "cat": "demografia_y_migracion",
+      "title": "Tasa de la población entre 25 y 54 años",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-137",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/demografia_y_migracion/021__grafico_137_pag49.png"
+    },
+    {
+      "n": 138,
+      "cat": "demografia_y_migracion",
+      "title": "Tasa de población nacida en el extranjero por grupos de edad",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-138",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/demografia_y_migracion/022__grafico_138_pag49.png"
+    },
+    {
+      "n": 139,
+      "cat": "demografia_y_migracion",
+      "title": "Variación de la tasa de población entre 25 y 54 años nacida en el extranjero",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-139",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/demografia_y_migracion/023__grafico_139_pag49.png"
+    },
+    {
+      "n": 140,
+      "cat": "demografia_y_migracion",
+      "title": "Tasa de población entre 25 y 54 años nacida en el extranjero por provincia",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-140",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/demografia_y_migracion/024__grafico_140_pag50.png"
+    },
+    {
+      "n": 141,
+      "cat": "demografia_y_migracion",
+      "title": "Tasa de población entre 25 y 54 años nacida en el extranjero por comunidad",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-141",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/demografia_y_migracion/025__grafico_141_pag50.png"
+    },
+    {
+      "n": 161,
+      "cat": "demografia_y_migracion",
+      "title": "Número de nacimientos anuales en España",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-161",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/demografia_y_migracion/026__grafico_161_pag57.png"
+    },
+    {
+      "n": 182,
+      "cat": "demografia_y_migracion",
+      "title": "Nacimientos de madre nacida en el extranjero en Cataluña",
+      "takeaway": "Tras impuestos y prestaciones, el grupo de 65 a 85 años es el que más renta tiene: 28.569 €",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-182",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/demografia_y_migracion/027__grafico_182_pag65.png"
+    },
+    {
+      "n": 183,
+      "cat": "demografia_y_migracion",
+      "title": "Población por edad y país de nacimiento en Cataluña",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-183",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/demografia_y_migracion/028__grafico_183_pag65.png"
+    },
+    {
+      "n": 184,
+      "cat": "demografia_y_migracion",
+      "title": "Población por edad y país de nacimiento en Madrid",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-184",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/demografia_y_migracion/029__grafico_184_pag65.png"
+    },
+    {
+      "n": 190,
+      "cat": "demografia_y_migracion",
+      "title": "Población por sexo, edad y país de nacimiento en España",
+      "takeaway": "En 2026, el 28 % de los jubilados que fueron asalariados cobrará más de 3.000 € al mes, más que los asalariados en activo (25 %)",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-190",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/demografia_y_migracion/030__grafico_190_pag68.png"
+    },
+    {
+      "n": 191,
+      "cat": "demografia_y_migracion",
+      "title": "Población por sexo, edad y país de nacimiento en el País Vasco",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-191",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/demografia_y_migracion/031__grafico_191_pag68.png"
+    },
+    {
+      "n": 192,
+      "cat": "demografia_y_migracion",
+      "title": "Población por sexo, edad y país de nacimiento en España",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-192",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/demografia_y_migracion/032__grafico_192_pag68.png"
+    },
+    {
+      "n": 193,
+      "cat": "demografia_y_migracion",
+      "title": "Población por sexo, edad y país de nacimiento en el País Vasco",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-193",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/demografia_y_migracion/033__grafico_193_pag69.png"
+    },
+    {
+      "n": 240,
+      "cat": "demografia_y_migracion",
+      "title": "Distribución de la población total y con ingresos superiores a 30.000 €",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-240",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/demografia_y_migracion/034__grafico_240_pag86.png"
+    },
+    {
+      "n": 242,
+      "cat": "demografia_y_migracion",
+      "title": "Variación de la población entre 2T2018 y 2T2024 por país de nacimiento",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-242",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/demografia_y_migracion/035__grafico_242_pag87.png"
+    },
+    {
+      "n": 169,
+      "cat": "deuda_y_deficit",
+      "title": "Evolución del déficit y la deuda pública en España (% del PIB)",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-169",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/deuda_y_deficit/001__grafico_169_pag60.png"
+    },
+    {
+      "n": 195,
+      "cat": "deuda_y_deficit",
+      "title": "Evolución de la deuda pública en España, millones de euros constantes de 2024",
+      "takeaway": "Con el salario medio, el trabajador se lleva el 59 % de lo que cuesta a la empresa",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-195",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/deuda_y_deficit/002__grafico_195_pag69.png"
+    },
+    {
+      "n": 246,
+      "cat": "deuda_y_deficit",
+      "title": "Deuda pública total, 2023",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-246",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/deuda_y_deficit/003__grafico_246_pag88.png"
+    },
+    {
+      "n": 12,
+      "cat": "gasto_publico",
+      "title": "Clasificación funcional del gasto total de las administraciones públicas, 2024",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-12",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/gasto_publico/001__grafico_012_pag05.png"
+    },
+    {
+      "n": 13,
+      "cat": "gasto_publico",
+      "title": "Variación del gasto público ajustado a la inflación por funciones, 2011–2017 y 2018–2024",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-13",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/gasto_publico/002__grafico_013_pag05.png"
+    },
+    {
+      "n": 29,
+      "cat": "gasto_publico",
+      "title": "Proyección de la variación del gasto público en España como % del PIB desde 2024",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-29",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/gasto_publico/003__grafico_029_pag11.png"
+    },
+    {
+      "n": 30,
+      "cat": "gasto_publico",
+      "title": "Proyección del gasto público en España como % del PIB hasta 2070",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-30",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/gasto_publico/004__grafico_030_pag11.png"
+    },
+    {
+      "n": 32,
+      "cat": "gasto_publico",
+      "title": "Gasto en protección social y educación e impuestos por edad en España en 2050",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-32",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/gasto_publico/005__grafico_032_pag12.png"
+    },
+    {
+      "n": 33,
+      "cat": "gasto_publico",
+      "title": "Gasto en protección social y educación e impuestos por edad en España",
+      "takeaway": "Los empleados públicos son el 11 % del total, pero el 28 % de quienes ingresan más de 30.000 €",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-33",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/gasto_publico/006__grafico_033_pag12.png"
+    },
+    {
+      "n": 34,
+      "cat": "gasto_publico",
+      "title": "Gasto público en protección social y educación e impuestos per cápita por edad",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-34",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/gasto_publico/007__grafico_034_pag12.png"
+    },
+    {
+      "n": 46,
+      "cat": "gasto_publico",
+      "title": "UE: incremento del gasto público por funciones, 2000–2023",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-46",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/gasto_publico/008__grafico_046_pag17.png"
+    },
+    {
+      "n": 47,
+      "cat": "gasto_publico",
+      "title": "España: gasto público por función, cambio frente a 2000",
+      "takeaway": "Las pensiones han pasado del 9,4 % al 14,1 % del PIB en veinte años",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-47",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/gasto_publico/009__grafico_047_pag17.png"
+    },
+    {
+      "n": 133,
+      "cat": "gasto_publico",
+      "title": "Gasto público sobre el PIB por funciones, 2003 y 2023",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-133",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/gasto_publico/010__grafico_133_pag47.png"
+    },
+    {
+      "n": 135,
+      "cat": "gasto_publico",
+      "title": "Distribución de 1.000 € de gasto público, 2023 frente a 2003",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-135",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/gasto_publico/011__grafico_135_pag48.png"
+    },
+    {
+      "n": 230,
+      "cat": "gasto_publico",
+      "title": "Variación del gasto público sobre el PIB, 2018–2023",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-230",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/gasto_publico/012__grafico_230_pag82.png"
+    },
+    {
+      "n": 231,
+      "cat": "gasto_publico",
+      "title": "Variación del gasto público sobre el PIB, 2018–2023",
+      "takeaway": "Por un sueldo de 50.000 € brutos, la empresa paga 66.035 € y el trabajador cobra 35.563 €",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-231",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/gasto_publico/013__grafico_231_pag83.png"
+    },
+    {
+      "n": 241,
+      "cat": "gasto_publico",
+      "title": "¿Cómo ha variado el gasto público por persona?",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-241",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/gasto_publico/014__grafico_241_pag87.png"
+    },
+    {
+      "n": 43,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Presión fiscal de los principales impuestos en España",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-43",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/impuestos_y_fiscalidad/001__grafico_043_pag16.png"
+    },
+    {
+      "n": 49,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Comparación del IRPF 2018–2025",
+      "takeaway": "Pensiones e I.T. suben 1,2 puntos de PIB entre 2018 y 2023, más que ninguna otra función",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-49",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/impuestos_y_fiscalidad/002__grafico_049_pag18.png"
+    },
+    {
+      "n": 50,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Comparación del IRPF 2018–2025",
+      "takeaway": "Pensiones (+1,21 puntos) y sanidad (+0,63) concentran el aumento del gasto sobre el PIB entre 2018 y 2023",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-50",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/impuestos_y_fiscalidad/003__grafico_050_pag18.png"
+    },
+    {
+      "n": 56,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Comparación de tipos del IRPF 2001–2024",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-56",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/impuestos_y_fiscalidad/004__grafico_056_pag20.png"
+    },
+    {
+      "n": 68,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Presión fiscal en los países de la OCDE, 2023",
+      "takeaway": "El IRPF recauda 2,7 puntos de PIB más que en 2003; los impuestos especiales, 1,1 puntos menos",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-68",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/impuestos_y_fiscalidad/005__grafico_068_pag24.png"
+    },
+    {
+      "n": 69,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Presión fiscal en España, 1965–2023",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-69",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/impuestos_y_fiscalidad/006__grafico_069_pag25.png"
+    },
+    {
+      "n": 72,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Relación entre gasto social y presión fiscal en España",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-72",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/impuestos_y_fiscalidad/007__grafico_072_pag26.png"
+    },
+    {
+      "n": 75,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Coste laboral, impuestos al trabajo y salario neto",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-75",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/impuestos_y_fiscalidad/008__grafico_075_pag27.png"
+    },
+    {
+      "n": 78,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Tipos marginal y efectivo sobre el salario bruto, IRPF 2025",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-78",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/impuestos_y_fiscalidad/009__grafico_078_pag28.png"
+    },
+    {
+      "n": 89,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Financiación efectiva a competencias homogéneas por habitante ajustado",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-89",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/impuestos_y_fiscalidad/010__grafico_089_pag32.png"
+    },
+    {
+      "n": 90,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Flujos redistributivos del sistema de financiación autonómica, 2022",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-90",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/impuestos_y_fiscalidad/011__grafico_090_pag32.png"
+    },
+    {
+      "n": 92,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Productividad, coste y salario neto por empleado",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-92",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/impuestos_y_fiscalidad/012__grafico_092_pag33.png"
+    },
+    {
+      "n": 97,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Comparación del IRPF 2024, 2018 y propuesta",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-97",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/impuestos_y_fiscalidad/013__grafico_097_pag34.png"
+    },
+    {
+      "n": 99,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Desincentivo fiscal a incrementar las horas trabajadas",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-99",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/impuestos_y_fiscalidad/014__grafico_099_pag35.png"
+    },
+    {
+      "n": 121,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Hay que subir el IRPF: salario medio y tipo medio efectivo desde 2008",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-121",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/impuestos_y_fiscalidad/015__grafico_121_pag43.png"
+    },
+    {
+      "n": 122,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Hay que subir el IRPF: salario medio y tipo medio efectivo desde 2008",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-122",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/impuestos_y_fiscalidad/016__grafico_122_pag43.png"
+    },
+    {
+      "n": 131,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Variación de los impuestos y cotizaciones sociales entre 2003 y 2023",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-131",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/impuestos_y_fiscalidad/017__grafico_131_pag46.png"
+    },
+    {
+      "n": 143,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Desincentivo fiscal a incrementar las horas trabajadas",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-143",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/impuestos_y_fiscalidad/018__grafico_143_pag51.png"
+    },
+    {
+      "n": 146,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Preferencia fiscal por las familias, 2024",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-146",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/impuestos_y_fiscalidad/019__grafico_146_pag52.png"
+    },
+    {
+      "n": 147,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Preferencia fiscal por las familias, 2024",
+      "takeaway": "El gasto en pensiones ha crecido un 84 % real desde 2003; el gasto público total, un 45 %",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-147",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/impuestos_y_fiscalidad/020__grafico_147_pag52.png"
+    },
+    {
+      "n": 148,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Cuña fiscal de una familia con dos hijos, 2024",
+      "takeaway": "La pensión de jubilación de un exasalariado está solo un 5,3 % por debajo del salario comparable",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-148",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/impuestos_y_fiscalidad/021__grafico_148_pag53.png"
+    },
+    {
+      "n": 149,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Cuña fiscal de un soltero sin hijos, 2024",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-149",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/impuestos_y_fiscalidad/022__grafico_149_pag53.png"
+    },
+    {
+      "n": 151,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Tipos marginal y efectivo sobre el salario bruto, IRPF 2025",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-151",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/impuestos_y_fiscalidad/023__grafico_151_pag54.png"
+    },
+    {
+      "n": 152,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Diferencias en el IRPF según el salario bruto equivalente",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-152",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/impuestos_y_fiscalidad/024__grafico_152_pag54.png"
+    },
+    {
+      "n": 153,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Comparación del IRPF 2018–2024",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-153",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/impuestos_y_fiscalidad/025__grafico_153_pag54.png"
+    },
+    {
+      "n": 157,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Distribución de la carga impositiva por tramos de base imponible, IRPF 2021",
+      "takeaway": "La deuda de la Seguridad Social ha pasado de 17.000 a 126.000 millones desde 2016",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-157",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/impuestos_y_fiscalidad/026__grafico_157_pag56.png"
+    },
+    {
+      "n": 163,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "¿Cuánto paga la empresa y cuánto llega al bolsillo?",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-163",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/impuestos_y_fiscalidad/027__grafico_163_pag58.png"
+    },
+    {
+      "n": 197,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Ingresos tributarios acumulados de Hacienda, enero–noviembre",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-197",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/impuestos_y_fiscalidad/028__grafico_197_pag70.png"
+    },
+    {
+      "n": 201,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Cuña fiscal de una persona soltera sin hijos con el 50 % del salario medio",
+      "takeaway": "Desde 2014, el salario neto real ha perdido un 5 % y el bruto, un 2 %",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-201",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/impuestos_y_fiscalidad/029__grafico_201_pag71.png"
+    },
+    {
+      "n": 204,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Tipos y subsidios medios efectivos y saldo neto por grupos de edad, 2022",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-204",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/impuestos_y_fiscalidad/030__grafico_204_pag72.png"
+    },
+    {
+      "n": 205,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Tipos medios efectivos de los impuestos por grupos de edad, 2022",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-205",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/impuestos_y_fiscalidad/031__grafico_205_pag73.png"
+    },
+    {
+      "n": 206,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Cuña fiscal de un soltero sin hijos, 2023",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-206",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/impuestos_y_fiscalidad/032__grafico_206_pag73.png"
+    },
+    {
+      "n": 216,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Tipo marginal del IRPF por percentiles del salario bruto",
+      "takeaway": "La tasa de paro de los jóvenes de segunda generación de origen no UE es del 26,3 %",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-216",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/impuestos_y_fiscalidad/033__grafico_216_pag77.png"
+    },
+    {
+      "n": 217,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Tipo del IRPF por percentiles del salario bruto",
+      "takeaway": "España es el país de la UE con más paro: un 10,9 %, casi el doble de la media",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-217",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/impuestos_y_fiscalidad/034__grafico_217_pag77.png"
+    },
+    {
+      "n": 219,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Cuña fiscal por percentiles del salario bruto en España, EES 2022",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-219",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/impuestos_y_fiscalidad/035__grafico_219_pag78.png"
+    },
+    {
+      "n": 221,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Presión fiscal en España por tipos de impuesto, 2003–2023",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-221",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/impuestos_y_fiscalidad/036__grafico_221_pag79.png"
+    },
+    {
+      "n": 222,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Distribución de los impuestos sobre el total de la recaudación, 2023",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-222",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/impuestos_y_fiscalidad/037__grafico_222_pag79.png"
+    },
+    {
+      "n": 5,
+      "cat": "pensiones",
+      "title": "Magnitudes del gasto: pensiones, sanidad, educación y «el verdadero problema»",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-5",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/otros/001__grafico_005_pag02.png"
+    },
+    {
+      "n": 48,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Tipos de cotización a la Seguridad Social por contingencia",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-48",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/otros/002__grafico_048_pag18.png"
+    },
+    {
+      "n": 65,
+      "cat": "pensiones",
+      "title": "Pensiones frente a «el verdadero problema»: magnitudes del gasto",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-65",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/otros/003__grafico_065_pag23.png"
+    },
+    {
+      "n": 74,
+      "cat": "pensiones",
+      "title": "Argumentos sobre las pensiones según ideología y edad",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-74",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/otros/004__grafico_074_pag26.png"
+    },
+    {
+      "n": 104,
+      "cat": "otros",
+      "title": "Menores de 16 años en riesgo de pobreza o exclusión social, 2024",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-104",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/otros/005__grafico_104_pag37.png"
+    },
+    {
+      "n": 111,
+      "cat": "otros",
+      "title": "Personas con dificultad para llegar a fin de mes en España",
+      "takeaway": "Entre 2018 y 2023, Marruecos suma casi cuatro veces más nacionalizaciones que el segundo país",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-111",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/otros/006__grafico_111_pag39.png"
+    },
+    {
+      "n": 113,
+      "cat": "vivienda",
+      "title": "Tasa de emancipación juvenil, 2018 y 2024",
+      "takeaway": "Las cotizaciones sociales recaudan un 21 % más que en 2017 en euros constantes",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-113",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/otros/007__grafico_113_pag40.png"
+    },
+    {
+      "n": 130,
+      "cat": "salarios_y_empleo",
+      "title": "Porcentaje de jóvenes que ni estudian ni trabajan en España, 2024",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-130",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/otros/008__grafico_130_pag46.png"
+    },
+    {
+      "n": 132,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Habitantes, declarantes, renta y recaudación del IRPF por tramos de ingresos",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-132",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/otros/009__grafico_132_pag47.png"
+    },
+    {
+      "n": 142,
+      "cat": "salarios_y_empleo",
+      "title": "Ranking de inserción laboral de los grados universitarios, 2023",
+      "takeaway": "El gasto en pensiones ha pasado del 8,5 % al 13,0 % del PIB desde 2005",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-142",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/otros/010__grafico_142_pag50.png"
+    },
+    {
+      "n": 159,
+      "cat": "salarios_y_empleo",
+      "title": "Tasa de cobertura de los parados registrados",
+      "takeaway": "El salario comparable de un menor de 35 años es un 17,5 % inferior a la pensión media de jubilación",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-159",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/otros/011__grafico_159_pag56.png"
+    },
+    {
+      "n": 160,
+      "cat": "salarios_y_empleo",
+      "title": "Cobertura de los parados registrados",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-160",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/otros/012__grafico_160_pag57.png"
+    },
+    {
+      "n": 162,
+      "cat": "pensiones",
+      "title": "Variación interanual del número de pensionistas",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-162",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/otros/013__grafico_162_pag58.png"
+    },
+    {
+      "n": 164,
+      "cat": "salarios_y_empleo",
+      "title": "¿Cuánto paga la empresa y cuánto llega al bolsillo?",
+      "takeaway": "Las empresas españolas dedican a salarios la misma parte de lo que produce cada trabajador que la media europea",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-164",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/otros/014__grafico_164_pag58.png"
+    },
+    {
+      "n": 168,
+      "cat": "otros",
+      "title": "Riesgo de pobreza o exclusión social de los menores de 18 años",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-168",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/otros/015__grafico_168_pag60.png"
+    },
+    {
+      "n": 170,
+      "cat": "salarios_y_empleo",
+      "title": "Holgura del mercado de trabajo en países de la UE, 4T2024",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-170",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/otros/016__grafico_170_pag61.png"
+    },
+    {
+      "n": 171,
+      "cat": "salarios_y_empleo",
+      "title": "Grados universitarios: tasa de afiliación media",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-171",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/otros/017__grafico_171_pag61.png"
+    },
+    {
+      "n": 172,
+      "cat": "salarios_y_empleo",
+      "title": "Grados universitarios: tasa de indefinidos",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-172",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/otros/018__grafico_172_pag61.png"
+    },
+    {
+      "n": 173,
+      "cat": "salarios_y_empleo",
+      "title": "Grados universitarios: tasa a tiempo completo",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-173",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/otros/019__grafico_173_pag62.png"
+    },
+    {
+      "n": 175,
+      "cat": "salarios_y_empleo",
+      "title": "Grados universitarios: tasa de más de 30.000 €",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-175",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/otros/020__grafico_175_pag62.png"
+    },
+    {
+      "n": 176,
+      "cat": "salarios_y_empleo",
+      "title": "Grados universitarios: puntuación final de empleabilidad",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-176",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/otros/021__grafico_176_pag63.png"
+    },
+    {
+      "n": 185,
+      "cat": "demografia_y_migracion",
+      "title": "Adquisiciones de nacionalidad española por país de origen, 2002–2017",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-185",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/otros/022__grafico_185_pag66.png"
+    },
+    {
+      "n": 186,
+      "cat": "demografia_y_migracion",
+      "title": "Adquisiciones de ciudadanía en España por país de origen, 2018–2023",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-186",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/otros/023__grafico_186_pag66.png"
+    },
+    {
+      "n": 187,
+      "cat": "demografia_y_migracion",
+      "title": "Adquisiciones de nacionalidad por continente de origen, 2018–2023",
+      "takeaway": "El coste salarial real apenas ha subido un 0,7 % desde 2018 en el conjunto de España",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-187",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/otros/024__grafico_187_pag66.png"
+    },
+    {
+      "n": 194,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Evolución de las cotizaciones sociales, millones de euros constantes de 2024",
+      "takeaway": "Con un sueldo de 60.000 €, en España llega al bolsillo el 49 % del coste laboral; solo siete países de la lista dejan menos",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-194",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/otros/025__grafico_194_pag69.png"
+    },
+    {
+      "n": 202,
+      "cat": "otros",
+      "title": "Población en riesgo de pobreza o exclusión social (%)",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-202",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/otros/026__grafico_202_pag72.png"
+    },
+    {
+      "n": 226,
+      "cat": "salarios_y_empleo",
+      "title": "Distribución del sueldo bruto anual por tipo de empleador",
+      "takeaway": "El último decil salarial del sector público (81.022 €) multiplica por 4,7 el primero (17.358 €)",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-226",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/otros/027__grafico_226_pag81.png"
+    },
+    {
+      "n": 227,
+      "cat": "salarios_y_empleo",
+      "title": "Trabajadores con estudios superiores con salario bruto superior al dado, por empleador",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-227",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/otros/028__grafico_227_pag81.png"
+    },
+    {
+      "n": 232,
+      "cat": "salarios_y_empleo",
+      "title": "Ratio de dependencia y ocupados por persona dependiente, 2024–2070",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-232",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/otros/029__grafico_232_pag83.png"
+    },
+    {
+      "n": 237,
+      "cat": "otros",
+      "title": "Riqueza neta media y mediana per cápita por grupo de edad",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-237",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/otros/030__grafico_237_pag85.png"
+    },
+    {
+      "n": 238,
+      "cat": "otros",
+      "title": "Riqueza neta per cápita por grupo de edad respecto a la media y la mediana",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-238",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/otros/031__grafico_238_pag85.png"
+    },
+    {
+      "n": 243,
+      "cat": "salarios_y_empleo",
+      "title": "Distribución de los ingresos brutos en España, 2022",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-243",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/otros/032__grafico_243_pag87.png"
+    },
+    {
+      "n": 244,
+      "cat": "otros",
+      "title": "Distribución de la riqueza neta en España, 2022",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-244",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/otros/033__grafico_244_pag88.png"
+    },
+    {
+      "n": 245,
+      "cat": "otros",
+      "title": "Diagrama de causas del estancamiento de la economía española",
+      "takeaway": "Entre 2010 y 2024 se construyeron 0,59 viviendas por cada nuevo habitante; entre 1961 y 1975, 0,75",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-245",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/otros/034__grafico_245_pag88.png"
+    },
+    {
+      "n": 10,
+      "cat": "gasto_publico",
+      "title": "Evolución de las funciones de gasto público sobre el PIB, 1995–2024",
+      "takeaway": "Los hombres registran más del triple de investigaciones por habitante que las mujeres en el País Vasco",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-10",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pensiones/001__grafico_010_pag04.png"
+    },
+    {
+      "n": 11,
+      "cat": "gasto_publico",
+      "title": "Evolución de las funciones de gasto público sobre el total, 1995–2024",
+      "takeaway": "Los hombres acumulan ocho veces más detenciones por habitante que las mujeres en el País Vasco",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-11",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pensiones/002__grafico_011_pag04.png"
+    },
+    {
+      "n": 19,
+      "cat": "pensiones",
+      "title": "Rendimiento real anualizado de los fondos de reserva de pensiones, últimos 15 años",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-19",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pensiones/003__grafico_019_pag07.png"
+    },
+    {
+      "n": 20,
+      "cat": "pensiones",
+      "title": "Activos destinados a la jubilación en los países de la OCDE, 2024",
+      "takeaway": "De los 41,1 puntos que pesa la población de 25 a 54 años, 11,7 corresponden a nacidos en el extranjero",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-20",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pensiones/004__grafico_020_pag08.png"
+    },
+    {
+      "n": 21,
+      "cat": "pensiones",
+      "title": "Proyecciones de gasto público en pensiones, 2024–2060",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-21",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pensiones/005__grafico_021_pag08.png"
+    },
+    {
+      "n": 22,
+      "cat": "pensiones",
+      "title": "Riqueza neta por pensión para personas con ingresos promedio, por género",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-22",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pensiones/006__grafico_022_pag08.png"
+    },
+    {
+      "n": 23,
+      "cat": "pensiones",
+      "title": "Tasas brutas de reemplazo de las pensiones con ingresos promedio",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-23",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pensiones/007__grafico_023_pag09.png"
+    },
+    {
+      "n": 35,
+      "cat": "gasto_publico",
+      "title": "Gasto total en protección social y educación por edad en España",
+      "takeaway": "La deuda pública ha bajado del 119 % al 102 % del PIB desde 2020, y el déficit del 9,9 % al 2,8 %",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-35",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pensiones/008__grafico_035_pag13.png"
+    },
+    {
+      "n": 36,
+      "cat": "gasto_publico",
+      "title": "Gasto público en protección social y educación per cápita por edad",
+      "takeaway": "La deuda de la Seguridad Social casi se ha cuadruplicado en euros constantes desde 2017",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-36",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pensiones/009__grafico_036_pag13.png"
+    },
+    {
+      "n": 37,
+      "cat": "pensiones",
+      "title": "Ingresos y gastos contributivos de la Seguridad Social, 2024",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-37",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pensiones/010__grafico_037_pag14.png"
+    },
+    {
+      "n": 45,
+      "cat": "pensiones",
+      "title": "Salarios y pensiones de jubilación, 1995–2025",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-45",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pensiones/011__grafico_045_pag17.png"
+    },
+    {
+      "n": 57,
+      "cat": "pensiones",
+      "title": "Número e importe de las pensiones públicas, 2025",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-57",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pensiones/012__grafico_057_pag21.png"
+    },
+    {
+      "n": 58,
+      "cat": "pensiones",
+      "title": "Número de pensiones de incapacidad de la Seguridad Social",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-58",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pensiones/013__grafico_058_pag21.png"
+    },
+    {
+      "n": 63,
+      "cat": "pensiones",
+      "title": "Gasto en pensiones y población pensionista: proyecciones 2023–2070",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-63",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pensiones/014__grafico_063_pag23.png"
+    },
+    {
+      "n": 66,
+      "cat": "pensiones",
+      "title": "Pensiones contributivas y déficit contributivo frente a otras partidas de gasto",
+      "takeaway": "El salario real sigue por debajo de 2008, pero el tipo efectivo del IRPF sobre salarios ha subido del 14,5 % al 16,8 %",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-66",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pensiones/015__grafico_066_pag24.png"
+    },
+    {
+      "n": 86,
+      "cat": "pensiones",
+      "title": "Proyección de cotizantes y beneficiarios del sistema público de pensiones",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-86",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pensiones/016__grafico_086_pag30.png"
+    },
+    {
+      "n": 87,
+      "cat": "pensiones",
+      "title": "Altas netas de pensionistas jubilados y diferencia de pensión altas-bajas",
+      "takeaway": "La presión fiscal ha pasado del 33,9 % al 37,0 % del PIB desde 2003, sobre todo por el IRPF",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-87",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pensiones/017__grafico_087_pag31.png"
+    },
+    {
+      "n": 88,
+      "cat": "pensiones",
+      "title": "Gasto público en pensiones sobre el PIB y población mayor de 65 años",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-88",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pensiones/018__grafico_088_pag31.png"
+    },
+    {
+      "n": 102,
+      "cat": "pensiones",
+      "title": "Pensión media del régimen general como % del salario medio equivalente",
+      "takeaway": "Con un salario de 70.000 €, el trabajador recibe el 53 % de lo que paga la empresa",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-102",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pensiones/019__grafico_102_pag36.png"
+    },
+    {
+      "n": 105,
+      "cat": "pensiones",
+      "title": "Gasto público en pensiones sobre el PIB",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-105",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pensiones/020__grafico_105_pag37.png"
+    },
+    {
+      "n": 109,
+      "cat": "pensiones",
+      "title": "Variación real de los ingresos y gastos del sistema público de pensiones, 2018–2024",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-109",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pensiones/021__grafico_109_pag39.png"
+    },
+    {
+      "n": 120,
+      "cat": "pensiones",
+      "title": "Capacidad contributiva del sistema de pensiones",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-120",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pensiones/022__grafico_120_pag43.png"
+    },
+    {
+      "n": 123,
+      "cat": "pensiones",
+      "title": "Hay que subir las pensiones: salario medio y pensión media en términos reales desde 2008",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-123",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pensiones/023__grafico_123_pag44.png"
+    },
+    {
+      "n": 124,
+      "cat": "pensiones",
+      "title": "Evolución de los activos netos y las transferencias acumuladas de la Seguridad Social ampliada",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-124",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pensiones/024__grafico_124_pag44.png"
+    },
+    {
+      "n": 134,
+      "cat": "gasto_publico",
+      "title": "Gasto en pensiones, sanidad y protección social: 2023 frente a 2003",
+      "takeaway": "España pagará casi 218.000 M€ en pensiones públicas en 2025, repartidos en 11,6 millones de pensiones",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-134",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pensiones/025__grafico_134_pag48.png"
+    },
+    {
+      "n": 150,
+      "cat": "pensiones",
+      "title": "Pensiones públicas y salarios, 2025",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-150",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pensiones/026__grafico_150_pag53.png"
+    },
+    {
+      "n": 155,
+      "cat": "pib_y_economia",
+      "title": "Las rentas por inversión de los hogares, ¿en máximos?",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-155",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pensiones/027__grafico_155_pag55.png"
+    },
+    {
+      "n": 177,
+      "cat": "pensiones",
+      "title": "«Y aquí seguimos»: años cotizados mínimos y periodo de cálculo de la pensión",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-177",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pensiones/028__grafico_177_pag63.png"
+    },
+    {
+      "n": 178,
+      "cat": "pensiones",
+      "title": "Fuentes de financiación de la Seguridad Social ampliada, 2005–2024",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-178",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pensiones/029__grafico_178_pag63.png"
+    },
+    {
+      "n": 189,
+      "cat": "pensiones",
+      "title": "Porcentaje de habitantes dependientes del «escudo social»",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-189",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pensiones/030__grafico_189_pag67.png"
+    },
+    {
+      "n": 196,
+      "cat": "gasto_publico",
+      "title": "Evolución del gasto público en España, millones de euros constantes de 2023",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-196",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pensiones/031__grafico_196_pag70.png"
+    },
+    {
+      "n": 203,
+      "cat": "pensiones",
+      "title": "Evolución del salario medio de los jóvenes frente a la pensión media de jubilación",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-203",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pensiones/032__grafico_203_pag72.png"
+    },
+    {
+      "n": 207,
+      "cat": "pensiones",
+      "title": "Evolución de los activos netos y las transferencias acumuladas de la Seguridad Social",
+      "takeaway": "Las horas perdidas por baja laboral se han más que duplicado desde 2013: de 44 a 95 por trabajador",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-207",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pensiones/033__grafico_207_pag74.png"
+    },
+    {
+      "n": 208,
+      "cat": "pensiones",
+      "title": "Evolución del Fondo de Reserva y la deuda de la Seguridad Social",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-208",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pensiones/034__grafico_208_pag74.png"
+    },
+    {
+      "n": 209,
+      "cat": "pensiones",
+      "title": "Evolución de la deuda de la Seguridad Social",
+      "takeaway": "Desde 2019, el salario real del 10 % peor pagado ha subido un 13 %; el del 10 % mejor pagado ha caído un 1,6 %",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-209",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pensiones/035__grafico_209_pag75.png"
+    },
+    {
+      "n": 210,
+      "cat": "pensiones",
+      "title": "Evolución del Fondo de Reserva de la Seguridad Social",
+      "takeaway": "Los ocupados de 30 a 34 años han perdido 5,6 puntos de peso desde 2008; los de 55 a 59 han ganado 4,6",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-210",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pensiones/036__grafico_210_pag75.png"
+    },
+    {
+      "n": 214,
+      "cat": "pensiones",
+      "title": "Pensiones públicas y salarios de los jóvenes, junio 2024",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-214",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pensiones/037__grafico_214_pag76.png"
+    },
+    {
+      "n": 224,
+      "cat": "pensiones",
+      "title": "Pensiones públicas: gasto bruto como % del PIB",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-224",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pensiones/038__grafico_224_pag80.png"
+    },
+    {
+      "n": 24,
+      "cat": "pib_y_economia",
+      "title": "Renta bruta disponible ajustada de los hogares per cápita: PIIGS y grandes economías de la UE",
+      "takeaway": "Casi tres de cada diez residentes de 25 a 54 años han nacido en el extranjero; en Baleares, casi cuatro",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-24",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pib_y_economia/001__grafico_024_pag09.png"
+    },
+    {
+      "n": 25,
+      "cat": "pib_y_economia",
+      "title": "Renta bruta disponible ajustada de los hogares per cápita, 2004–2024 y 2009–2024",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-25",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pib_y_economia/002__grafico_025_pag09.png"
+    },
+    {
+      "n": 54,
+      "cat": "pib_y_economia",
+      "title": "¿Los empresarios españoles pagan poco o la productividad es baja?",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-54",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pib_y_economia/003__grafico_054_pag20.png"
+    },
+    {
+      "n": 55,
+      "cat": "pib_y_economia",
+      "title": "¿Los empresarios españoles pagan poco o la productividad es baja?",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-55",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pib_y_economia/004__grafico_055_pag20.png"
+    },
+    {
+      "n": 70,
+      "cat": "pib_y_economia",
+      "title": "Gasto medio por hogar según la distribución de gastos",
+      "takeaway": "Una familia con dos hijos paga en España solo 4,5 puntos menos de cuña fiscal que un soltero; en la UE, 11,6",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-70",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pib_y_economia/005__grafico_070_pag25.png"
+    },
+    {
+      "n": 71,
+      "cat": "pib_y_economia",
+      "title": "Gasto medio por hogar según el nivel de ingresos",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-71",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pib_y_economia/006__grafico_071_pag25.png"
+    },
+    {
+      "n": 82,
+      "cat": "pib_y_economia",
+      "title": "Evolución del PIB en España",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-82",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pib_y_economia/007__grafico_082_pag29.png"
+    },
+    {
+      "n": 91,
+      "cat": "pib_y_economia",
+      "title": "Productividad del trabajo por hora en España",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-91",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pib_y_economia/008__grafico_091_pag32.png"
+    },
+    {
+      "n": 94,
+      "cat": "pib_y_economia",
+      "title": "Productividad por hora trabajada por regiones de España",
+      "takeaway": "Llegar a fin de mes cuesta más a quienes trabajan que a los jubilados: 44 % frente a 33 %",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-94",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pib_y_economia/009__grafico_094_pag33.png"
+    },
+    {
+      "n": 96,
+      "cat": "pib_y_economia",
+      "title": "Productividad por hora trabajada en la UE",
+      "takeaway": "Casi un tercio de las mujeres de 25 a 34 años nacidas fuera de la UE ni estudia ni trabaja",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-96",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pib_y_economia/010__grafico_096_pag34.png"
+    },
+    {
+      "n": 98,
+      "cat": "demografia_y_migracion",
+      "title": "Proyección de hogares en España por tamaño del hogar",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-98",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pib_y_economia/011__grafico_098_pag35.png"
+    },
+    {
+      "n": 100,
+      "cat": "pib_y_economia",
+      "title": "Gasto medio según la situación del sustentador principal del hogar, 2024",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-100",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pib_y_economia/012__grafico_100_pag35.png"
+    },
+    {
+      "n": 103,
+      "cat": "pib_y_economia",
+      "title": "Evolución de la renta media real por persona por grupos de edad",
+      "takeaway": "Casi el doble de menores que en 2018 vive en casas que no pueden mantener a una temperatura adecuada",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-103",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pib_y_economia/013__grafico_103_pag37.png"
+    },
+    {
+      "n": 114,
+      "cat": "gasto_publico",
+      "title": "Gasto social sobre el PIB, 2023",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-114",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pib_y_economia/014__grafico_114_pag40.png"
+    },
+    {
+      "n": 154,
+      "cat": "pib_y_economia",
+      "title": "Las rentas per cápita por inversión de los hogares, ¿en máximos?",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-154",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pib_y_economia/015__grafico_154_pag55.png"
+    },
+    {
+      "n": 156,
+      "cat": "pib_y_economia",
+      "title": "Las rentas por inversión de los hogares, ¿en máximos?",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-156",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pib_y_economia/016__grafico_156_pag55.png"
+    },
+    {
+      "n": 166,
+      "cat": "pib_y_economia",
+      "title": "Gasto medio real por hogar según la edad del sustentador principal",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-166",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pib_y_economia/017__grafico_166_pag59.png"
+    },
+    {
+      "n": 167,
+      "cat": "pib_y_economia",
+      "title": "Gasto medio de los hogares menores de 30 años por partida de gasto",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-167",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pib_y_economia/018__grafico_167_pag60.png"
+    },
+    {
+      "n": 179,
+      "cat": "pib_y_economia",
+      "title": "Gasto medio real por hogar según la edad del sustentador principal",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-179",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pib_y_economia/019__grafico_179_pag64.png"
+    },
+    {
+      "n": 198,
+      "cat": "pib_y_economia",
+      "title": "Renta neta media real por persona por grupos de edad",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-198",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pib_y_economia/020__grafico_198_pag70.png"
+    },
+    {
+      "n": 199,
+      "cat": "pib_y_economia",
+      "title": "Brecha generacional de renta",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-199",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pib_y_economia/021__grafico_199_pag71.png"
+    },
+    {
+      "n": 211,
+      "cat": "pib_y_economia",
+      "title": "Rentas por grupos de edad seleccionados",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-211",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pib_y_economia/022__grafico_211_pag75.png"
+    },
+    {
+      "n": 212,
+      "cat": "pib_y_economia",
+      "title": "PIB real per cápita",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-212",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pib_y_economia/023__grafico_212_pag76.png"
+    },
+    {
+      "n": 213,
+      "cat": "pib_y_economia",
+      "title": "PIB real y PIB real per cápita",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-213",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pib_y_economia/024__grafico_213_pag76.png"
+    },
+    {
+      "n": 225,
+      "cat": "vivienda",
+      "title": "Porcentaje de hogares propietarios de inmuebles",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-225",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pib_y_economia/025__grafico_225_pag80.png"
+    },
+    {
+      "n": 239,
+      "cat": "pib_y_economia",
+      "title": "Renta real mediana de jóvenes y mayores",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-239",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/pib_y_economia/026__grafico_239_pag86.png"
+    },
+    {
+      "n": 2,
+      "cat": "salarios_y_empleo",
+      "title": "Variación del coste salarial en términos reales, 3T2018 frente a 3T2025",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-2",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/001__grafico_002_pag01.png"
+    },
+    {
+      "n": 3,
+      "cat": "salarios_y_empleo",
+      "title": "Crecimiento de los componentes del salario medio en términos reales",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-3",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/002__grafico_003_pag02.png"
+    },
+    {
+      "n": 4,
+      "cat": "salarios_y_empleo",
+      "title": "Salario medio bruto anual ajustado a la inflación, 1964–2024",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-4",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/003__grafico_004_pag02.png"
+    },
+    {
+      "n": 18,
+      "cat": "salarios_y_empleo",
+      "title": "Estimación de la distribución del salario mensual de asalariados y pensionistas, 2026",
+      "takeaway": "Solo el 7 % de la segunda generación de origen no UE tiene estudios superiores, frente al 41 % de los nacidos en España",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-18",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/004__grafico_018_pag07.png"
+    },
+    {
+      "n": 53,
+      "cat": "salarios_y_empleo",
+      "title": "PIB por trabajador, remuneración laboral y salario neto",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-53",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/005__grafico_053_pag19.png"
+    },
+    {
+      "n": 59,
+      "cat": "salarios_y_empleo",
+      "title": "Evolución del coste laboral y el salario neto respecto del salario bruto",
+      "takeaway": "IRPF y cotizaciones se llevan 15.185 € de lo que cuesta un salario medio de 28.040 €",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-59",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/006__grafico_059_pag21.png"
+    },
+    {
+      "n": 60,
+      "cat": "salarios_y_empleo",
+      "title": "Evolución del salario medio en términos reales",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-60",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/007__grafico_060_pag22.png"
+    },
+    {
+      "n": 73,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Salario de 60.000 € en Europa: neto sobre coste laboral por país",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-73",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/008__grafico_073_pag26.png"
+    },
+    {
+      "n": 76,
+      "cat": "salarios_y_empleo",
+      "title": "Coste laboral y salario neto de distintos salarios brutos en España, 2025",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-76",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/009__grafico_076_pag27.png"
+    },
+    {
+      "n": 77,
+      "cat": "salarios_y_empleo",
+      "title": "Incremento del salario desde el salario mínimo interprofesional",
+      "takeaway": "Las declaraciones de más de 60.000 € de base, el 5 % del total, aportan el 41 % del IRPF",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-77",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/010__grafico_077_pag27.png"
+    },
+    {
+      "n": 79,
+      "cat": "salarios_y_empleo",
+      "title": "Horas efectivas medias trabajadas por ocupado",
+      "takeaway": "La recaudación de Hacienda ha crecido un 26 % real desde 2017; la del IRPF, un 39 %",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-79",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/011__grafico_079_pag28.png"
+    },
+    {
+      "n": 80,
+      "cat": "salarios_y_empleo",
+      "title": "Evolución de las horas efectivas trabajadas por ocupado en España",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-80",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/012__grafico_080_pag28.png"
+    },
+    {
+      "n": 81,
+      "cat": "salarios_y_empleo",
+      "title": "Evolución del empleo en España",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-81",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/013__grafico_081_pag29.png"
+    },
+    {
+      "n": 83,
+      "cat": "salarios_y_empleo",
+      "title": "Evolución del salario medio en términos reales (euros de 2024 e índice 2008)",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-83",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/014__grafico_083_pag29.png"
+    },
+    {
+      "n": 84,
+      "cat": "salarios_y_empleo",
+      "title": "Evolución del salario medio en términos reales (euros de 2024 e índice 2014)",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-84",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/015__grafico_084_pag30.png"
+    },
+    {
+      "n": 85,
+      "cat": "pib_y_economia",
+      "title": "PIB, PIB per cápita y por ocupado desde 4T2019",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-85",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/016__grafico_085_pag30.png"
+    },
+    {
+      "n": 93,
+      "cat": "salarios_y_empleo",
+      "title": "Productividad del trabajo por ocupado por regiones de España",
+      "takeaway": "España tiene la mayor tasa de pobreza o exclusión infantil de la UE: un 35 % de los menores de 16",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-93",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/017__grafico_093_pag33.png"
+    },
+    {
+      "n": 95,
+      "cat": "salarios_y_empleo",
+      "title": "Productividad por ocupado en la UE",
+      "takeaway": "La emancipación de los jóvenes de 25 a 29 años ha bajado del 41 % al 35 % desde 2018",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-95",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/018__grafico_095_pag34.png"
+    },
+    {
+      "n": 101,
+      "cat": "salarios_y_empleo",
+      "title": "Empleados públicos sobre el total y gasto en salarios públicos sobre el PIB",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-101",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/019__grafico_101_pag36.png"
+    },
+    {
+      "n": 106,
+      "cat": "salarios_y_empleo",
+      "title": "Evolución de las horas pagadas y las horas efectivas",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-106",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/020__grafico_106_pag38.png"
+    },
+    {
+      "n": 107,
+      "cat": "salarios_y_empleo",
+      "title": "Horas no trabajadas por incapacidad temporal en los últimos 12 meses",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-107",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/021__grafico_107_pag38.png"
+    },
+    {
+      "n": 108,
+      "cat": "salarios_y_empleo",
+      "title": "Crecimiento de los salarios brutos y del resto de costes laborales en términos reales",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-108",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/022__grafico_108_pag38.png"
+    },
+    {
+      "n": 112,
+      "cat": "salarios_y_empleo",
+      "title": "Cambio acumulado del salario medio real por nivel de renta",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-112",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/023__grafico_112_pag40.png"
+    },
+    {
+      "n": 115,
+      "cat": "salarios_y_empleo",
+      "title": "Variación del peso de los grupos de edad entre los ocupados, 2008–2023",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-115",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/024__grafico_115_pag41.png"
+    },
+    {
+      "n": 116,
+      "cat": "salarios_y_empleo",
+      "title": "Evolución del salario medio por grupos de edad en términos reales",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-116",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/025__grafico_116_pag41.png"
+    },
+    {
+      "n": 117,
+      "cat": "salarios_y_empleo",
+      "title": "Evolución del salario medio por comunidades autónomas en términos reales",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-117",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/026__grafico_117_pag41.png"
+    },
+    {
+      "n": 118,
+      "cat": "salarios_y_empleo",
+      "title": "Evolución del salario mediano por comunidades autónomas en términos reales",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-118",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/027__grafico_118_pag42.png"
+    },
+    {
+      "n": 119,
+      "cat": "salarios_y_empleo",
+      "title": "Crecimiento de distintos estadísticos del salario en términos reales",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-119",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/028__grafico_119_pag42.png"
+    },
+    {
+      "n": 125,
+      "cat": "salarios_y_empleo",
+      "title": "Horas no trabajadas por trabajador en 12 meses",
+      "takeaway": "El fondo de reserva español ha rentado un −0,01 % real al año en 15 años; el de Nueva Zelanda, un 9,57 %",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-125",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/029__grafico_125_pag44.png"
+    },
+    {
+      "n": 129,
+      "cat": "salarios_y_empleo",
+      "title": "Tasa de paro por edad y nacionalidad",
+      "takeaway": "España tiene la tasa de reemplazo más alta de los países comparados: 80,4 %, frente al 52 % de media en la OCDE",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-129",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/030__grafico_129_pag46.png"
+    },
+    {
+      "n": 136,
+      "cat": "salarios_y_empleo",
+      "title": "Tasa de paro en los países de la UE, 2018–2025",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-136",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/031__grafico_136_pag48.png"
+    },
+    {
+      "n": 144,
+      "cat": "salarios_y_empleo",
+      "title": "Diferencia de poder adquisitivo del salario medio respecto a España, por factores",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-144",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/032__grafico_144_pag51.png"
+    },
+    {
+      "n": 145,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Coste laboral de 30.000 € de salario neto en distintos países",
+      "takeaway": "Desde 2008, la pensión media ha ganado un 32 % de poder adquisitivo; el salario medio ha perdido un 1 %",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-145",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/033__grafico_145_pag51.png"
+    },
+    {
+      "n": 158,
+      "cat": "salarios_y_empleo",
+      "title": "Parados registrados (SEPE) frente a paro EPA (INE)",
+      "takeaway": "El Fondo de Reserva llegó a 66.815 M€ en 2011 y se vació hasta 2.138 M€",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-158",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/034__grafico_158_pag56.png"
+    },
+    {
+      "n": 165,
+      "cat": "salarios_y_empleo",
+      "title": "Incremento del salario desde el salario mínimo interprofesional",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-165",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/035__grafico_165_pag59.png"
+    },
+    {
+      "n": 174,
+      "cat": "salarios_y_empleo",
+      "title": "Grados universitarios: tasa de los que no están en subempleo",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-174",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/036__grafico_174_pag62.png"
+    },
+    {
+      "n": 200,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Desglose del coste laboral para un sueldo neto de 27.000",
+      "takeaway": "El salario medio neto real está un 9 % por debajo de 2008",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-200",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/037__grafico_200_pag71.png"
+    },
+    {
+      "n": 215,
+      "cat": "salarios_y_empleo",
+      "title": "Variación anual del número de ocupados en España",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-215",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/038__grafico_215_pag77.png"
+    },
+    {
+      "n": 220,
+      "cat": "salarios_y_empleo",
+      "title": "Percentiles de distribución del salario bruto en España, EES 2022",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-220",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/039__grafico_220_pag78.png"
+    },
+    {
+      "n": 223,
+      "cat": "salarios_y_empleo",
+      "title": "Salario bruto a jornada completa de los empleados públicos, 2022",
+      "takeaway": "Para que un trabajador cobre 27.000 netos, la empresa paga 46.133 en España y 36.526 en Estados Unidos",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-223",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/040__grafico_223_pag80.png"
+    },
+    {
+      "n": 228,
+      "cat": "salarios_y_empleo",
+      "title": "Trabajadores menores de 39 años con un salario bruto superior al dado",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-228",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/041__grafico_228_pag82.png"
+    },
+    {
+      "n": 229,
+      "cat": "salarios_y_empleo",
+      "title": "Trabajadores mayores de 39 años con un salario bruto superior al dado",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-229",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/042__grafico_229_pag82.png"
+    },
+    {
+      "n": 233,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "¿Cuánto le cuesta a una empresa subir 1 € el salario neto en 2025?",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-233",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/043__grafico_233_pag84.png"
+    },
+    {
+      "n": 234,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "¿Cuánto le cuesta a una empresa subir 1 € el salario neto en 2025? Por percentiles",
+      "takeaway": "Sin pensiones, el gasto público sobre el PIB ha caído 0,92 puntos en diez años",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-234",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/044__grafico_234_pag84.png"
+    },
+    {
+      "n": 235,
+      "cat": "salarios_y_empleo",
+      "title": "Coste laboral total por tramos de salario bruto, 2025",
+      "takeaway": "Las pensiones explican 5,25 de los 6,68 puntos que ha crecido el gasto público sobre el PIB en veinte años",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-235",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/045__grafico_235_pag84.png"
+    },
+    {
+      "n": 236,
+      "cat": "impuestos_y_fiscalidad",
+      "title": "Coste laboral total por tramos de salario bruto, 2025",
+      "takeaway": "Desde 2009, el gasto en pensiones ha crecido 80.054 M€ reales; el resto del gasto, junto, ha caído 16.992 M€",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-236",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/salarios_y_empleo/046__grafico_236_pag85.png"
+    },
+    {
+      "n": 1,
+      "cat": "vivienda",
+      "title": "Precio de la vivienda en la UE ajustado al crecimiento de los salarios, 2015–2024",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-1",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/vivienda/001__grafico_001_pag01.png"
+    },
+    {
+      "n": 14,
+      "cat": "gasto_publico",
+      "title": "Variación del gasto público sobre el PIB por funciones, 2014–2024",
+      "takeaway": "Uno de cada cuatro residentes en edad de trabajar ha nacido en el extranjero",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-14",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/vivienda/002__grafico_014_pag05.png"
+    },
+    {
+      "n": 15,
+      "cat": "gasto_publico",
+      "title": "Variación del gasto público sobre el PIB por funciones, 2004–2024",
+      "takeaway": "Los mayores de 65 en España tienen más renta que la población en edad de trabajar: 101 frente a 87 en la UE",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-15",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/vivienda/003__grafico_015_pag06.png"
+    },
+    {
+      "n": 16,
+      "cat": "gasto_publico",
+      "title": "Variación del gasto público en términos reales por funciones, 2009–2024",
+      "takeaway": "Madrid gana y Andalucía pierde más jóvenes de 25 a 34 años con la migración entre comunidades",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-16",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/vivienda/004__grafico_016_pag06.png"
+    },
+    {
+      "n": 17,
+      "cat": "gasto_publico",
+      "title": "Evolución del gasto público en términos reales por funciones, 1995–2024",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-17",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/vivienda/005__grafico_017_pag07.png"
+    },
+    {
+      "n": 31,
+      "cat": "vivienda",
+      "title": "Crecimiento del salario medio y del precio de la vivienda en términos reales",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-31",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/vivienda/006__grafico_031_pag11.png"
+    },
+    {
+      "n": 64,
+      "cat": "vivienda",
+      "title": "El desacople entre el precio real de la vivienda y los salarios jóvenes es reciente",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-64",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/vivienda/007__grafico_064_pag23.png"
+    },
+    {
+      "n": 67,
+      "cat": "vivienda",
+      "title": "Hogares con propiedad de vivienda por edad, 2004–2024",
+      "takeaway": "El salario real sigue por debajo de 2008, pero el tipo medio efectivo del IRPF ha subido del 11,5 % al 14,1 %",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-67",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/vivienda/008__grafico_067_pag24.png"
+    },
+    {
+      "n": 110,
+      "cat": "vivienda",
+      "title": "El desacople entre el precio real de la vivienda y los salarios jóvenes es reciente",
+      "takeaway": "Ecuador, Marruecos y Colombia concentran las nacionalidades concedidas entre 2002 y 2017",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-110",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/vivienda/009__grafico_110_pag39.png"
+    },
+    {
+      "n": 180,
+      "cat": "vivienda",
+      "title": "Índice de precios de vivienda por comunidades autónomas, base 1T2007",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-180",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/vivienda/010__grafico_180_pag64.png"
+    },
+    {
+      "n": 181,
+      "cat": "vivienda",
+      "title": "Índice de precios de vivienda por comunidades autónomas en euros constantes",
+      "takeaway": "La renta media de los mayores de 65 supera en un 39 % a la de los jóvenes; en 2007, en un 19 %",
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-181",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/vivienda/011__grafico_181_pag64.png"
+    },
+    {
+      "n": 188,
+      "cat": "vivienda",
+      "title": "Porcentaje de hogares propietarios de inmuebles por situación",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-188",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/vivienda/012__grafico_188_pag67.png"
+    },
+    {
+      "n": 218,
+      "cat": "vivienda",
+      "title": "Crecimiento de viviendas y de población: 1961–1975 frente a 2010–2024",
+      "takeaway": null,
+      "url": "https://graficos-jongonzlz.vercel.app/#grafico-218",
+      "image": "https://elequidistante.github.io/graficos-jongonzlz/vivienda/013__grafico_218_pag78.png"
+    }
+  ]
+}

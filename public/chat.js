@@ -57,7 +57,9 @@
   'reforma-digital.es':'assets/reforma-digital.svg',
   'comovaespana.es':'assets/como-va-espana.png',
   'www.comovaespana.es':'assets/como-va-espana.png',
-  'adonde-van-mis-impuestos.vercel.app':'assets/adonde-van-mis-impuestos.png'
+  'adonde-van-mis-impuestos.vercel.app':'assets/adonde-van-mis-impuestos.png',
+  'graficos-jongonzlz.vercel.app':'assets/jon-gonzalez.svg',
+  'elequidistante.github.io':'assets/jon-gonzalez.svg'
  };
  function lookupLocalFavicon(hostname){
   const full=String(hostname||'').toLowerCase();
@@ -84,6 +86,7 @@
    if(/reforma-digital\.es$/i.test(url.hostname))return new URL('assets/reforma-digital.svg',location.href).href;
    if(/comovaespana\.es$/i.test(url.hostname))return new URL('assets/como-va-espana.png',location.href).href;
    if(/adonde-van-mis-impuestos\.vercel\.app$/i.test(url.hostname))return new URL('assets/adonde-van-mis-impuestos.png',location.href).href;
+   if(/graficos-jongonzlz\.vercel\.app$/i.test(url.hostname)||/elequidistante\.github\.io$/i.test(url.hostname))return new URL('assets/jon-gonzalez.svg',location.href).href;
    // Solo DDG para el resto; onerror cae a favicon.svg sin reintentos.
    return `https://icons.duckduckgo.com/ip3/${encodeURIComponent(url.hostname.replace(/^www\./i,'').toLowerCase())}.ico`;
   }catch{return new URL('favicon.svg',location.href).href}
@@ -417,13 +420,58 @@ function conciseStatusText(text){
    try{
     const url=new URL(source.url,location.href);
     if(!['https:','http:'].includes(url.protocol)||url.username||url.password)continue;
-    url.hash='';
+    // Conservar #grafico-N del archivo de Jon González; el resto deduplica sin hash.
+    const keepHash=source.origin==='jon-gonzalez'||/^#grafico-\d+/i.test(url.hash)||/graficos-jongonzlz\.vercel\.app$/i.test(url.hostname);
+    if(!keepHash)url.hash='';
     const previous=unique.get(url.href);
     const title=typeof source.title==='string'&&source.title.trim()&&!/^\d+$/.test(source.title.trim())?source.title.trim():previous?.title||url.hostname;
     unique.set(url.href,{...previous,...source,url:url.href,title});
    }catch{}
   }
   return [...unique.values()];
+ }
+ function renderJonCharts(article,charts){
+  if(!Array.isArray(charts)||!charts.length)return;
+  article._jonCharts=charts.slice(0,2);
+  article.querySelector('.chat-jon-charts')?.remove();
+  const wrap=document.createElement('div');
+  wrap.className='chat-jon-charts';
+  wrap.setAttribute('aria-label','Gráfico de Jon González');
+  for(const chart of article._jonCharts){
+   if(!chart||typeof chart.url!=='string'||typeof chart.image!=='string')continue;
+   const figure=document.createElement('figure');
+   figure.className='chat-jon-chart';
+   const link=document.createElement('a');
+   link.href=chart.url;link.target='_blank';link.rel='noopener noreferrer';
+   link.className='chat-jon-chart-link';
+   const img=document.createElement('img');
+   img.src=chart.image;img.alt=chart.title||'Gráfico económico';img.loading='lazy';img.referrerPolicy='no-referrer';
+   img.onerror=()=>figure.remove();
+   link.append(img);
+   const cap=document.createElement('figcaption');
+   const mark=document.createElement('img');
+   mark.src='assets/jon-gonzalez.svg';mark.alt='';mark.width=16;mark.height=16;mark.className='chat-jon-chart-mark';
+   const meta=document.createElement('div');meta.className='chat-jon-chart-meta';
+   const title=document.createElement('strong');title.textContent=chart.title||'Gráfico';
+   const take=document.createElement('span');
+   take.textContent=chart.takeaway||'Jon González (@jongonzlz)';
+   const credit=document.createElement('small');
+   credit.textContent='Jon González (@jongonzlz)';
+   meta.append(title);
+   if(chart.takeaway)meta.append(take);
+   meta.append(credit);
+   cap.append(mark,meta);
+   figure.append(link,cap);
+   wrap.append(figure);
+  }
+  if(!wrap.children.length)return;
+  const body=article.querySelector('.chat-body');
+  if(body)body.after(wrap);
+  else{
+   const footer=article.querySelector('.chat-footer');
+   if(footer)article.insertBefore(wrap,footer);
+   else article.append(wrap);
+  }
  }
  function sourcesPill(article,sources){
   sources=mergeSources(sources);
@@ -453,7 +501,10 @@ function conciseStatusText(text){
    img.onerror=()=>{if(img.dataset.fallback==='1'){img.remove();return}img.dataset.fallback='1';img.src='favicon.svg'};
    const text=document.createElement('span');text.className='chat-source-text';
    const title=document.createElement('span');title.textContent=source.title;
-   const domain=document.createElement('small');domain.textContent=url.hostname+(source.origin==='web'?' · Búsqueda de Grok':'');
+   const domain=document.createElement('small');
+   domain.textContent=source.origin==='jon-gonzalez'
+    ?'Jon González (@jongonzlz)'
+    :(url.hostname+(source.origin==='web'?' · Búsqueda de Grok':''));
    text.append(title,domain);a.append(img,text);a.href=url.href;
    if(internal)a.addEventListener('click',()=>view.close());
    else{a.target='_blank';a.rel='noopener noreferrer';a.insertAdjacentHTML('beforeend',EXTERNAL_ICON)}
@@ -587,7 +638,7 @@ footer{margin-top:40px;font-size:11px;color:#626973;line-height:1.6}
    if(active&&!isPlaceholderStep(active))return;
    setWaiting(waiting,{thinking:'La búsqueda sigue en curso…',replaceActive:true});
   },12000);
-   let answer=null,identity=null,reforma=null,buffer='',pendingSources=null,fromCache=null,cacheMiss=false,revealFromCache=false;
+   let answer=null,identity=null,reforma=null,buffer='',pendingSources=null,pendingCharts=null,fromCache=null,cacheMiss=false,revealFromCache=false;
    try{
    if(!transport)throw Error('El buscador no está disponible en este momento. Vuelve a intentarlo.');
    for await(const event of transport({messages:history.map(x=>({...x})),signal})){
@@ -613,6 +664,9 @@ footer{margin-top:40px;font-size:11px;color:#626973;line-height:1.6}
     }else if(event.type==='reforma'){
      const logo=safeLogo(event.logo);
      if(logo){reforma={name:String(event.name||'Reforma Digital'),logo};setWaiting(waiting,{logos:[logo],thinking:event.status||'Consultando datos públicos…'})}
+    }else if(event.type==='chart'){
+     pendingCharts=Array.isArray(event.charts)?event.charts.slice(0,2):null;
+     if(answer&&pendingCharts?.length)renderJonCharts(answer,pendingCharts);
     }else if(event.type==='status'){
      setWaiting(waiting,{thinking:event.text,logos:event.logos});
     }else if(event.type==='delta'){
@@ -620,6 +674,7 @@ footer{margin-top:40px;font-size:11px;color:#626973;line-height:1.6}
       answer=waiting.isConnected?promoteWaiting(waiting):message('assistant','');
       if(reforma)answer.classList.add('chat-from-reforma');
       if(fromCache){answer.classList.add('chat-from-cache');cacheHint(answer,{age:fromCache.age,mode:'hit'})}
+      if(pendingCharts?.length)renderJonCharts(answer,pendingCharts);
      }
      buffer+=event.text;
      revealAssistantText(answer,buffer,{immediate:!revealFromCache});
@@ -647,7 +702,16 @@ footer{margin-top:40px;font-size:11px;color:#626973;line-height:1.6}
    if(!answer)throw Error('No hemos recibido contenido. Vuelve a intentarlo.');
    if(answer){
     history.push({role:'assistant',content:buffer});
-    if(pendingSources?.length)sourcesPill(answer,pendingSources);
+    if(pendingSources?.length){
+     sourcesPill(answer,pendingSources);
+     if(!pendingCharts?.length){
+      const fromSources=pendingSources.filter(s=>s.origin==='jon-gonzalez'&&s.image).slice(0,2).map(s=>({
+       title:s.title,takeaway:s.takeaway||null,url:s.url,image:s.image,attribution:s.attribution||'Jon González (@jongonzlz)'
+      }));
+      if(fromSources.length)pendingCharts=fromSources;
+     }
+    }
+    if(pendingCharts?.length)renderJonCharts(answer,pendingCharts);
     if(cacheMiss&&!fromCache)cacheHint(answer,{mode:'live'});
     tools(answer);
    }
