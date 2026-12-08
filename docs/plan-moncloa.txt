@@ -99,3 +99,16 @@ D. Comprobar escritorio y móvil (incluido ancho de 320 px), menú y
   https://github.com/oso95/scroll-world
 - Recursos del proyecto: public/moncloa/assets/moncloa.svg y escudo.svg;
   los originales aportados se llaman Logo_La_Moncloa_2022.svg y escudoesp.svg.
+
+6. ESTADO DE LA V2
+
+- Escritorio: franja superior, cabecera sobre la fotografía a sangre en dos
+  filas, marca centrada y titular reducido a un rótulo al pie de la imagen.
+- Móvil: cabecera blanca compacta y navegación horizontal con un control
+  para ver el resto de los enlaces. Se mantiene la barra inferior Liquid Glass.
+- Menú: categorías, enlaces y retratos institucionales. El buscador local
+  incluye secciones, noticias seleccionadas y fichas del Ejecutivo; no busca
+  en todo el sitio oficial. Ambos paneles se cierran con Escape.
+- Siguiente revisión: contrastar el recorte de la foto móvil y el peso de
+  la marca con nuevas capturas; después revisar el acabado de las cartas,
+  la agenda, las piezas de redes y el pie. Revisar también en Safari móvil.

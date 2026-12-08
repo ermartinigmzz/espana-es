@@ -9,6 +9,114 @@ const el = (tag, text, cls) => {
 };
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
+const masthead = $('.masthead');
+const mastLinks = $('#mast-links');
+const moreLinks = $('.mast-more');
+const menuLinks = $('#menu-links');
+const portraits = $('#menu-portraits');
+const categories = [...document.querySelectorAll('[data-menu]')];
+const query = $('#site-query');
+const results = $('#search-results');
+const status = $('#search-status');
+const panels = {
+ menu: {panel: $('#site-menu'), trigger: $('#menu-trigger'), name:'menú'},
+ search: {panel: $('#site-search'), trigger: $('#search-trigger'), name:'buscador'}
+};
+const menuItems = {
+ ejecutivo: [['Presidente del Gobierno',gabinete[0].bio], ['Vicepresidencias', '#directorio'], ['Consejo de Ministros','#ejecutivo'], ['Directorio del Ejecutivo','#directorio']],
+ actualidad: [['Sala de prensa','#actualidad'], ['Últimas noticias de La Moncloa','https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/Paginas/index.aspx']],
+ agenda: [['Cuaderno de Moncloa','#agenda'], ['Agenda oficial','https://www.lamoncloa.gob.es/gobierno/agenda/Paginas/index.aspx']],
+ redes: [['Moncloa en redes','#redes']],
+ sobre: [['Sobre la propuesta','#sobre'], ['España.es','/'], ['Web oficial','https://www.lamoncloa.gob.es/Paginas/index.aspx']]
+};
+const makeLink = (name, href) => {const a = el('a',name); a.href = href; return a;};
+function selectCategory(category) {
+ categories.forEach(button => button.setAttribute('aria-pressed',String(button.dataset.menu===category)));
+ menuLinks.replaceChildren(...menuItems[category].map(([name,href]) => makeLink(name,href)));
+ portraits.replaceChildren();
+ if (category==='ejecutivo') {
+  for (const member of gabinete.slice(0,2)) {
+   const a = makeLink('', member.bio);
+   const img = el('img'); img.src = member.photo; img.alt = ''; img.decoding = 'async';
+   a.append(img,el('div',member.name),el('span',member.role));
+   portraits.append(a);
+  }
+ }
+}
+selectCategory('ejecutivo');
+categories.forEach(button => button.addEventListener('click', () => selectCategory(button.dataset.menu)));
+
+const searchIndex = [
+ ...Object.values(menuItems).flat().map(([name,href]) => ({name,href})),
+ ...[...document.querySelectorAll('.news article')].map(article => ({name:$('h3',article).textContent, detail:'Actualidad', href:$('a',article).href})),
+ ...gabinete.map(member => ({name:member.name, detail:member.role, href:member.bio}))
+];
+const normalize = text => text.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+function renderSearch() {
+ const words = normalize(query.value.trim()).split(/\s+/).filter(Boolean);
+ const matches = words.length ? searchIndex.filter(({name,detail}) => words.every(word => normalize(name+' '+(detail??'')).includes(word))) : [];
+ status.textContent = !words.length ? 'Escribe un nombre, un cargo o una sección.' : !matches.length ? 'No hay resultados.' : matches.length===1 ? '1 resultado.' : matches.length+' resultados.';
+ results.replaceChildren(...matches.map(({name,href,detail}) => {
+  const item = el('li');
+  const a = makeLink(name,href);
+  if(detail) a.append(el('small',detail));
+  item.append(a);
+  return item;
+ }));
+}
+query.addEventListener('input',renderSearch);
+
+let openPanel = null;
+const inertAreas = [$('.skip'), $('.edition'), $('main'), $('footer'), $('.mobile')];
+function setPanel(next, restore = true) {
+ const previous = openPanel;
+ openPanel = next;
+ for(const [key,{panel,trigger,name}] of Object.entries(panels)) {
+  const shown = key===next;
+  panel.hidden = !shown;
+  trigger.setAttribute('aria-expanded',String(shown));
+  trigger.setAttribute('aria-label',(shown?'Cerrar ':'Abrir ')+name);
+  $('span',trigger).textContent = shown ? 'Cerrar' : key==='menu' ? 'Menú' : 'Buscar';
+ }
+ inertAreas.forEach(area => {area.inert = Boolean(next);});
+ if(next) {
+  masthead.dataset.panel = next;
+  if(next==='search') {renderSearch(); query.focus();}
+  else categories.find(button => button.getAttribute('aria-pressed')==='true').focus();
+ } else {
+  delete masthead.dataset.panel;
+  if(previous && restore) panels[previous].trigger.focus();
+ }
+}
+for(const [key,{trigger}] of Object.entries(panels)) trigger.addEventListener('click',() => setPanel(openPanel===key ? null : key));
+document.addEventListener('keydown', event => {
+ if(event.key==='Escape' && openPanel) {event.preventDefault(); setPanel(null);}
+});
+masthead.addEventListener('click', event => {
+ const link = event.target.closest('a');
+ if(!openPanel || !link) return;
+ const target = link.hash && link.pathname===location.pathname ? document.getElementById(link.hash.slice(1)) : null;
+ setPanel(null,!target);
+ if(target) {
+  if(target.id==='directorio') target.open = true;
+  const heading = $('h1,h2,summary',target);
+  if(heading) {heading.tabIndex = -1; heading.focus({preventScroll:true});}
+ }
+});
+function updateMastOverflow() {
+ const overflow = mastLinks.scrollWidth > mastLinks.clientWidth + 3;
+ // Include the button's width when it is visible to avoid a resize feedback loop.
+ moreLinks.hidden = !overflow || mastLinks.scrollWidth <= mastLinks.clientWidth + (moreLinks.hidden ? 0 : moreLinks.offsetWidth) + 3;
+ if(moreLinks.hidden) return;
+ const atEnd = mastLinks.scrollLeft + mastLinks.clientWidth >= mastLinks.scrollWidth - 3;
+ moreLinks.dataset.end = String(atEnd);
+ moreLinks.setAttribute('aria-label',atEnd?'Volver al inicio de la navegación':'Ver más enlaces de navegación');
+}
+moreLinks.addEventListener('click',() => mastLinks.scrollBy({left:(moreLinks.dataset.end==='true'?-1:1)*mastLinks.clientWidth,behavior:reduced.matches?'auto':'smooth'}));
+mastLinks.addEventListener('scroll',updateMastOverflow,{passive:true});
+new ResizeObserver(updateMastOverflow).observe($('.mast-nav'));
+updateMastOverflow();
+
 const stage = $('#stage');
 const flip = $('#flip');
 let current = 0, reversed = false, drag = null;
@@ -167,7 +275,7 @@ for (const button of document.querySelectorAll('[data-social]')) button.addEvent
  $('#social-art-text').replaceChildren(title.split('\n')[0],el('br'),title.split('\n')[1]); $('#social-art-label').textContent=label;
 });
 
-const mobile = $('.mobile'), mobileLinks = [...mobile.querySelectorAll('a')], desktopLinks = [...document.querySelectorAll('.desktop a')];
+const mobile = $('.mobile'), mobileLinks = [...mobile.querySelectorAll('a')], desktopLinks = [...mastLinks.querySelectorAll('a')];
  mobileLinks.forEach(link => { link.draggable = false; });
 mobile.addEventListener('dragstart', event => event.preventDefault());
 const sections = mobileLinks.map(a => $(a.getAttribute('href')));
@@ -178,10 +286,10 @@ const moveLens = (x, lift=1) => {
 };
 function selectTab(index) {
  active = index;
- for (const links of [mobileLinks,desktopLinks]) links.forEach((link,i) => {
-  if (i===index) link.setAttribute('aria-current','location');
+ for (const link of [...mobileLinks,...desktopLinks]) {
+  if (link.hash === mobileLinks[index].hash) link.setAttribute('aria-current','location');
   else link.removeAttribute('aria-current');
- });
+ }
  if (!motion) moveLens(mobileLinks[index].offsetLeft-4);
 }
 let scrollFrame = 0;

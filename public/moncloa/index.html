@@ -13,16 +13,45 @@
 </head>
 <body>
 <a class="skip" href="#contenido">Saltar al contenido</a>
-<div class="notice"><a href="/">España.es</a><span>Propuesta de rediseño no oficial</span><a class="official" href="https://www.lamoncloa.gob.es/Paginas/index.aspx">Web oficial ↗</a></div>
-<header class="top glass">
- <a class="brand" href="#inicio"><img src="./assets/moncloa.svg" alt="" width="44" height="34"><span>La Moncloa<small>GOBIERNO DE ESPAÑA</small></span></a>
- <nav class="desktop" aria-label="Navegación principal"><a href="#inicio">Inicio</a><a href="#actualidad">Actualidad</a><a href="#ejecutivo">Ejecutivo</a><a href="#agenda">Agenda</a><a href="#redes">Redes</a></nav>
+<div class="edition"><a href="/">España.es</a><span>Propuesta de rediseño no oficial</span><a href="https://www.lamoncloa.gob.es/Paginas/index.aspx">Web oficial</a><span class="edition-repeat" aria-hidden="true">España.es · Propuesta de rediseño no oficial · Presidencia del Gobierno</span></div>
+<header class="masthead">
+ <div class="mast-inner">
+  <div class="mast-row">
+   <button id="menu-trigger" class="mast-control" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Abrir menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="menu-bars" d="M3 8h18M3 16h18"/><path class="menu-close" d="m5 5 14 14M19 5 5 19"/></svg><span>Menú</span></button>
+   <a class="mast-brand" href="#inicio"><img src="./assets/moncloa.svg" alt="" width="58" height="43"><span>La Moncloa</span></a>
+   <button id="search-trigger" class="mast-control" type="button" aria-expanded="false" aria-controls="site-search" aria-label="Abrir buscador"><span>Buscar</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m15.6 15.6 5.3 5.3"/></svg></button>
+  </div>
+  <div class="mast-nav">
+   <nav class="mast-links" id="mast-links" aria-label="Navegación principal"><a href="#actualidad">Actualidad</a><a href="#ejecutivo">Ejecutivo</a><a href="#agenda">Agenda</a><a href="#redes">Redes</a><a href="#sobre">La propuesta</a><a href="https://www.lamoncloa.gob.es/Paginas/index.aspx">Web oficial</a></nav>
+   <button class="mast-more" type="button" aria-label="Desplazar navegación" aria-controls="mast-links" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+  </div>
+ </div>
+ <section class="mast-panel" id="site-menu" aria-label="Menú de La Moncloa" hidden>
+  <div class="menu-layout">
+   <div class="menu-categories" aria-label="Categorías">
+    <button type="button" data-menu="ejecutivo" aria-pressed="true" aria-controls="menu-links">Ejecutivo</button>
+    <button type="button" data-menu="actualidad" aria-pressed="false" aria-controls="menu-links">Actualidad</button>
+    <button type="button" data-menu="agenda" aria-pressed="false" aria-controls="menu-links">Agenda</button>
+    <button type="button" data-menu="redes" aria-pressed="false" aria-controls="menu-links">Redes</button>
+    <button type="button" data-menu="sobre" aria-pressed="false" aria-controls="menu-links">La propuesta</button>
+   </div>
+   <div class="menu-links" id="menu-links"></div>
+   <div class="menu-portraits" id="menu-portraits"></div>
+  </div>
+ </section>
+ <section class="mast-panel" id="site-search" aria-label="Buscador de la propuesta" hidden>
+  <div class="search-layout">
+   <label for="site-query">Buscar en La Moncloa</label>
+   <input id="site-query" type="search" placeholder="Ejecutivo, agenda, ministros…" autocomplete="off">
+   <p id="search-status" role="status"></p><ul id="search-results"></ul>
+  </div>
+ </section>
 </header>
 <main id="contenido">
  <section id="inicio" class="hero" aria-labelledby="titular">
   <img class="hero-image" src="./assets/hero.webp" alt="" fetchpriority="high">
-  <div class="hero-copy"><p class="eyebrow"><span class="flag"></span> Presidencia del Gobierno</p><h1 id="titular">La Moncloa</h1><p>La actualidad, el equipo y la agenda del Gobierno de España.</p></div>
-  <div class="hero-foot"><a class="pill glass" href="#actualidad">Explorar <span aria-hidden="true">↓</span></a><small>Foto: Pool Moncloa / Borja Puig de la Bellacasa</small></div>
+  <div class="hero-caption"><h1 id="titular">La Moncloa</h1><a href="#actualidad">Presidencia del Gobierno <span aria-hidden="true">↓</span></a></div>
+  <small class="hero-credit">Foto: Pool Moncloa / Borja Puig de la Bellacasa</small>
  </section>
  <section id="actualidad" class="news wrap chapter"><div class="section-head"><p class="eyebrow">01 / Sala de prensa</p><h2>Actualidad</h2><p>Una selección de noticias de La Moncloa con enlace a sus publicaciones originales.</p></div>
  <div class="news-grid">
@@ -49,7 +78,7 @@
   <div class="social-info"><p class="eyebrow">Sistema de publicación</p><h3 id="social-name">Comunicados para X</h3><p id="social-description">Una cabecera y una plantilla de comunicado con una lectura clara en el timeline.</p><p><strong>Piezas:</strong> <span id="social-pieces">avatar, cabecera y tarjeta de comunicado</span>.</p></div>
  </div></section>
 </main>
-<footer class="footer"><div class="wrap footer-inner"><div><p class="eyebrow"><span class="flag"></span> Presidencia del Gobierno</p><h2>La Moncloa</h2><p>Propuesta independiente de España.es.</p><a href="/">Volver a España.es ↗</a><a href="https://www.lamoncloa.gob.es/Paginas/index.aspx">Visitar la web oficial ↗</a></div><div class="seal"><img id="seal-image" src="./assets/escudo.svg" width="220" height="220" loading="lazy" alt="Escudo de España"><canvas id="seal-canvas" hidden aria-hidden="true"></canvas></div></div>
+<footer class="footer" id="sobre"><div class="wrap footer-inner"><div><p class="eyebrow"><span class="flag"></span> Presidencia del Gobierno</p><h2>La Moncloa</h2><p>Propuesta independiente de España.es.</p><a href="/">Volver a España.es ↗</a><a href="https://www.lamoncloa.gob.es/Paginas/index.aspx">Visitar la web oficial ↗</a></div><div class="seal"><img id="seal-image" src="./assets/escudo.svg" width="220" height="220" loading="lazy" alt="Escudo de España"><canvas id="seal-canvas" hidden aria-hidden="true"></canvas></div></div>
 <div class="wrap footer-base"><span>Origen de los datos: sitio web de lamoncloa.gob.es. Ministerio de la Presidencia. · Consulta: <time datetime="2026-12-08">8 dic 2026</time>.</span> <a href="#inicio">Volver arriba ↑</a></div></footer>
 <nav class="mobile glass" aria-label="Navegación móvil"><span class="lens" aria-hidden="true"></span>
  <a href="#inicio" aria-current="location"><svg viewBox="0 0 24 24"><path d="m3 11 9-7 9 7v9h-6v-6H9v6H3z"/></svg>Inicio</a>
