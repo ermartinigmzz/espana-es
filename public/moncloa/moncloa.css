@@ -198,3 +198,30 @@ body:has(.masthead[data-panel]){overflow:hidden}
 .social-mark img{width:clamp(24px,8cqw,37px);height:auto}
 .social-mark{font-size:clamp(.5rem,2.4cqw,.75rem)}
 .social-demo{display:inline-block;border:1px solid #cfc4b0;padding:5px 9px;border-radius:5px;color:#53473b;font-size:.7rem;letter-spacing:.09em;text-transform:uppercase}
+
+/* El menú comparte los mismos enlaces en columnas y en acordeón. */
+.menu-details{display:contents}
+.menu-categories button:focus-visible,.menu-details a:focus-visible{outline-offset:1px}
+.masthead[data-panel] .mast-control:focus-visible{outline-offset:2px}
+@media(max-width:720px){
+ body{--mast-mobile-height:108px;--dock-clearance:calc(80px + env(safe-area-inset-bottom))}
+ .mast-brand{font-size:.77rem;letter-spacing:.105em}
+ .mast-brand img{width:53px;height:31px}
+ .hero{min-height:clamp(300px,calc(100svh - var(--edition-height) - var(--mast-mobile-height) - var(--dock-clearance)),700px)}
+ .hero-image{object-position:61% 50%}
+ .hero-caption{max-width:100%}
+ .hero-caption h1{font-size:clamp(1.7rem,6.6vw,2.65rem)}
+ .mast-panel{height:calc(100dvh - var(--edition-height) - var(--mast-mobile-height))}
+ .menu-layout{display:block;min-height:0;padding:16px var(--mast-edge) 36px}
+ .menu-categories{border-right:0;padding:0;gap:0}
+ .menu-categories button{display:flex;align-items:center;justify-content:space-between;padding:0 10px;min-height:51px;border-bottom:1px solid #d1d2d7;font-size:.77rem;letter-spacing:.14em}
+ .menu-categories button::after{content:'+';font-size:1.13rem;font-weight:450}
+ .menu-categories button[aria-expanded=true]{background:#e8e9eb}
+ .menu-categories button[aria-expanded=true]::after{content:'−'}
+ .menu-details{display:grid;grid-template-columns:1fr;gap:10px;padding:4px 10px 16px;border-bottom:1px solid #d1d2d7}
+ .menu-links{padding-left:12px;border-left:1px solid #c9cbd0}
+ .menu-links a{min-height:44px;font-size:.72rem}
+ .menu-portraits{grid-column:auto;gap:10px}
+ .menu-portraits:empty{display:none}
+ .menu-portraits img{aspect-ratio:3/2;object-position:center 30%}
+}

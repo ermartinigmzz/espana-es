@@ -27,6 +27,9 @@ const masthead = $('.masthead');
 const mastLinks = $('#mast-links');
 const moreLinks = $('.mast-more');
 const menuLinks = $('#menu-links');
+const menuDetails = $('#menu-details');
+const menuLayout = $('.menu-layout');
+const compactMenu = matchMedia('(max-width: 720px)');
 const portraits = $('#menu-portraits');
 const categories = [...document.querySelectorAll('[data-menu]')];
 const query = $('#site-query');
@@ -44,8 +47,27 @@ const menuItems = {
  sobre: [['Sobre la propuesta','#sobre'], ['España.es','/'], ['Web oficial','https://www.lamoncloa.gob.es/Paginas/index.aspx']]
 };
 const makeLink = (name, href) => {const a = el('a',name); a.href = href; return a;};
+let selectedCategory = 'ejecutivo';
+let expandedCategory = null;
 function selectCategory(category) {
- categories.forEach(button => button.setAttribute('aria-pressed',String(button.dataset.menu===category)));
+ if (compactMenu.matches) expandedCategory = expandedCategory===category ? null : category;
+ else selectedCategory = category;
+ renderMenu();
+}
+function renderMenu() {
+ const compact = compactMenu.matches;
+ const category = compact ? expandedCategory : selectedCategory;
+ const selected = categories.find(button => button.dataset.menu===category);
+ if (compact && selected) selected.after(menuDetails);
+ else menuLayout.append(menuDetails);
+ for (const button of categories) {
+  button.removeAttribute(compact?'aria-pressed':'aria-expanded');
+  button.setAttribute(compact?'aria-expanded':'aria-pressed',String(button===selected));
+  if(!compact || button===selected) button.setAttribute('aria-controls','menu-details');
+  else button.removeAttribute('aria-controls');
+ }
+ menuDetails.hidden = !category;
+ if(!category) return;
  menuLinks.replaceChildren(...menuItems[category].map(([name,href]) => makeLink(name,href)));
  portraits.replaceChildren();
  if (category==='ejecutivo') {
@@ -57,7 +79,12 @@ function selectCategory(category) {
   }
  }
 }
-selectCategory('ejecutivo');
+renderMenu();
+compactMenu.addEventListener('change', () => {
+ const hadDetailFocus = menuDetails.contains(document.activeElement);
+ renderMenu();
+ if(hadDetailFocus && openPanel==='menu') (categories.find(button => button.dataset.menu===(compactMenu.matches ? expandedCategory : selectedCategory)) || categories[0]).focus();
+});
 categories.forEach(button => button.addEventListener('click', () => selectCategory(button.dataset.menu)));
 
 const searchIndex = [
@@ -96,7 +123,7 @@ function setPanel(next, restore = true) {
  if(next) {
   masthead.dataset.panel = next;
   if(next==='search') {renderSearch(); query.focus();}
-  else categories.find(button => button.getAttribute('aria-pressed')==='true').focus();
+  else (categories.find(button => button.dataset.menu===(compactMenu.matches ? expandedCategory : selectedCategory)) || categories[0]).focus();
  } else {
   delete masthead.dataset.panel;
   if(previous && restore) panels[previous].trigger.focus();
@@ -104,18 +131,29 @@ function setPanel(next, restore = true) {
 }
 for(const [key,{trigger}] of Object.entries(panels)) trigger.addEventListener('click',() => setPanel(openPanel===key ? null : key));
 document.addEventListener('keydown', event => {
- if(event.key==='Escape' && openPanel) {event.preventDefault(); setPanel(null);}
+ if(!openPanel) return;
+ if(event.key==='Escape') {event.preventDefault(); setPanel(null); return;}
+ if(event.key!=='Tab') return;
+ const focusable = [...masthead.querySelectorAll('a[href],button:not([disabled]),input:not([disabled])')]
+  .filter(node => node.tabIndex>=0 && node.getClientRects().length);
+ const edge = event.shiftKey ? focusable[0] : focusable.at(-1);
+ if(document.activeElement!==edge) return;
+ event.preventDefault();
+ (event.shiftKey ? focusable.at(-1) : focusable[0]).focus();
 });
 masthead.addEventListener('click', event => {
  const link = event.target.closest('a');
- if(!openPanel || !link) return;
- const target = link.hash && link.pathname===location.pathname ? document.getElementById(link.hash.slice(1)) : null;
+ if(!openPanel || !link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button!==0) return;
+ const samePage = link.origin===location.origin && link.pathname===location.pathname && link.search===location.search;
+ const target = samePage && link.hash ? document.getElementById(link.hash.slice(1)) : null;
  setPanel(null,!target);
- if(target) {
-  if(target.id==='directorio') target.open = true;
-  const heading = $('h1,h2,summary',target);
-  if(heading) {heading.tabIndex = -1; heading.focus({preventScroll:true});}
- }
+ if(!target) return;
+ event.preventDefault();
+ if(target.id==='directorio') target.open = true;
+ if(location.hash!==link.hash) history.pushState(null,'',link.hash);
+ target.scrollIntoView();
+ const heading = $('h1,h2,summary',target);
+ if(heading) {heading.tabIndex = -1; heading.focus({preventScroll:true});}
 });
 function updateMastOverflow() {
  const overflow = mastLinks.scrollWidth > mastLinks.clientWidth + 3;

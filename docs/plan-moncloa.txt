@@ -134,3 +134,16 @@ D. Comprobar escritorio y móvil (incluido ancho de 320 px), menú y
   reserva espacio para los controles de la aplicación.
 - docs/moncloa/barra-movil.md describe la barra móvil tal como funciona
   en esta versión y cómo revisarla en pantallas pequeñas.
+
+9. REVISIÓN DE PORTADA Y MENÚ MÓVIL
+
+- La marca gana presencia en la cabecera compacta. El encuadre móvil
+  acerca la entrada del edificio al centro y la altura deja sitio al
+  rótulo y al crédito por encima de la barra inferior.
+- El menú móvil usa un acordeón de una sola categoría abierta. Comparte
+  los destinos y retratos con la versión de escritorio en columnas.
+- Menú y buscador mantienen el foco en la cabecera mientras están
+  abiertos. Escape lo devuelve al botón y los enlaces internos lo
+  llevan al encabezado o al directorio correspondiente.
+- Queda pendiente comprobar la página en Safari de iPhone y Chrome de
+  Android con dispositivos reales, antes de plantear la fusión.
