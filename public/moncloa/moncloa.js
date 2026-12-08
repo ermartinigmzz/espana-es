@@ -1,3 +1,4 @@
+import {events} from './archivo.js';
 import {gabinete} from './gabinete.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -400,24 +401,6 @@ stage.addEventListener('pointercancel', endCard);
 stage.addEventListener('lostpointercapture', endCard);
 renderDeck();
 
-const events = {
- '2026-12-01':[
-  ['09:30','Consejo','Reunión del Consejo de Ministros','Pedro Sánchez','Complejo de La Moncloa, Madrid'],
-  ['11:30','Congreso','Observatorio contra la violencia de género y doméstica','Fernando Grande-Marlaska','Senado, Madrid'],
-  ['12:30','Cultura','Consejo Estatal de las Artes Escénicas y de la Música','Ernest Urtasun','Ministerio de Cultura, Madrid']
- ],
- '2026-12-02':[
-  ['09:30','Viaje','Reunión ministerial de la OTAN','José Manuel Albares','Bruselas'],
-  ['12:30','Encuentro','Encuentro con jóvenes sobre la Constitución','Félix Bolaños','Complejo de La Moncloa, Madrid']
- ],
- '2026-12-03':[
-  ['10:30','Consejo','Comisión General de Secretarios de Estado y Subsecretarios','Félix Bolaños','Complejo de La Moncloa, Madrid'],
-  ['13:00','Cultura','Anuncio de la Capital Europea de la Cultura 2031','Ernest Urtasun','Museo Arqueológico Nacional, Madrid'],
-  ['18:00','Congreso','Clausura de CONAMA 2026','Sara Aagesen','IFEMA Madrid']
- ],
- '2026-12-04':[['11:00','Reunión','Encuentro con operadores de gas y petróleo','Sara Aagesen','Ministerio para la Transición Ecológica, Madrid']],
- '2026-12-06':[['12:00','Acto','48.º aniversario de la Constitución','Pedro Sánchez','Congreso de los Diputados, Madrid']]
-};
 const icons = {Consejo:'▣',Congreso:'✦',Viaje:'↗',Encuentro:'✎',Acto:'★',Cultura:'♫',Reunión:'●'};
 const fmt = new Intl.DateTimeFormat('es-ES',{dateStyle:'full',timeZone:'UTC'});
 const rangeFmt = new Intl.DateTimeFormat('es-ES',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
@@ -428,7 +411,9 @@ const shift = (date,days) => makeDate(date.getUTCFullYear(),date.getUTCMonth(),d
 const monday = date => shift(date,-((date.getUTCDay()+6)%7));
 const iso = date => date.toISOString().slice(0,10);
 const requestedDate = params.get('fecha');
-let selected = view==='agenda' && Object.hasOwn(events,requestedDate) ? agendaDate(requestedDate) : makeDate(2026,11,1), showMonth = false;
+const validDate = /^\d{4}-\d{2}-\d{2}$/.test(requestedDate) && Number.isFinite(+agendaDate(requestedDate)) && iso(agendaDate(requestedDate))===requestedDate;
+const archiveDays=Object.keys(events).sort();
+let selected = view==='agenda' && validDate ? agendaDate(requestedDate) : makeDate(2026,11,1), showMonth = false;
 const renderAgenda = (animate = false) => {
  const calendar = $('#calendar');
  const first = makeDate(selected.getUTCFullYear(), selected.getUTCMonth(), 1);
@@ -466,7 +451,27 @@ const renderAgenda = (animate = false) => {
   const top = el('div','','event-top'); top.append(sticker,hour);
   article.append(top, el('h5', title), el('p', who), el('p', where,'event-place'), link); list.append(article);
  }
- if (!list.childElementCount) list.append(el('p','No hay actos de la selección para este día.','event-empty'));
+ if (view==='agenda' && animate) {
+  const url=new URL(location.href);
+  url.searchParams.set('fecha',key);
+  history.replaceState(history.state,'',url);
+ }
+ if (!dayEvents.length) {
+  const empty=el('div','','event-empty');
+  empty.append(el('p','No hay actos de la selección para este día.'));
+  const before=archiveDays.filter(day=>day<key).at(-1);
+  const after=archiveDays.find(day=>day>key);
+  for(const day of [before,after].filter(Boolean)){
+   const jump=el('button',(day===before?'← ':'')+rangeFmt.format(agendaDate(day))+(day===after?' →':''));
+   jump.type='button';
+   jump.addEventListener('click',()=>{
+    selected=agendaDate(day);renderAgenda(true);
+    $('#calendar [aria-pressed=true]').focus();
+   });
+   empty.append(jump);
+  }
+  list.append(empty);
+ }
  if (animate && !reduced.matches) {
   [...list.children].forEach((item,index) => item.animate([{opacity:0,translate:'0 8px'},{opacity:1,translate:'0 0'}],{duration:270,delay:index*35,easing:'ease-out',fill:'backwards'}));
  }

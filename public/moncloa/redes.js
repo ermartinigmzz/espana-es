@@ -1,3 +1,4 @@
+import {events} from './archivo.js';
 const root = document.querySelector('#social-editor');
 const canvas = document.querySelector('#social-canvas');
 const ctx = canvas?.getContext('2d');
@@ -6,6 +7,7 @@ const presets = {
  ig:{name:'Instagram',w:1080,h:1350,ratio:'4:5',kicker:'Resumen semanal',title:'La semana en Moncloa',detail:'Una selección de actos y noticias.',edition:'Carrusel · 01 / 04',layout:'split',palette:'wine',image:'building',x:57,y:48},
  video:{name:'Portada de vídeo',w:1080,h:1920,ratio:'9:16',kicker:'Agenda de Gobierno',title:'La agenda en un minuto',detail:'',edition:'Edición 01',layout:'photo',palette:'green',image:'building',x:58,y:49}
 };
+for(const preset of Object.values(presets)) preset.zoom=100;
 const palettes = {
  navy:{base:'#101d30',second:'#253e5c',ink:'#142534',paper:'#f8f2e5',light:'#fffaf0',accent:'#ffcf83',line:'#9db3c7'},
  wine:{base:'#301824',second:'#6a3240',ink:'#432334',paper:'#fff1eb',light:'#fff5ed',accent:'#ffc8a7',line:'#e6aca4'},
@@ -27,11 +29,12 @@ function readDraft(key) {
  if(isChoice(draft.palette,Object.keys(palettes))) result.palette=draft.palette;
  if(isChoice(draft.image,['building','press','none'])) result.image=draft.image;
  for(const name of ['x','y']) result[name]=clampPosition(draft[name],base[name]);
+ if(Number.isFinite(draft.zoom)) result.zoom=Math.max(100,Math.min(250,draft.zoom));
  return result;
 }
 const drafts = Object.fromEntries(Object.keys(presets).map(key=>[key,readDraft(key)]));
 const customImages = new Map(), imageCache = new Map(), uploadGeneration = new Map();
-const fields = Object.fromEntries([...Object.keys(fieldLimits),'layout','palette','image','x','y'].map(key=>[key,document.querySelector('#social-'+key)]));
+const fields = Object.fromEntries([...Object.keys(fieldLimits),'layout','palette','image','x','y','zoom'].map(key=>[key,document.querySelector('#social-'+key)]));
 const status=document.querySelector('#social-status');
 let selected='x', frame=0, revision=0, downloading=false;
 
@@ -86,15 +89,16 @@ function setWrapped(text,width,maxLines,size,minimum,serif=false,weight=400) {
   if(lines.length<=maxLines || size<=minimum) break;
   size=Math.max(minimum,size*.9);
  }while(true);
- if(lines.length>maxLines) {
+ const clipped=lines.length>maxLines;
+ if(clipped) {
   lines=lines.slice(0,maxLines);
   lines[maxLines-1]=trimLine(lines[maxLines-1]+'…',width);
  }
- return {lines,size};
+ return {lines,size,clipped};
 }
-function paintPhoto(image,w,h,x,y,focusX,focusY) {
+function paintPhoto(image,w,h,x,y,focusX,focusY,zoom) {
  if(!image) return;
- const scale=Math.max(w/image.naturalWidth,h/image.naturalHeight);
+ const scale=Math.max(w/image.naturalWidth,h/image.naturalHeight)*zoom/100;
  const sw=w/scale, sh=h/scale;
  ctx.drawImage(image,(image.naturalWidth-sw)*focusX/100,(image.naturalHeight-sh)*focusY/100,sw,sh,x,y,w,h);
 }
@@ -105,7 +109,7 @@ function drawPiece(key,draft,image,mark) {
  const x=Math.round(w*(key==='video'?.12:.082)), right=w-x;
  const width=right-x;
  const top=Math.round(h*(key==='video'?.125:.09));
- const bottom=Math.round(h*(key==='video'?.18:.09));
+ const bottom=Math.round(h*(key==='video'?.20:key==='x'?.125:.11));
  const type=draft.layout==='type';
  const split=draft.layout==='split' && image;
  const paper=split||type;
@@ -117,15 +121,22 @@ function drawPiece(key,draft,image,mark) {
  bg.addColorStop(0,p.second); bg.addColorStop(1,p.base);
  ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
  if(split){
-  paintPhoto(image,w,photoHeight,0,0,draft.x,draft.y);
+  paintPhoto(image,w,photoHeight,0,0,draft.x,draft.y,draft.zoom);
   ctx.fillStyle='#08152286';ctx.fillRect(0,0,w,photoHeight);
  } else if(!type && image){
-  paintPhoto(image,w,h,0,0,draft.x,draft.y);
+  paintPhoto(image,w,h,0,0,draft.x,draft.y,draft.zoom);
   const veil=ctx.createLinearGradient(0,0,0,h);
   veil.addColorStop(0,'#0b1528b8');veil.addColorStop(.24,'#0b152873');veil.addColorStop(.48,p.base+'d9');veil.addColorStop(1,p.base);
   ctx.fillStyle=veil;ctx.fillRect(0,0,w,h);
  }
  if(paper){ctx.fillStyle=p.paper;ctx.fillRect(0,split?photoHeight:0,w,h);}
+ if(type && mark) {
+  ctx.save();
+  ctx.globalAlpha=.055;
+  const span=w*.67;
+  ctx.drawImage(mark,w-span*.79,h-bottom-span*.63,span,span*.72);
+  ctx.restore();
+ }
  if(!paper && !image) {
   ctx.strokeStyle=p.line+'48';ctx.lineWidth=2;
   for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(w*.93,h*.05,w*(.25+i*.045),0,Math.PI*2);ctx.stroke();}
@@ -151,7 +162,7 @@ function drawPiece(key,draft,image,mark) {
  const titleY=blockTop+small*(draft.kicker.trim()?2.45:1.55);
  const textBottom=h-bottom-small*2.35;
  const bodySize=small*1.22;
- const {lines:bodyLines}=setWrapped(draft.detail,width,3,bodySize,bodySize*.8);
+ const {lines:bodyLines,clipped:bodyClipped}=setWrapped(draft.detail,width,3,bodySize,bodySize*.8);
  const bodySpace=draft.detail.trim() ? bodyLines.length*bodySize*1.16+small*.85 : 0;
  const titleSpace=Math.max(small*2,textBottom-titleY-bodySpace);
  let titleSize=Math.min(w*(key==='x'?.080:.105),titleSpace*.88);
@@ -173,8 +184,12 @@ function drawPiece(key,draft,image,mark) {
   ctx.font=font(body.size);
   for(const line of body.lines){ctx.fillText(line,x,y);y+=body.size*1.18;}
  }
- ctx.font=font(small*.72,false,760);
- ctx.fillText(trimLine(draft.edition.trim(),width*.46),x,h-bottom);
+ ctx.font=font(small*.94,false,760);
+ const edition=trimLine(draft.edition.trim(),width*.46);
+ ctx.fillText(edition,x,h-bottom);
+ const warning=document.querySelector('#social-warning');
+ warning.hidden=!(bodyClipped || fitted.clipped || edition!==draft.edition.trim());
+ warning.textContent=warning.hidden?'':'Parte del texto se acorta con puntos suspensivos. Revisa la pieza antes de descargar.';
  ctx.textAlign='right';
  ctx.fillText('PROPUESTA NO OFICIAL',right,h-bottom);
  ctx.textAlign='left';
@@ -202,25 +217,94 @@ function syncControls() {
  document.querySelector('#social-size').textContent=w+' × '+h+' px';
  document.querySelector('.social-art').dataset.format=selected;
  document.querySelector('#social-position').hidden=draft.layout==='type'||draft.image==='none';
+ document.querySelector('#social-zoom-row').hidden=document.querySelector('#social-position').hidden;
+ document.querySelector('#zoom-value').textContent=draft.zoom+' %';
  if(canvas.width!==w || canvas.height!==h){canvas.width=w;canvas.height=h;}
 }
 if(root && ctx && !root.closest('section').hidden) {
  root.hidden=false;
+ const undo=root.querySelector('#social-undo');
+ const source=root.querySelector('#social-source'), apply=root.querySelector('#social-apply');
+ const summary=root.querySelector('#social-summary');
+ const historyByFormat={x:[],ig:[],video:[]};
+ let editing=null;
+ function checkpoint(field=null) {
+  if(field && editing===field) return;
+  editing=field;
+  const stack=historyByFormat[selected];
+  stack.push({...drafts[selected]});
+  if(stack.length>30) stack.shift();
+  undo.disabled=false;
+ }
+ undo.addEventListener('click',()=>{
+  const stack=historyByFormat[selected];
+  if(!stack.length) return;
+  editing=null;
+  uploadGeneration.set(selected,(uploadGeneration.get(selected)||0)+1);
+  drafts[selected]=stack.pop();
+  undo.disabled=!stack.length;
+  syncControls();saveDrafts();requestDraw();
+  notify('Último cambio deshecho.');
+ });
+ const sources=new Map();
+ function addGroup(label,items){
+  const group=document.createElement('optgroup');group.label=label;
+  for(const [id,item] of items){
+   sources.set(id,item);
+   group.append(new Option(item.label,id));
+  }
+  source.append(group);
+ }
+ addGroup('Otros formatos',Object.keys(presets).map(key=>['draft-'+key,{label:presets[key].name,read:()=>drafts[key]}]));
+ addGroup('Actualidad',[...document.querySelectorAll('.news-grid article')].map((article,i)=>{
+  const title=article.querySelector('a').textContent;
+  const kicker=article.querySelector('.press-meta span').textContent;
+  const edition='Archivo · '+article.querySelector('time').textContent;
+  return ['news-'+i,{label:title,read:()=>({title,kicker,edition,detail:''})}];
+ }));
+ const dateFmt=new Intl.DateTimeFormat('es-ES',{dateStyle:'medium',timeZone:'UTC'});
+ addGroup('Agenda',Object.entries(events).flatMap(([day,acts])=>acts.map(([time,type,title,who,where],i)=>{
+  const date=dateFmt.format(new Date(day+'T00:00:00Z'));
+  return [day+'-'+i,{label:date+' · '+title,read:()=>({title,kicker:type,edition:'Archivo · '+date,detail:time+' · '+who+' · '+where})}];
+ })));
+ function resetSource(){
+  source.value='';apply.disabled=true;summary.textContent='';
+  for(const option of source.options) option.disabled=option.value==='draft-'+selected;
+  undo.disabled=!historyByFormat[selected].length;
+  editing=null;
+ }
+ resetSource();
+ source.addEventListener('change',()=>{
+  const item=sources.get(source.value)?.read();
+  apply.disabled=!item;
+  summary.textContent=item?[item.title,item.detail,item.edition].filter(Boolean).join(' · '):'';
+ });
+ apply.addEventListener('click',()=>{
+  const item=sources.get(source.value)?.read();
+  if(!item) return;
+  checkpoint();
+  for(const [name,max] of Object.entries(fieldLimits)) drafts[selected][name]=item[name].slice(0,max);
+  resetSource();syncControls();saveDrafts();requestDraw();
+  notify('Textos aplicados. Se conservan el diseño y la imagen.');
+ });
  const buttons=[...root.querySelectorAll('[data-social]')];
  for(const button of buttons) button.addEventListener('click',()=>{
   if(button.dataset.social===selected) return;
-  selected=button.dataset.social;
+  selected=button.dataset.social;resetSource();
   buttons.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
   syncControls();
   notify(presets[selected].name+' · '+presets[selected].w+' × '+presets[selected].h+' px');
   requestDraw();
  });
  for(const [key,input] of Object.entries(fields)) input.addEventListener('input',()=>{
-  drafts[selected][key]=key==='x'||key==='y'?Number(input.value):input.value;
+  checkpoint(input.tagName==='SELECT'?null:input);
+  drafts[selected][key]=input.type==='range'?Number(input.value):input.value;
+  if(key==='zoom') document.querySelector('#zoom-value').textContent=input.value+' %';
   if(key==='layout'||key==='image') syncControls();
   saveDrafts();
   requestDraw();
  });
+ root.addEventListener('focusout',()=>{editing=null;});
  root.querySelector('form').addEventListener('submit',event=>event.preventDefault());
  root.querySelector('#social-guide').addEventListener('change',event=>{
   root.querySelector('.social-safe').hidden=!event.target.checked;
@@ -244,11 +328,17 @@ if(root && ctx && !root.closest('section').hidden) {
    const img=await loadImage(url);
    if(img.naturalWidth*img.naturalHeight>32000000) throw Error();
    if(uploadGeneration.get(key)!==token){URL.revokeObjectURL(url);imageCache.delete(url);return;}
+   if(customImages.has(key)){
+    historyByFormat[key]=historyByFormat[key].filter(d=>d.image!=='custom');
+   }
+   if(selected===key && drafts[key].image!=='custom') checkpoint();
    releaseCustom(key);
    customImages.set(key,url);
    drafts[key].image='custom';
    if(drafts[key].layout==='type') drafts[key].layout='photo';
+   saveDrafts();
    if(selected===key){
+    undo.disabled=!historyByFormat[key].length;
     syncControls(); requestDraw();
     notify('Imagen añadida. Puedes ajustar el encuadre.');
    }
@@ -259,7 +349,7 @@ if(root && ctx && !root.closest('section').hidden) {
  });
  root.querySelector('#social-reset').addEventListener('click',()=>{
   uploadGeneration.set(selected,(uploadGeneration.get(selected)||0)+1);
-  releaseCustom(selected);
+  checkpoint();
   drafts[selected]={...presets[selected]};
   saveDrafts();syncControls();requestDraw();
   notify('Plantilla de '+presets[selected].name+' restaurada.');

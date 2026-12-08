@@ -193,3 +193,20 @@ D. Comprobar escritorio y móvil (incluido ancho de 320 px), menú y
 - El lienzo de la vista previa es el mismo que se descarga como PNG.
   Las guías son de revisión y quedan fuera del archivo. Todas las piezas
   mantienen la identificación «Propuesta no oficial».
+
+14. REUTILIZACIÓN EDITORIAL Y REVISIÓN
+
+- Agenda y Redes usan los mismos actos de archivo (archivo.js). Las
+  noticias se leen de la sección Actualidad. No hay publicación automática.
+- En Redes, «Reutilizar textos» permite revisar la selección antes de
+  aplicarla. Solo cambia los cuatro textos; conserva la composición,
+  foto, color y encuadre del formato de destino.
+- Deshacer conserva hasta 30 pasos por formato durante la sesión. Al
+  reemplazar una foto local se libera la anterior y se descartan los
+  pasos que dependen de ella. El zoom se guarda entre el 100 y el 250 %.
+- Revisar textos largos, márgenes y etiqueta no oficial en los tres PNG.
+  En comunicado, la marca de agua se dibuja detrás de la tipografía.
+- En la vista Agenda, la URL sigue la fecha seleccionada. Los días sin
+  contenido ofrecen saltos a las fechas con actos más cercanas.
+- Pendiente antes de fusionar: verificación táctil en dispositivos reales
+  (Safari iOS y Chrome Android) y revisión editorial del archivo.

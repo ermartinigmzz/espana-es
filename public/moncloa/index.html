@@ -75,7 +75,7 @@
    <a href="?vista=actualidad#actualidad"><span class="guide-index">01 / Sala de prensa</span><strong>Actualidad</strong><span>Noticias seleccionadas y publicaciones originales.</span><span class="guide-arrow" aria-hidden="true">→</span></a>
    <a href="?vista=ejecutivo#ejecutivo"><span class="guide-index">02 / XV Legislatura</span><strong>El Ejecutivo</strong><span>Retratos, cargos y fichas del Gobierno en funciones.</span><span class="guide-arrow" aria-hidden="true">→</span></a>
    <a href="?vista=agenda#agenda"><span class="guide-index">03 / Cuaderno</span><strong>Agenda</strong><span>Actos de archivo con fecha, hora y lugar.</span><span class="guide-arrow" aria-hidden="true">→</span></a>
-   <a href="?vista=redes#redes"><span class="guide-index">04 / Identidad digital</span><strong>Redes</strong><span>Maquetas para X, Instagram y vídeo vertical.</span><span class="guide-arrow" aria-hidden="true">→</span></a>
+   <a href="?vista=redes#redes"><span class="guide-index">04 / Identidad digital</span><strong>Redes</strong><span>Crea imágenes para X, Instagram y portadas de vídeo.</span><span class="guide-arrow" aria-hidden="true">→</span></a>
   </div>
  </nav>
  <nav class="wrap view-path" aria-label="Ruta de la sección" hidden><a href="./">Portada</a><span aria-hidden="true">/</span><span id="view-label" aria-current="page"></span></nav>
@@ -121,10 +121,15 @@
     <figure class="social-preview" id="social-preview" tabindex="-1">
      <figcaption class="social-preview-head"><span>Vista previa</span><span class="social-preview-size"><strong id="social-ratio">16:9</strong><span id="social-size">1600 × 900 px</span></span></figcaption>
      <div class="social-art" data-format="x"><canvas id="social-canvas" width="1600" height="900" role="img" aria-label="Vista previa de la pieza"></canvas><div class="social-safe" aria-hidden="true" hidden></div></div>
-     <label class="safe-toggle"><input type="checkbox" id="social-guide"> Mostrar márgenes de seguridad</label><a class="social-jump" href="#social-fields">Ir a editar la pieza</a>
+     <p id="social-warning" role="status" hidden></p><label class="safe-toggle"><input type="checkbox" id="social-guide"> Mostrar márgenes de seguridad</label><a class="social-jump" href="#social-fields">Ir a editar la pieza</a>
     </figure>
     <form class="social-controls" id="social-fields" aria-label="Editar la pieza" tabindex="-1">
-     <div class="social-control-head"><h3>Editar pieza</h3></div>
+     <div class="social-control-head"><h3>Editar pieza</h3><button type="button" id="social-undo" disabled>Deshacer</button></div>
+     <div class="source-picker">
+      <label for="social-source">Reutilizar textos</label>
+      <div class="editor-pair editor-image"><select id="social-source"><option value="">Elige una noticia, acto o borrador</option></select><button type="button" id="social-apply" disabled>Aplicar</button></div>
+      <p id="social-summary" aria-live="polite"></p>
+     </div>
      <label for="social-kicker">Antetítulo</label><input id="social-kicker" maxlength="45" autocomplete="off">
      <label for="social-title">Titular</label><textarea id="social-title" rows="2" maxlength="100"></textarea>
      <label for="social-detail">Texto de apoyo <span>(opcional)</span></label><textarea id="social-detail" rows="2" maxlength="150"></textarea>
@@ -142,6 +147,7 @@
       <div><label for="social-x">Encuadre horizontal</label><input type="range" id="social-x" min="0" max="100" step="1"></div>
       <div><label for="social-y">Encuadre vertical</label><input type="range" id="social-y" min="0" max="100" step="1"></div>
      </div>
+     <div id="social-zoom-row"><label for="social-zoom">Ampliación de la foto <output id="zoom-value" for="social-zoom">100 %</output></label><input type="range" min="100" max="250" step="1" value="100" id="social-zoom"></div>
      <p class="social-note">Los textos y ajustes se guardan en este navegador. Las imágenes propias solo permanecen mientras la página está abierta y no se suben a ningún servidor.</p>
      <div class="editor-actions"><button type="button" id="social-download">Descargar PNG</button><button type="button" id="social-reset">Restaurar plantilla</button><a class="social-jump" href="#social-preview">Ver vista previa</a></div>
      <p id="social-status" class="social-status" role="status"></p>
