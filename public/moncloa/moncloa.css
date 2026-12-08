@@ -152,3 +152,49 @@ body:has(.masthead[data-panel]){overflow:hidden}
 .footer .seal{width:min(43vw,455px)}
 @media(max-width:720px){.footer .seal{width:min(38vw,240px)}}
 @media(max-width:450px){.footer-inner{display:grid;grid-template-columns:minmax(0,1fr)}.footer .seal{width:min(69vw,275px);justify-self:center}}
+
+/* Baraja del Ejecutivo: dos caras en el mismo plano de la pila. */
+.stage:focus-visible{outline:2px solid #ffdc9b;outline-offset:7px;border-radius:26px}
+.card{overflow:visible;background:transparent;box-shadow:none}
+.card-axis{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .47s cubic-bezier(.28,.65,.25,1)}
+.card[data-reversed] .card-axis{transform:rotateY(180deg)}
+.card-face,.card-back{position:absolute;inset:0;border-radius:24px;overflow:hidden;backface-visibility:hidden;border:1px solid #fbfaf6b3}
+.card-face{padding:4px;background:#d6d9d4}
+.card-face>img{border-radius:19px}
+.card-label{inset:auto 10px 10px;padding:12px 14px;background:#101b28ed;color:#fff;border:1px solid #ffffff3d}
+.card-kicker{display:block;color:#ffdc9b;text-transform:uppercase;letter-spacing:.11em;font-size:.57rem;font-weight:800;margin-bottom:5px}
+.card-kicker:empty{display:none}
+.card-back{transform:rotateY(180deg);align-content:center;justify-items:start;gap:12px;padding:clamp(16px,3vw,26px);background:radial-gradient(ellipse at 90% 6%,#fff7decf,transparent 58%),linear-gradient(145deg,#f3e7d2,#c7d6da)}
+.card-back img{width:46px;height:34px;object-fit:contain}
+.card-back h3{font-size:clamp(1.75rem,4vw,2.4rem)}
+.card-back a{display:inline-flex;align-items:center;min-height:44px;font-size:.85rem;font-weight:720}
+.deck-hint{margin-top:5px;color:#cbd9de;font-size:.72rem}
+.roster-tools{display:grid;grid-template-columns:1fr auto;align-items:end;gap:5px 16px;margin-top:18px;max-width:510px}
+.roster-tools label{grid-column:1/-1;font-weight:700;font-size:.88rem}
+.roster-tools input{width:100%;min-width:0;min-height:44px;border-radius:12px;background:#0c1721;color:white;border:1px solid #ffffff66;padding:6px 12px;font:inherit}
+.roster-tools input::placeholder{color:#c3d0db}
+.roster-tools p{align-self:center;font-size:.78rem;color:#cbd9de}
+.executive li button{border:0;background:transparent;color:#ffdc9b;padding:0;min-height:38px;text-decoration:underline;font-size:.78rem}
+
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.social-preview{display:grid;gap:12px;min-width:0;padding:clamp(12px,2.5vw,24px);background:#eeeae2;border:1px solid #ded7ca;border-radius:22px}
+.social-preview-head{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.66rem;font-weight:750;letter-spacing:.13em;text-transform:uppercase}
+.social-preview-head strong{border-radius:999px;background:#fff;padding:3px 9px;letter-spacing:.07em}
+.social-art{position:relative;isolation:isolate;width:100%;justify-self:center;overflow:hidden;border-radius:12px;container-type:inline-size}
+.social-art[data-format=x]{background:linear-gradient(90deg,#0c1928fa 12%,#0d1d2cdb 47%,#14243844),url('./assets/prensa.webp') center 40%/cover}
+.social-art[data-format=ig]{width:min(100%,345px);background:linear-gradient(0deg,#351c2b 4%,#552d3ec9 52%,#291d388a),url('./assets/hero.webp') 46% center/cover}
+.social-art[data-format=video]{width:min(100%,255px);background:linear-gradient(155deg,#12293de3,#233b57af 56%,#13223cfa),url('./assets/hero.webp') 63% center/cover}
+.social-art::after{content:'';position:absolute;inset:7%;border:1px solid #ffffff45;z-index:-1;pointer-events:none}
+.social-art[data-format=video]::after{inset:9% 9% 15%}
+.social-art,.social-art[data-format=ig],.social-art[data-format=video]{padding:7.5%}
+.social-art[data-format=video]{padding:0}
+.social-art[data-format=video]>*{margin-inline:12%}
+.social-art[data-format=video] .social-mark{margin-top:20%}
+.social-art[data-format=video] small{margin-bottom:30%}
+.social-art>div:nth-child(2){font:inherit;letter-spacing:normal}
+#social-art-text{font:clamp(1.35rem,9cqw,4rem)/1.01 var(--serif);letter-spacing:-.04em}
+#social-art-kicker,.social-art small{display:block;text-transform:uppercase;letter-spacing:.13em;font-weight:740;font-size:clamp(.49rem,2.3cqw,.72rem)}
+#social-art-kicker{margin-bottom:5px;color:#ffe4a8}
+.social-mark img{width:clamp(24px,8cqw,37px);height:auto}
+.social-mark{font-size:clamp(.5rem,2.4cqw,.75rem)}
+.social-demo{display:inline-block;border:1px solid #cfc4b0;padding:5px 9px;border-radius:5px;color:#53473b;font-size:.7rem;letter-spacing:.09em;text-transform:uppercase}

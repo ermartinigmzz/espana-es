@@ -123,3 +123,14 @@ D. Comprobar escritorio y móvil (incluido ancho de 320 px), menú y
   permanece visible sin estela cuando se reduce el movimiento.
 - Archivo: docs/moncloa/README.md reúne las tres nuevas capturas, las
   referencias anteriores, los SVG y los enlaces a los vídeos.
+
+8. REVISIÓN DEL EJECUTIVO Y MAQUETAS DE REDES
+
+- Las cartas giran al mostrar la ficha; la cara oculta no recibe el foco.
+  La baraja se puede manejar con flechas, Inicio y Fin, y el directorio
+  permite filtrar por nombre o cargo y saltar a una carta concreta.
+- Redes: plantillas diferenciadas para X, Instagram y vídeo vertical.
+  Cada vista previa muestra la proporción real y la versión de vídeo
+  reserva espacio para los controles de la aplicación.
+- docs/moncloa/barra-movil.md describe la barra móvil tal como funciona
+  en esta versión y cómo revisarla en pantallas pequeñas.

@@ -34,3 +34,12 @@ depende de los permisos de la cuenta que los subió.
 | [36481.mp4](https://chatgpt.com/library?file_id=libfile_4556827d1a7081918672e1ce3ecb32f3&account_id=personal) | Cartas del Ejecutivo | `f37385b218b07a463411bf28d8cb863cf271457e5aebd6ae75fbb298db6e6f49` |
 | [36482.mp4](https://chatgpt.com/library?file_id=libfile_7ec435eecf94819194e95237362f6b8a&account_id=personal) | Cartas del Ejecutivo | `c849c55f0b08cae0b847eb6241fe4f020b976869bd1d1abd3937c9f09686c6d4` |
 | [Google, ejemplo.mp4](https://chatgpt.com/library?file_id=libfile_580ba081ed6c8191ad7b360a6e9a00df&account_id=personal) | Movimiento y degradado del pie | `ed0b32f89531110c3e4c45a18397ae430fdc43b7f83127d350a91f6ed28a0464` |
+
+## Uso y revisión
+
+- [Barra móvil: comportamiento y comprobaciones](barra-movil.md).
+- El directorio del Ejecutivo permite filtrar por nombre o cargo y abrir
+  directamente la carta de la persona seleccionada. La baraja admite
+  flechas, Inicio y Fin cuando recibe el foco.
+- Las maquetas de redes usan sus proporciones de destino: X (16:9),
+  Instagram (4:5) y vídeo vertical (9:16).

@@ -139,47 +139,88 @@ const card = (member, slot) => {
  article.style.setProperty('--slot', slot);
  if (slot) article.setAttribute('aria-hidden', 'true');
  else article.dataset.front = '';
- if (!slot && reversed) {
+ const axis = el('div', '', 'card-axis');
+ const face = el('div', '', 'card-face');
+ const initials = member.name.split(' ').slice(0, 2).map(word => word[0]).join('');
+ const photo = el('img'); photo.src = member.photo; photo.alt = ''; photo.decoding = 'async';
+ photo.addEventListener('error', () => photo.remove(), {once:true});
+ const label = el('div', '', 'card-label');
+ label.append(el('span',slot ? '' : 'Gobierno en funciones','card-kicker'),el('strong', member.name),el('small', member.role));
+ face.append(el('div', initials, 'initials'), photo, label);
+ axis.append(face);
+ if (!slot) {
   const panel = el('div', '', 'card-back');
-  const link = el('a', 'Ficha en La Moncloa ↗'); link.href = member.bio;
-  panel.append(el('span', 'XV Legislatura', 'eyebrow'), el('h3', member.name), el('p', member.role), link);
-  article.append(panel);
- } else {
-  const initials = member.name.split(' ').slice(0, 2).map(word => word[0]).join('');
-  const photo = el('img'); photo.src = member.photo; photo.alt = ''; photo.decoding = 'async';
-  photo.addEventListener('error', () => photo.remove(), {once:true});
-  const label = el('div', '', 'card-label');
-  label.append(el('strong', member.name), el('small', member.role));
-  article.append(el('div', initials, 'initials'), photo, label);
+  const mark = el('img'); mark.src = './assets/moncloa.svg'; mark.alt = '';
+  const link = el('a', 'Consultar ficha oficial'); link.href = member.bio;
+  panel.append(mark, el('span', 'XV Legislatura', 'eyebrow'), el('h3', member.name), el('p', member.role), link);
+  axis.append(panel);
  }
+ article.append(axis);
  return article;
 };
 const roster = $('#roster');
-for (const member of gabinete) {
+const rosterSearch = $('#roster-search');
+const rosterEntries = gabinete.map((member, index) => {
  const item = el('li');
  const link = el('a', member.name); link.href = member.bio;
- item.append(link, el('small', member.role)); roster.append(item);
+ const show = el('button', 'Ver carta'); show.type = 'button';
+ show.setAttribute('aria-label','Ver carta de '+member.name);
+ show.addEventListener('click', () => {
+  selectCard(index);
+  stage.focus({preventScroll:true});
+  stage.scrollIntoView({block:'center',behavior:reduced.matches?'auto':'smooth'});
+ });
+ item.append(link, el('small', member.role), show); roster.append(item);
+ return {item, text:normalize(member.name+' '+member.role)};
+});
+$('.roster-tools').hidden = false;
+function filterRoster() {
+ const words = normalize(rosterSearch.value.trim()).split(/\s+/).filter(Boolean);
+ let count = 0;
+ for (const {item,text} of rosterEntries) {
+  item.hidden = !words.every(word => text.includes(word));
+  if(!item.hidden) count++;
+ }
+ $('#roster-status').textContent = count===1 ? '1 integrante' : count+' integrantes';
 }
-const renderDeck = () => {
- const member = gabinete[current];
- stage.replaceChildren(...[0, 1, 2].map(slot => card(gabinete[(current + slot) % gabinete.length], slot)));
+rosterSearch.addEventListener('input',filterRoster);
+filterRoster();
+
+function syncFlip() {
+ const front = $('[data-front]', stage);
+ front.toggleAttribute('data-reversed', reversed);
+ $('.card-face', front).inert = reversed;
+ $('.card-back', front).inert = !reversed;
  flip.setAttribute('aria-pressed', String(reversed));
  flip.textContent = reversed ? 'Ver retrato' : 'Girar carta';
+}
+function renderDeck() {
+ const member = gabinete[current];
+ stage.replaceChildren(...[0, 1, 2].map(slot => card(gabinete[(current + slot) % gabinete.length], slot)));
+ syncFlip();
  $('#deck-status').textContent = (current + 1) + ' / ' + gabinete.length + ' · ' + member.name;
-};
-function step(delta) {
- const before = $('[data-front]', stage);
- current = (current + delta + gabinete.length) % gabinete.length;
+}
+function selectCard(index, direction = 0) {
+ current = (index + gabinete.length) % gabinete.length;
  reversed = false;
+ if (stage.contains(document.activeElement) && document.activeElement!==stage) stage.focus({preventScroll:true});
  renderDeck();
- if (!reduced.matches && before && typeof before.animate === 'function') {
-  const front = $('[data-front]', stage);
-  front.animate([{transform:'translate3d(11px,-8px,-38px) rotate(3deg)'},{transform:'none'}],{duration:420,easing:'cubic-bezier(.22,1,.36,1)'});
+ if (!reduced.matches && direction) {
+  const front = $('.card-axis', $('[data-front]', stage));
+  front.animate([{translate:direction*17+'px -9px',opacity:.72},{translate:'0 0',opacity:1}],{duration:350,easing:'cubic-bezier(.22,1,.36,1)'});
  }
 }
+function step(delta) { selectCard(current+delta,delta); }
+stage.addEventListener('keydown', event => {
+ if(event.target!==stage || !['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+ event.preventDefault();
+ if(event.key==='Home') selectCard(0);
+ else if(event.key==='End') selectCard(gabinete.length-1);
+ else step(event.key==='ArrowLeft'?-1:1);
+});
 $('#prev').addEventListener('click', () => step(-1));
 $('#next').addEventListener('click', () => step(1));
-flip.addEventListener('click', () => { reversed = !reversed; renderDeck(); });
+flip.addEventListener('click', () => { reversed = !reversed; syncFlip(); });
 stage.addEventListener('pointerdown', event => {
  const front = event.target.closest('[data-front]');
  if (!front || event.target.closest('a') || event.button !== 0 || !event.isPrimary) return;
@@ -205,6 +246,7 @@ function endCard(event) {
 }
 stage.addEventListener('pointerup', endCard);
 stage.addEventListener('pointercancel', endCard);
+stage.addEventListener('lostpointercapture', endCard);
 renderDeck();
 
 const events = {
@@ -285,17 +327,27 @@ $('#agenda-mode').addEventListener('click', () => { showMonth = !showMonth; rend
 renderAgenda();
 
 const formats = {
- x:['Comunicados para X','Una cabecera y una plantilla de comunicado con una lectura clara en el timeline.','avatar, cabecera y tarjeta de comunicado','Consejo\nde Ministros','Comunicado · 16:9'],
- ig:['Carruseles para Instagram','Una portada fuerte, seguida de fichas que resumen las medidas en lenguaje claro.','avatar, portada de carrusel y plantilla de fichas','La semana\nen Moncloa','Carrusel · 4:5'],
- video:['Portadas de vídeo vertical','Titulares y subtítulos dentro de la zona segura del vídeo, con una cabecera que identifica la pieza.','portada, rótulo y cierre','Agenda\nen un minuto','Vídeo vertical · 9:16']
+ x:['Comunicados para X','Una pieza horizontal para titulares breves y anuncios del Consejo de Ministros.','avatar, cabecera y tarjeta de comunicado','Consejo\nde Ministros','Comunicado','Sala de prensa','16:9'],
+ ig:['Carruseles para Instagram','Una portada a toda altura y fichas que explican cada medida en lenguaje claro.','avatar, portada de carrusel y plantilla de fichas','La semana\nen Moncloa','01 / 04 · Desliza','Resumen semanal','4:5'],
+ video:['Portadas de vídeo vertical','El titular, los rótulos y los subtítulos se mantienen alejados de los controles de la aplicación.','portada, rótulo y cierre','Agenda\nen un minuto','Edición 01','Agenda de Gobierno','9:16']
 };
-for (const button of document.querySelectorAll('[data-social]')) button.addEventListener('click', () => {
+const socialButtons = [...document.querySelectorAll('[data-social]')];
+const socialArt = $('.social-art');
+for (const button of socialButtons) button.addEventListener('click', () => {
  const key = button.dataset.social;
- const [name, description, pieces, title, label] = formats[key];
- for (const item of document.querySelectorAll('[data-social]')) item.setAttribute('aria-pressed',String(item===button));
- $('.social-art').dataset.format = key;
+ if(socialArt.dataset.format===key) return;
+ const [name, description, pieces, title, label, kicker, ratio] = formats[key];
+ for (const item of socialButtons) item.setAttribute('aria-pressed',String(item===button));
+ socialArt.dataset.format = key;
  $('#social-name').textContent=name; $('#social-description').textContent=description; $('#social-pieces').textContent=pieces;
  $('#social-art-text').replaceChildren(title.split('\n')[0],el('br'),title.split('\n')[1]); $('#social-art-label').textContent=label;
+ $('#social-art-kicker').textContent=kicker; $('#social-ratio').textContent=ratio;
+ $('#social-status').textContent=name+' · '+ratio;
+ if(!reduced.matches) {
+  const copy = $('.social-art-copy',socialArt);
+  copy.getAnimations().forEach(animation => animation.cancel());
+  copy.animate([{opacity:0,translate:'0 8px'},{opacity:1,translate:'0 0'}],{duration:260,easing:'ease-out'});
+ }
 });
 
 const mobile = $('.mobile'), mobileLinks = [...mobile.querySelectorAll('a')], desktopLinks = [...mastLinks.querySelectorAll('a')];

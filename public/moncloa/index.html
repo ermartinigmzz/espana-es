@@ -69,9 +69,9 @@
  </div></section>
  <section id="ejecutivo" class="executive chapter"><div class="wrap executive-layout">
   <div class="section-head"><p class="eyebrow">02 / XV Legislatura</p><h2>El Ejecutivo</h2><p>Conoce a los integrantes del Gobierno en funciones. Desliza una carta para pasar a la siguiente o gírala para consultar el cargo y la ficha oficial.</p><a class="pill glass" href="#directorio">Ver el equipo completo ↓</a><p class="source">Composición comprobada el 8 de diciembre de 2026. <a href="https://www.lamoncloa.gob.es/gobierno/composiciondelgobierno/Paginas/index.aspx">Fuente oficial ↗</a></p></div>
-  <div class="deck" aria-label="Cartas del Ejecutivo"><div class="stage" id="stage"></div>
-  <div class="deck-controls"><button type="button" class="glass" id="prev" aria-label="Carta anterior">←</button><button type="button" class="glass" id="flip" aria-pressed="false">Girar carta</button><button type="button" class="glass" id="next" aria-label="Carta siguiente">→</button></div><p id="deck-status" class="deck-count" aria-live="polite"></p></div>
-  <details id="directorio"><summary>Directorio del Ejecutivo</summary><ul id="roster"></ul><noscript><a href="https://www.lamoncloa.gob.es/gobierno/composiciondelgobierno/Paginas/index.aspx">Consultar el directorio oficial</a></noscript></details>
+  <div class="deck" aria-label="Cartas del Ejecutivo"><div class="stage" id="stage" tabindex="0" role="group" aria-label="Baraja del Ejecutivo" aria-describedby="deck-hint"></div>
+  <div class="deck-controls"><button type="button" class="glass" id="prev" aria-label="Carta anterior">←</button><button type="button" class="glass" id="flip" aria-pressed="false">Girar carta</button><button type="button" class="glass" id="next" aria-label="Carta siguiente">→</button></div><p id="deck-status" class="deck-count" aria-live="polite"></p><p id="deck-hint" class="deck-hint">Desliza la carta o usa las flechas del teclado.</p></div>
+  <details id="directorio"><summary>Directorio del Ejecutivo</summary><div class="roster-tools" hidden><label for="roster-search">Encontrar a alguien</label><input id="roster-search" type="search" placeholder="Nombre o cargo" autocomplete="off"><p id="roster-status" role="status"></p></div><ul id="roster"></ul><noscript><a href="https://www.lamoncloa.gob.es/gobierno/composiciondelgobierno/Paginas/index.aspx">Consultar el directorio oficial</a></noscript></details>
  </div></section>
  <section id="agenda" class="agenda chapter"><div class="wrap">
  <div class="section-head"><p class="eyebrow">03 / Cuaderno de Moncloa</p><h2>En la agenda<span>.</span></h2><p>Una selección de actos de diciembre de 2026. Cada ficha enlaza a la agenda oficial de ese día.</p></div>
@@ -89,8 +89,16 @@
  <section id="redes" class="social wrap chapter"><div class="section-head"><p class="eyebrow">04 / Identidad digital</p><h2>Moncloa en redes</h2><p>La misma identidad, adaptada a cada pantalla. Estas piezas son maquetas de la propuesta.</p></div>
  <div class="social-tabs" aria-label="Formatos de redes"><button class="pill" data-social="x" aria-pressed="true">X</button><button class="pill" data-social="ig" aria-pressed="false">Instagram</button><button class="pill" data-social="video" aria-pressed="false">Vídeo vertical</button></div>
  <div class="social-stage" id="social-stage">
-  <div class="social-art" aria-hidden="true"><div class="social-mark"><img src="./assets/moncloa.svg" width="56" height="43" alt=""> <span>LA MONCLOA</span></div><div id="social-art-text">Consejo<br>de Ministros</div><small id="social-art-label">COMUNICADO · FORMATO 16:9</small></div>
-  <div class="social-info"><p class="eyebrow">Sistema de publicación</p><h3 id="social-name">Comunicados para X</h3><p id="social-description">Una cabecera y una plantilla de comunicado con una lectura clara en el timeline.</p><p><strong>Piezas:</strong> <span id="social-pieces">avatar, cabecera y tarjeta de comunicado</span>.</p></div>
+  <div class="social-preview">
+   <div class="social-preview-head"><span>Vista previa</span><strong id="social-ratio">16:9</strong></div>
+   <div class="social-art" aria-hidden="true" data-format="x">
+    <div class="social-mark"><img src="./assets/moncloa.svg" width="56" height="43" alt=""><span>LA MONCLOA</span></div>
+    <div class="social-art-copy"><span id="social-art-kicker">Sala de prensa</span><div id="social-art-text">Consejo<br>de Ministros</div></div>
+    <small id="social-art-label">Comunicado</small>
+   </div>
+  </div>
+  <div class="social-info"><p class="eyebrow">Sistema de publicación</p><h3 id="social-name">Comunicados para X</h3><p id="social-description">Una cabecera y una plantilla de comunicado con una lectura clara en el timeline.</p><p><strong>Piezas:</strong> <span id="social-pieces">avatar, cabecera y tarjeta de comunicado</span>.</p><p class="social-demo">Maqueta editorial · La Moncloa</p></div>
+  <p id="social-status" class="sr-only" role="status"></p>
  </div></section>
 </main>
 <footer class="footer" id="sobre"><div class="wrap footer-inner"><div><p class="eyebrow"><span class="flag"></span> Presidencia del Gobierno</p><h2>La Moncloa</h2><p>Propuesta independiente de España.es.</p><a href="/">Volver a España.es ↗</a><a href="https://www.lamoncloa.gob.es/Paginas/index.aspx">Visitar la web oficial ↗</a></div><div class="seal"><img id="seal-image" src="./assets/escudo.svg" width="220" height="220" loading="lazy" alt="Escudo de España"><canvas id="seal-canvas" hidden aria-hidden="true"></canvas></div></div>
