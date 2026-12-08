@@ -13,7 +13,15 @@
 </head>
 <body>
 <a class="skip" href="#contenido">Saltar al contenido</a>
-<div class="edition"><a href="/">España.es</a><span>Propuesta de rediseño no oficial</span><a href="https://www.lamoncloa.gob.es/Paginas/index.aspx">Web oficial</a><span class="edition-repeat" aria-hidden="true">España.es · Propuesta de rediseño no oficial · Presidencia del Gobierno</span></div>
+<div class="edition">
+ <div class="edition-window">
+  <div class="edition-track">
+   <div class="edition-line"><a href="/">España.es</a><span>Propuesta de rediseño no oficial</span><a href="https://www.lamoncloa.gob.es/Paginas/index.aspx">Web oficial</a><span class="edition-institution">Presidencia del Gobierno</span></div>
+   <div class="edition-line" aria-hidden="true"><a href="/" tabindex="-1">España.es</a><span>Propuesta de rediseño no oficial</span><a href="https://www.lamoncloa.gob.es/Paginas/index.aspx" tabindex="-1">Web oficial</a><span class="edition-institution">Presidencia del Gobierno</span></div>
+  </div>
+ </div>
+ <button class="edition-toggle" type="button" aria-label="Pausar la franja" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path class="edition-pause" d="M6 4v8m4-8v8"/><path class="edition-play" d="m6 4 6 4-6 4Z"/></svg></button>
+</div>
 <header class="masthead">
  <div class="mast-inner">
   <div class="mast-row">
@@ -67,8 +75,15 @@
  </div></section>
  <section id="agenda" class="agenda chapter"><div class="wrap">
  <div class="section-head"><p class="eyebrow">03 / Cuaderno de Moncloa</p><h2>En la agenda<span>.</span></h2><p>Una selección de actos de diciembre de 2026. Cada ficha enlaza a la agenda oficial de ese día.</p></div>
- <div class="notebook"><div class="agenda-toolbar"><div><span class="eyebrow">Agenda · selecciones de archivo</span><h3 id="periodo"></h3></div><div class="agenda-actions" aria-label="Controles del calendario"><button type="button" id="agenda-prev" aria-label="Periodo anterior">←</button><button type="button" id="agenda-next" aria-label="Periodo siguiente">→</button><button type="button" id="agenda-mode" aria-pressed="false">Ver mes</button></div></div>
- <div id="calendar" class="calendar" aria-label="Elegir fecha"></div><div class="day-sheet"><h4 id="day-title" aria-live="polite"></h4><div id="events" class="events"></div></div></div>
+ <div class="notebook">
+  <div class="notebook-binding" aria-hidden="true"></div>
+  <div class="agenda-toolbar"><div><p class="eyebrow">Cuaderno de Moncloa · Archivo</p><h3 id="periodo"></h3><p id="agenda-range"></p></div><div class="agenda-actions" aria-label="Controles del calendario"><button type="button" id="agenda-prev" aria-label="Periodo anterior">←</button><button type="button" id="agenda-next" aria-label="Periodo siguiente">→</button><button type="button" id="agenda-mode" aria-pressed="false">Ver mes</button></div></div>
+  <div id="calendar" class="calendar" aria-label="Elegir fecha"></div>
+  <div class="day-sheet">
+   <div class="day-margin"><div class="agenda-stamp" aria-hidden="true"><img src="./assets/moncloa.svg" alt="" width="31" height="23"><span>La Moncloa</span></div><p class="day-note" aria-hidden="true">Apuntes del día</p></div>
+   <div class="day-content"><div class="day-heading"><h4 id="day-title" aria-live="polite"></h4><span id="event-count" aria-hidden="true"></span></div><div id="events" class="events"></div></div>
+  </div>
+ </div>
  <a class="agenda-source" href="https://www.lamoncloa.gob.es/gobierno/agenda/Paginas/index.aspx">Consultar la agenda oficial actual ↗</a>
  </div></section>
  <section id="redes" class="social wrap chapter"><div class="section-head"><p class="eyebrow">04 / Identidad digital</p><h2>Moncloa en redes</h2><p>La misma identidad, adaptada a cada pantalla. Estas piezas son maquetas de la propuesta.</p></div>

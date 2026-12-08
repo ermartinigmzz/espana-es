@@ -9,6 +9,20 @@ const el = (tag, text, cls) => {
 };
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
+const edition = $('.edition'), editionToggle = $('.edition-toggle');
+const syncEdition = () => {
+ editionToggle.hidden = reduced.matches;
+ edition.classList.toggle('is-running', !reduced.matches && editionToggle.dataset.paused !== 'true');
+};
+editionToggle.addEventListener('click', () => {
+ const paused = editionToggle.dataset.paused !== 'true';
+ editionToggle.dataset.paused = String(paused);
+ editionToggle.setAttribute('aria-label', paused ? 'Reanudar la franja' : 'Pausar la franja');
+ syncEdition();
+});
+reduced.addEventListener('change', syncEdition);
+syncEdition();
+
 const masthead = $('.masthead');
 const mastLinks = $('#mast-links');
 const moreLinks = $('.mast-more');
@@ -213,19 +227,21 @@ const events = {
 };
 const icons = {Consejo:'▣',Congreso:'✦',Viaje:'↗',Encuentro:'✎',Acto:'★',Cultura:'♫',Reunión:'●'};
 const fmt = new Intl.DateTimeFormat('es-ES',{dateStyle:'full',timeZone:'UTC'});
+const rangeFmt = new Intl.DateTimeFormat('es-ES',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
 const monthFmt = new Intl.DateTimeFormat('es-ES',{month:'long',year:'numeric',timeZone:'UTC'});
 const makeDate = (y,m,d) => new Date(Date.UTC(y,m,d));
 const shift = (date,days) => makeDate(date.getUTCFullYear(),date.getUTCMonth(),date.getUTCDate()+days);
 const monday = date => shift(date,-((date.getUTCDay()+6)%7));
 const iso = date => date.toISOString().slice(0,10);
 let selected = makeDate(2026,11,1), showMonth = false;
-const renderAgenda = () => {
+const renderAgenda = (animate = false) => {
  const calendar = $('#calendar');
  const first = makeDate(selected.getUTCFullYear(), selected.getUTCMonth(), 1);
  const following = makeDate(selected.getUTCFullYear(), selected.getUTCMonth()+1, 1);
  const start = showMonth ? monday(first) : monday(selected);
  const stop = showMonth ? Math.ceil((following - start) / 86400000 / 7) * 7 : 7;
- $('#periodo').textContent = showMonth ? monthFmt.format(selected) : 'Semana del ' + start.getUTCDate() + ' · ' + monthFmt.format(shift(start,3));
+ $('#periodo').textContent = showMonth ? monthFmt.format(selected) : 'Vista semanal';
+ $('#agenda-range').textContent = showMonth ? 'Selecciona un día para abrir sus apuntes.' : rangeFmt.formatRange(start,shift(start,6));
  $('#agenda-mode').textContent = showMonth ? 'Ver semana' : 'Ver mes';
  $('#agenda-mode').setAttribute('aria-pressed', String(showMonth));
  calendar.replaceChildren(...['Lu','Ma','Mi','Ju','Vi','Sá','Do'].map(day => el('span',day)));
@@ -237,28 +253,35 @@ const renderAgenda = () => {
   cell.setAttribute('aria-label', fmt.format(date) + (events[key] ? ', con actos' : ''));
   cell.setAttribute('aria-pressed', String(key === iso(selected)));
   if (events[key]) cell.dataset.event = '';
-  cell.addEventListener('click', () => { selected = date; renderAgenda(); $('[aria-pressed=true]',calendar)?.focus(); });
+  cell.addEventListener('click', () => { selected = date; renderAgenda(true); $('[aria-pressed=true]',calendar)?.focus(); });
   calendar.append(cell);
  }
  $('#day-title').textContent = fmt.format(selected);
  const list = $('#events'); list.replaceChildren();
  const key = iso(selected);
- for (const [time,type,title,who,where] of events[key] || []) {
+ const dayEvents = events[key] || [];
+ $('#event-count').textContent = dayEvents.length === 1 ? '1 acto' : dayEvents.length + ' actos';
+ for (const [time,type,title,who,where] of dayEvents) {
   const article = el('article','','event');
   const sticker = el('span', '', 'sticker'); const badge = el('img'); badge.alt=''; badge.src='./assets/moncloa.svg';
   sticker.append(badge, document.createTextNode((icons[type] || '•') + ' ' + type));
   const link = el('a','Fuente oficial ↗'); link.href='https://www.lamoncloa.gob.es/gobierno/agenda/Paginas/agenda.aspx?d='+key.replaceAll('-','');
-  article.append(sticker, el('h5', title), el('p', time + ' · ' + who), el('p', where), link); list.append(article);
+  const hour = el('time',time,'event-time'); hour.dateTime = time;
+  const top = el('div','','event-top'); top.append(sticker,hour);
+  article.append(top, el('h5', title), el('p', who), el('p', where,'event-place'), link); list.append(article);
  }
- if (!list.childElementCount) list.append(el('p','No hay actos de la selección para este día.'));
+ if (!list.childElementCount) list.append(el('p','No hay actos de la selección para este día.','event-empty'));
+ if (animate && !reduced.matches) {
+  [...list.children].forEach((item,index) => item.animate([{opacity:0,translate:'0 8px'},{opacity:1,translate:'0 0'}],{duration:270,delay:index*35,easing:'ease-out',fill:'backwards'}));
+ }
 };
 function changePeriod(delta) {
  selected = showMonth ? makeDate(selected.getUTCFullYear(),selected.getUTCMonth()+delta,1) : shift(selected,7*delta);
- renderAgenda();
+ renderAgenda(true);
 }
 $('#agenda-prev').addEventListener('click', () => changePeriod(-1));
 $('#agenda-next').addEventListener('click', () => changePeriod(1));
-$('#agenda-mode').addEventListener('click', () => { showMonth = !showMonth; renderAgenda(); });
+$('#agenda-mode').addEventListener('click', () => { showMonth = !showMonth; renderAgenda(true); });
 renderAgenda();
 
 const formats = {
@@ -335,61 +358,83 @@ syncScroll();
 
 const seal = $('.seal'), svg = $('#seal-image'), canvas = $('#seal-canvas'), ctx = canvas.getContext('2d');
 const RAMP = ' .:-=+*#%@';
-let cells = [], frame = 0, last = 0, size = 0;
+const dots = document.createElement('canvas'), dotCtx = dots.getContext('2d');
+const warmed = new Set();
+let cells = [], frame = 0, last = 0, size = 0, spacing = 0;
 function draw(time=0) {
  frame = 0;
  const dt = last ? Math.min(.09,(time-last)/1000) : .016; last=time;
  ctx.clearRect(0,0,size,size);
- ctx.font = '12px ui-monospace, monospace'; ctx.textAlign='center'; ctx.textBaseline='middle';
- let live=false;
- for (const cell of cells) {
+ ctx.drawImage(dots,0,0,size,size);
+ ctx.font = Math.max(4, spacing*1.25) + 'px ui-monospace, monospace';
+ ctx.textAlign='center'; ctx.textBaseline='middle';
+ for (const cell of warmed) {
   cell.heat *= Math.exp(-dt*3/1.05);
-  ctx.fillStyle=cell.color;
-  if (cell.heat < .04) { ctx.beginPath(); ctx.arc(cell.x,cell.y,cell.radius,0,Math.PI*2); ctx.fill(); }
-  else {live=true;ctx.fillStyle='#fff1cc';ctx.fillText(RAMP[Math.max(1,Math.round(cell.heat*9))],cell.x,cell.y);}
+  if (cell.heat < .04) { warmed.delete(cell); continue; }
+  ctx.clearRect(cell.x-spacing/2,cell.y-spacing/2,spacing,spacing);
+  ctx.fillStyle='#ffedc8';
+  ctx.fillText(RAMP[Math.max(1,Math.round(cell.heat*9))],cell.x,cell.y);
  }
- if (live) frame=requestAnimationFrame(draw);
+ if (warmed.size) frame=requestAnimationFrame(draw);
  else last=0;
 }
 function prepareSeal() {
- if (!ctx || !svg.naturalWidth || reduced.matches) {
-  if (frame) cancelAnimationFrame(frame);
-  frame=0; last=0; canvas.hidden=true; seal.classList.remove('live'); return;
- }
+ if (!ctx || !dotCtx || !svg.naturalWidth) return;
  if (frame) cancelAnimationFrame(frame);
- frame=0; last=0;
+ frame=0; last=0; warmed.clear();
  size = Math.round(seal.clientWidth);
  if (!size) return;
- const ratio=Math.min(2,devicePixelRatio||1);
- canvas.width=size*ratio; canvas.height=size*ratio; ctx.setTransform(ratio,0,0,ratio,0,0);
- const stamp=document.createElement('canvas'); const n=Math.max(24,Math.round(size/5.6)); stamp.width=stamp.height=n;
+ const ratio=Math.min(3,devicePixelRatio||1);
+ canvas.width=dots.width=Math.round(size*ratio);
+ canvas.height=dots.height=Math.round(size*ratio);
+ ctx.setTransform(canvas.width/size,0,0,canvas.height/size,0,0);
+ dotCtx.setTransform(dots.width/size,0,0,dots.height/size,0,0);
+ // Oversample the original linework before deciding the strength of each dot.
+ const stamp=document.createElement('canvas'), n=Math.max(70,Math.round(size/3.6)), oversample=3;
+ spacing=size/n;
+ stamp.width=stamp.height=n*oversample;
  const sample=stamp.getContext('2d',{willReadFrequently:true});
- const factor=(n*.81)/Math.max(svg.naturalWidth,svg.naturalHeight);
+ const factor=(stamp.width*.94)/Math.max(svg.naturalWidth,svg.naturalHeight);
  const w=svg.naturalWidth*factor,h=svg.naturalHeight*factor;
- sample.drawImage(svg,(n-w)/2,(n-h)/2,w,h);
- const rgba=sample.getImageData(0,0,n,n).data;
+ sample.drawImage(svg,(stamp.width-w)/2,(stamp.height-h)/2,w,h);
+ const rgba=sample.getImageData(0,0,stamp.width,stamp.height).data;
  cells=[];
  for(let y=0;y<n;y++) for(let x=0;x<n;x++){
-  const i=(y*n+x)*4;
-  if(rgba[i+3]<45) continue;
-  const tint=[0,1,2].map(k=>Math.round(rgba[i+k]*.66+87));
-  cells.push({x:(x+.5)*size/n,y:(y+.5)*size/n,radius:Math.min(1.7,.73+rgba[i+3]/255),color:'rgb('+tint.join(',')+')',heat:0});
+  let coverage=0, light=0;
+  for(let dy=0;dy<oversample;dy++) for(let dx=0;dx<oversample;dx++){
+   const i=((y*oversample+dy)*stamp.width+x*oversample+dx)*4;
+   const alpha=rgba[i+3]/255;
+   coverage+=alpha;
+   light+=alpha*(rgba[i]*.21+rgba[i+1]*.72+rgba[i+2]*.07)/255;
+  }
+  if(coverage<.9) continue;
+  const tone=light/coverage;
+  const opacity=coverage/(oversample*oversample);
+  const cell={x:(x+.5)*spacing,y:(y+.5)*spacing,heat:0};
+  cells.push(cell);
+  dotCtx.fillStyle='rgba(232,240,255,'+((.23+.77*tone)*Math.sqrt(opacity))+')';
+  dotCtx.beginPath();
+  dotCtx.arc(cell.x,cell.y,spacing*(.21+.18*tone)*Math.sqrt(opacity),0,Math.PI*2);
+  dotCtx.fill();
  }
  if (!cells.length) return;
  canvas.hidden=false; seal.classList.add('live'); draw();
 }
-if (ctx) {
+if (ctx && dotCtx) {
  if (svg.complete) prepareSeal();
  else svg.addEventListener('load',prepareSeal,{once:true});
  new ResizeObserver(prepareSeal).observe(seal);
  reduced.addEventListener('change',prepareSeal);
  canvas.addEventListener('pointermove',event => {
   if (reduced.matches) return;
-  const rect=canvas.getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top,radius=Math.max(24,size*.18);
+  const rect=canvas.getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top,radius=Math.max(20,size*.115);
   for (const cell of cells) {
    const d=Math.hypot(cell.x-x,cell.y-y);
-   if(d<radius)cell.heat=Math.min(1,cell.heat+(1-d/radius)*.95);
+   if(d<radius) {
+    cell.heat=Math.min(1,cell.heat+(1-d/radius)*.95);
+    warmed.add(cell);
+   }
   }
-  if(!frame)frame=requestAnimationFrame(draw);
+  if(warmed.size && !frame)frame=requestAnimationFrame(draw);
  });
 }

@@ -92,8 +92,8 @@ D. Comprobar escritorio y móvil (incluido ancho de 320 px), menú y
 - La Moncloa oficial: https://www.lamoncloa.gob.es/Paginas/index.aspx
 - Composición: https://www.lamoncloa.gob.es/gobierno/composiciondelgobierno/Paginas/index.aspx
 - Capturas aportadas: image(3).webp (escritorio), image(4).webp (móvil)
-  e image(5).webp (menú abierto). No se incluyen en el repositorio;
-  las diferencias de diseño quedan descritas en este documento.
+  e image(5).webp (menú abierto). Los originales se conservan en
+  docs/moncloa/adjuntos; ver índice en docs/moncloa/README.md.
 - Referencias adicionales: https://github.com/Nutlope/hallmark
   https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
   https://github.com/oso95/scroll-world
@@ -112,3 +112,14 @@ D. Comprobar escritorio y móvil (incluido ancho de 320 px), menú y
 - Siguiente revisión: contrastar el recorte de la foto móvil y el peso de
   la marca con nuevas capturas; después revisar el acabado de las cartas,
   la agenda, las piezas de redes y el pie. Revisar también en Safari móvil.
+
+7. REVISIÓN DE LA FRANJA, EL CUADERNO Y EL ESCUDO
+
+- Franja: desplazamiento continuo con control de pausa y versión estática
+  si el sistema solicita reducir el movimiento.
+- Cuaderno: anillas, papel pautado, sello, rango de fechas y anotaciones
+  con hora separada. Los cambios de fecha animan las fichas.
+- Escudo: cuadrícula más fina con contraste por luminosidad; el dibujo
+  permanece visible sin estela cuando se reduce el movimiento.
+- Archivo: docs/moncloa/README.md reúne las tres nuevas capturas, las
+  referencias anteriores, los SVG y los enlaces a los vídeos.
