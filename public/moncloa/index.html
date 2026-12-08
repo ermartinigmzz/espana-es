@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="description" content="Una propuesta independiente de España.es para la identidad digital de La Moncloa y las redes del Gobierno de España.">
+<meta name="theme-color" content="#101921">
+<title>La Moncloa · Una propuesta de España.es</title>
+<link rel="icon" href="./assets/moncloa.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./moncloa.css">
+<script type="module" src="./moncloa.js"></script>
+<script type="module" src="./redes.js"></script>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<div class="edition">
+ <div class="edition-window">
+  <div class="edition-track">
+   <div class="edition-line"><a href="/">España.es</a><span>Propuesta de rediseño no oficial</span><a href="https://www.lamoncloa.gob.es/Paginas/index.aspx">Web oficial</a><span class="edition-institution">Presidencia del Gobierno</span></div>
+   <div class="edition-line" aria-hidden="true"><a href="/" tabindex="-1">España.es</a><span>Propuesta de rediseño no oficial</span><a href="https://www.lamoncloa.gob.es/Paginas/index.aspx" tabindex="-1">Web oficial</a><span class="edition-institution">Presidencia del Gobierno</span></div>
+  </div>
+ </div>
+ <button class="edition-toggle" type="button" aria-label="Pausar la franja" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path class="edition-pause" d="M6 4v8m4-8v8"/><path class="edition-play" d="m6 4 6 4-6 4Z"/></svg></button>
+</div>
+<header class="masthead">
+ <div class="mast-inner">
+  <div class="mast-row">
+   <button id="menu-trigger" class="mast-control" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Abrir menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="menu-bars" d="M3 8h18M3 16h18"/><path class="menu-close" d="m5 5 14 14M19 5 5 19"/></svg><span>Menú</span></button>
+   <a class="mast-brand" href="#inicio"><img src="./assets/moncloa.svg" alt="" width="58" height="43"><span>La Moncloa</span></a>
+   <button id="search-trigger" class="mast-control" type="button" aria-expanded="false" aria-controls="site-search" aria-label="Abrir buscador"><span>Buscar</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m15.6 15.6 5.3 5.3"/></svg></button>
+  </div>
+  <div class="mast-nav">
+   <nav class="mast-links" id="mast-links" aria-label="Navegación principal"><a href="#actualidad">Actualidad</a><a href="#ejecutivo">Ejecutivo</a><a href="#agenda">Agenda</a><a href="#redes">Redes</a><a href="#sobre">La propuesta</a><a href="https://www.lamoncloa.gob.es/Paginas/index.aspx">Web oficial</a></nav>
+   <button class="mast-more" type="button" aria-label="Desplazar navegación" aria-controls="mast-links" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+  </div>
+ </div>
+ <section class="mast-panel" id="site-menu" aria-label="Menú de La Moncloa" hidden>
+  <div class="menu-layout">
+   <div class="menu-categories" aria-label="Categorías">
+    <button type="button" data-menu="ejecutivo" aria-pressed="true" aria-controls="menu-links">Ejecutivo</button>
+    <button type="button" data-menu="actualidad" aria-pressed="false" aria-controls="menu-links">Actualidad</button>
+    <button type="button" data-menu="agenda" aria-pressed="false" aria-controls="menu-links">Agenda</button>
+    <button type="button" data-menu="redes" aria-pressed="false" aria-controls="menu-links">Redes</button>
+    <button type="button" data-menu="sobre" aria-pressed="false" aria-controls="menu-links">La propuesta</button>
+   </div>
+   <div class="menu-details" id="menu-details">
+    <div class="menu-links" id="menu-links"></div>
+    <div class="menu-portraits" id="menu-portraits"></div>
+   </div>
+  </div>
+ </section>
+ <section class="mast-panel" id="site-search" aria-label="Buscador de la propuesta" hidden>
+  <div class="search-layout">
+   <form id="site-search-form" role="search">
+    <label for="site-query">Buscar en La Moncloa</label>
+    <div class="search-input-row"><input id="site-query" type="search" placeholder="Ejecutivo, agenda, ministros…" autocomplete="off"><button type="submit">Ver resultados</button></div>
+   </form>
+   <div class="search-filters" role="group" aria-label="Tipo de resultado">
+    <button type="button" data-search-kind="all" aria-pressed="true">Todo</button><button type="button" data-search-kind="section" aria-pressed="false">Secciones</button><button type="button" data-search-kind="news" aria-pressed="false">Noticias</button><button type="button" data-search-kind="member" aria-pressed="false">Ejecutivo</button><button type="button" data-search-kind="agenda" aria-pressed="false">Agenda</button>
+   </div>
+   <p id="search-status" role="status"></p><ul id="search-results"></ul>
+  </div>
+ </section>
+</header>
+<main id="contenido" tabindex="-1">
+ <section id="inicio" class="hero" aria-labelledby="titular">
+  <img class="hero-image" src="./assets/hero.webp" alt="" fetchpriority="high">
+  <div class="hero-caption"><h1 id="titular">La Moncloa</h1><a href="#actualidad">Presidencia del Gobierno <span aria-hidden="true">↓</span></a></div>
+  <small class="hero-credit">Foto: Pool Moncloa / Borja Puig de la Bellacasa</small>
+ </section>
+ <nav class="wrap front-guide" aria-labelledby="front-guide-title">
+  <div class="front-guide-head"><div><p class="eyebrow">Guía de la propuesta</p><h2 id="front-guide-title">Explora La Moncloa</h2></div><p>Accede directamente a cada sección.</p></div>
+  <div class="front-guide-grid">
+   <a href="?vista=actualidad#actualidad"><span class="guide-index">01 / Sala de prensa</span><strong>Actualidad</strong><span>Noticias seleccionadas y publicaciones originales.</span><span class="guide-arrow" aria-hidden="true">→</span></a>
+   <a href="?vista=ejecutivo#ejecutivo"><span class="guide-index">02 / XV Legislatura</span><strong>El Ejecutivo</strong><span>Retratos, cargos y fichas del Gobierno en funciones.</span><span class="guide-arrow" aria-hidden="true">→</span></a>
+   <a href="?vista=agenda#agenda"><span class="guide-index">03 / Cuaderno</span><strong>Agenda</strong><span>Actos de archivo con fecha, hora y lugar.</span><span class="guide-arrow" aria-hidden="true">→</span></a>
+   <a href="?vista=redes#redes"><span class="guide-index">04 / Identidad digital</span><strong>Redes</strong><span>Crea imágenes para X, Instagram y portadas de vídeo.</span><span class="guide-arrow" aria-hidden="true">→</span></a>
+  </div>
+ </nav>
+ <nav class="wrap view-path" aria-label="Ruta de la sección" hidden><a href="./">Portada</a><span aria-hidden="true">/</span><span id="view-label" aria-current="page"></span></nav>
+ <section id="actualidad" class="news wrap chapter" aria-labelledby="actualidad-titulo">
+  <div class="press-header"><div class="section-head"><p class="eyebrow">01 / Sala de prensa</p><h2 id="actualidad-titulo">Actualidad</h2><p>Una selección de noticias de La Moncloa con enlace a sus publicaciones originales.</p></div><span class="press-edition">Selección de archivo</span></div>
+  <div class="news-grid">
+   <article class="feature"><img src="./assets/prensa.webp" alt="" loading="lazy" decoding="async"><div class="press-copy"><p class="press-meta"><span>Consejo de Ministros</span><time datetime="2026-12-01">1 dic 2026</time></p><h3><a href="https://www.lamoncloa.gob.es/consejodeministros/resumenes/Paginas/2026/011226-rueda-prensa-ministros.aspx">El Gobierno recurrirá la ley universitaria andaluza</a></h3><span class="press-action" aria-hidden="true">Leer en La Moncloa <span>→</span></span></div></article>
+   <div class="briefs"><h3 class="press-aside-title">También en la selección</h3>
+    <article><div><p class="press-meta"><span>Presidencia</span><time datetime="2026-11-16">16 nov 2026</time></p><h4><a href="https://www.lamoncloa.gob.es/presidente/actividades/Paginas/2026/161126-sanchez-encuentro-lula.aspx">España y Brasil refuerzan su relación bilateral</a></h4></div><span class="press-arrow" aria-hidden="true">→</span></article>
+    <article><div><p class="press-meta"><span>Presidencia</span><time datetime="2026-11-12">12 nov 2026</time></p><h4><a href="https://www.lamoncloa.gob.es/presidente/actividades/Paginas/2026/121126-sanchez-videollamada-sheinbaum.aspx">Conversación con México tras la Cumbre Iberoamericana</a></h4></div><span class="press-arrow" aria-hidden="true">→</span></article>
+    <a class="press-source" href="https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/Paginas/index.aspx">Ver notas de prensa oficiales <span aria-hidden="true">→</span></a>
+   </div>
+  </div>
+ </section>
+ <section id="ejecutivo" class="executive chapter"><div class="wrap executive-layout">
+  <div class="section-head"><p class="eyebrow">02 / XV Legislatura</p><h2>El Ejecutivo</h2><p>Conoce a los integrantes del Gobierno en funciones. Desliza una carta para pasar a la siguiente o gírala para consultar el cargo y la ficha oficial.</p><a class="pill glass" href="#directorio">Ver el equipo completo ↓</a><p class="source">Composición comprobada el 8 de diciembre de 2026. <a href="https://www.lamoncloa.gob.es/gobierno/composiciondelgobierno/Paginas/index.aspx">Fuente oficial ↗</a></p></div>
+  <div class="deck" aria-label="Cartas del Ejecutivo"><div class="stage" id="stage" tabindex="0" role="group" aria-label="Baraja del Ejecutivo" aria-describedby="deck-hint"></div>
+  <div class="deck-controls"><button type="button" class="glass" id="prev" aria-label="Carta anterior">←</button><button type="button" class="glass" id="flip" aria-pressed="false">Girar carta</button><button type="button" class="glass" id="next" aria-label="Carta siguiente">→</button></div><p id="deck-status" class="deck-count" aria-live="polite"></p><p id="deck-hint" class="deck-hint">Desliza la carta o usa las flechas del teclado.</p></div>
+  <details id="directorio"><summary>Directorio del Ejecutivo</summary><div class="roster-tools" hidden><label for="roster-search">Encontrar a alguien</label><input id="roster-search" type="search" placeholder="Nombre o cargo" autocomplete="off"><p id="roster-status" role="status"></p></div><ul id="roster"></ul><noscript><a href="https://www.lamoncloa.gob.es/gobierno/composiciondelgobierno/Paginas/index.aspx">Consultar el directorio oficial</a></noscript></details>
+ </div></section>
+ <section id="agenda" class="agenda chapter"><div class="wrap">
+ <div class="section-head"><p class="eyebrow">03 / Cuaderno de Moncloa</p><h2>En la agenda<span>.</span></h2><p>Una selección de actos de diciembre de 2026. Cada ficha enlaza a la agenda oficial de ese día.</p></div>
+ <div class="notebook">
+  <div class="notebook-binding" aria-hidden="true"></div>
+  <div class="agenda-toolbar"><div><p class="eyebrow">Cuaderno de Moncloa · Archivo</p><h3 id="periodo"></h3><p id="agenda-range"></p></div><div class="agenda-actions" aria-label="Controles del calendario"><button type="button" id="agenda-prev" aria-label="Periodo anterior">←</button><button type="button" id="agenda-next" aria-label="Periodo siguiente">→</button><button type="button" id="agenda-mode" aria-pressed="false">Ver mes</button></div></div>
+  <div id="calendar" class="calendar" aria-label="Elegir fecha"></div>
+  <div class="day-sheet">
+   <div class="day-margin"><div class="agenda-stamp" aria-hidden="true"><img src="./assets/moncloa.svg" alt="" width="31" height="23"><span>La Moncloa</span></div><p class="day-note" aria-hidden="true">Apuntes del día</p></div>
+   <div class="day-content"><div class="day-heading"><h4 id="day-title" aria-live="polite"></h4><span id="event-count" aria-hidden="true"></span></div><div id="events" class="events"></div></div>
+  </div>
+ </div>
+ <a class="agenda-source" href="https://www.lamoncloa.gob.es/gobierno/agenda/Paginas/index.aspx">Consultar la agenda oficial actual ↗</a>
+ </div></section>
+ <section id="redes" class="social wrap chapter" aria-labelledby="redes-titulo">
+  <div class="section-head"><p class="eyebrow">04 / Identidad digital</p><h2 id="redes-titulo">Moncloa en redes</h2><p>Crea una pieza a partir de la propuesta visual. Edita el texto y la imagen, y descarga un PNG listo para revisar o compartir.</p></div>
+  <div id="social-editor" hidden>
+   <div class="social-editor-head"><div class="social-tabs" role="group" aria-label="Formato de publicación">
+    <button type="button" data-social="x" aria-pressed="true"><span>X</span><small>Horizontal</small></button>
+    <button type="button" data-social="ig" aria-pressed="false"><span>Instagram</span><small>Vertical 4:5</small></button>
+    <button type="button" data-social="video" aria-pressed="false"><span>Portada de vídeo</span><small>Vertical 9:16</small></button>
+   </div><span class="social-demo">Propuesta no oficial</span></div>
+   <div class="social-stage" id="social-stage">
+    <figure class="social-preview" id="social-preview" tabindex="-1">
+     <figcaption class="social-preview-head"><span>Vista previa</span><span class="social-preview-size"><strong id="social-ratio">16:9</strong><span id="social-size">1600 × 900 px</span></span></figcaption>
+     <div class="social-art" data-format="x"><canvas id="social-canvas" width="1600" height="900" role="img" aria-label="Vista previa de la pieza"></canvas><div class="social-safe" aria-hidden="true" hidden></div></div>
+     <p id="social-warning" role="status" hidden></p><label class="safe-toggle"><input type="checkbox" id="social-guide"> Mostrar márgenes de seguridad</label><a class="social-jump" href="#social-fields">Ir a editar la pieza</a>
+    </figure>
+    <form class="social-controls" id="social-fields" aria-label="Editar la pieza" tabindex="-1">
+     <div class="social-control-head"><h3>Editar pieza</h3><button type="button" id="social-undo" disabled>Deshacer</button></div>
+     <div class="source-picker">
+      <label for="social-source">Reutilizar textos</label>
+      <div class="editor-pair editor-image"><select id="social-source"><option value="">Elige una noticia, acto o borrador</option></select><button type="button" id="social-apply" disabled>Aplicar</button></div>
+      <p id="social-summary" aria-live="polite"></p>
+     </div>
+     <label for="social-kicker">Antetítulo</label><input id="social-kicker" maxlength="45" autocomplete="off">
+     <label for="social-title">Titular</label><textarea id="social-title" rows="2" maxlength="100"></textarea>
+     <label for="social-detail">Texto de apoyo <span>(opcional)</span></label><textarea id="social-detail" rows="2" maxlength="150"></textarea>
+     <label for="social-edition">Pie de la pieza <span>(opcional)</span></label><input id="social-edition" maxlength="45" autocomplete="off">
+     <div class="editor-pair">
+      <div><label for="social-layout">Diseño</label><select id="social-layout"><option value="photo">Portada fotográfica</option><option value="split">Ficha editorial</option><option value="type">Comunicado</option></select></div>
+      <div><label for="social-palette">Color</label><select id="social-palette"><option value="navy">Azul noche</option><option value="wine">Granate</option><option value="green">Verde pizarra</option></select></div>
+     </div>
+     <label for="social-image">Imagen de fondo</label>
+     <div class="editor-pair editor-image">
+      <select id="social-image"><option value="building">Edificio de La Moncloa</option><option value="press">Sala de prensa</option><option value="none">Sin imagen</option><option value="custom" hidden>Mi imagen</option></select>
+      <label class="social-upload" for="social-file">Subir imagen</label><input class="sr-only" type="file" id="social-file" accept="image/jpeg,image/png,image/webp">
+     </div>
+     <div class="editor-pair" id="social-position">
+      <div><label for="social-x">Encuadre horizontal</label><input type="range" id="social-x" min="0" max="100" step="1"></div>
+      <div><label for="social-y">Encuadre vertical</label><input type="range" id="social-y" min="0" max="100" step="1"></div>
+     </div>
+     <div id="social-zoom-row"><label for="social-zoom">Ampliación de la foto <output id="zoom-value" for="social-zoom">100 %</output></label><input type="range" min="100" max="250" step="1" value="100" id="social-zoom"></div>
+     <p class="social-note">Los textos y ajustes se guardan en este navegador. Las imágenes propias solo permanecen mientras la página está abierta y no se suben a ningún servidor.</p>
+     <div class="editor-actions"><button type="button" id="social-download">Descargar PNG</button><button type="button" id="social-reset">Restaurar plantilla</button><a class="social-jump" href="#social-preview">Ver vista previa</a></div>
+     <p id="social-status" class="social-status" role="status"></p>
+    </form>
+   </div>
+  </div>
+  <noscript><p>Activa JavaScript para editar y descargar las plantillas.</p></noscript>
+ </section>
+</main>
+<footer class="footer" id="sobre"><div class="wrap footer-inner"><div><p class="eyebrow"><span class="flag"></span> Presidencia del Gobierno</p><h2>La Moncloa</h2><p>Propuesta independiente de España.es.</p><a href="/">Volver a España.es</a><a href="https://www.lamoncloa.gob.es/Paginas/index.aspx">Visitar la web oficial</a></div><div class="seal"><img id="seal-image" src="./assets/escudo.svg" width="220" height="220" loading="lazy" alt="Escudo de España"><canvas id="seal-canvas" hidden aria-hidden="true"></canvas></div></div>
+<div class="wrap footer-base"><span>Origen de los datos: sitio web de lamoncloa.gob.es. Ministerio de la Presidencia. · Consulta: <time datetime="2026-12-08">8 dic 2026</time>.</span> <a href="#inicio">Volver arriba</a></div></footer>
+<nav class="mobile glass" aria-label="Navegación móvil"><span class="lens" aria-hidden="true"></span>
+ <a href="#inicio" aria-current="location"><svg viewBox="0 0 24 24"><path d="m3 11 9-7 9 7v9h-6v-6H9v6H3z"/></svg>Inicio</a>
+ <a href="#actualidad"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM7 9h5m-5 4h10m-10 3h10"/></svg>Actualidad</a>
+ <a href="#ejecutivo"><svg viewBox="0 0 24 24"><path d="m3 9 9-5 9 5M5 10h14M7 11v7m5-7v7m5-7v7M4 20h16"/></svg>Ejecutivo</a>
+ <a href="#agenda"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM8 4v4m8-4v4M4 10h16m-12 5h2m4 0h2"/></svg>Agenda</a>
+ <a href="#redes"><svg viewBox="0 0 24 24"><path d="M7 12l10-6M7 12l10 6"/><circle cx="6" cy="12" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="18" cy="19" r="2"/></svg>Redes</a>
+</nav>
+</body></html>

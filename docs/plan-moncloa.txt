@@ -1,0 +1,212 @@
+PLAN DE DISEÑO Y CONTINUIDAD — LA MONCLOA
+Propuesta de rediseño no oficial de España.es
+Última revisión del plan: 8 de diciembre de 2026
+
+1. ESTADO Y ALCANCE
+
+La primera versión sirve como base funcional, pero todavía no se parece
+lo suficiente a la web de la Casa Blanca. La prioridad de la V2 es
+acercar la composición, la navegación y el encuadre de la portada a las
+capturas de referencia antes de añadir más efectos o contenidos.
+
+La propuesta vive en /moncloa/, dentro de public/moncloa/. Mantener ahí
+su HTML, CSS, JavaScript y recursos. No cambiar el diseño global ni
+introducir una migración de framework para esta sección.
+
+Rama: codex/moncloa-redesign
+PR de trabajo: https://github.com/ermartinigmzz/espana-es/pull/35
+Revisar en la vista previa de Vercel antes de plantear la fusión a main.
+Mantener visible que es una propuesta no oficial y enlazar La Moncloa real.
+
+2. REFERENCIAS VISUALES: LO QUE DEBE CAMBIAR
+
+Prioridad 1 — Portada y cabecera de escritorio
+- Franja superior blanca, fina, con texto espaciado al estilo de un
+  teletipo. Usar contenido propio; no anunciar una app inexistente.
+- Cabecera a todo el ancho, superpuesta al fondo de portada. Menú a la
+  izquierda, emblema de La Moncloa centrado y búsqueda a la derecha.
+- Separador horizontal fino y una segunda fila de navegación centrada,
+  con mayúsculas y espaciado amplio. Sustituye la actual cabecera en
+  cápsula con el logo a la izquierda.
+- Fondo fotográfico o audiovisual a sangre, con velo oscuro y sin
+  bloquear el acceso al contenido. Reducir el peso del titular gigante:
+  que la imagen haga de portada. Usar fotografía española y recursos
+  autorizados, con crédito; si se usa vídeo, debe tener imagen alternativa.
+
+Prioridad 2 — Menú abierto
+- Pasar a cabecera clara, con Cerrar, emblema centrado y Buscar.
+- Debajo, panel ancho y claro: categorías a la izquierda, subenlaces en
+  el centro con una línea vertical de separación y dos tarjetas editoriales
+  con retrato a la derecha. En móvil, niveles o acordeones legibles.
+- El menú debe abrir y cerrar con teclado, permitir Escape y devolver el
+  foco al botón. La búsqueda debe funcionar dentro de la propuesta;
+  no publicar iconos ni enlaces sin destino.
+
+Prioridad 3 — Móvil
+- Cabecera blanca compacta: menú izquierdo, emblema en el centro y lupa
+  derecha. Segunda fila horizontal desplazable con indicación de que hay
+  más opciones. Comparar proporciones con la captura, no encoger el escritorio.
+- Imagen de portada a todo el ancho, con rótulo discreto sobre el medio.
+- Conservar la barra inferior Liquid Glass como aportación propia, con
+  la lente de la referencia aportada, toque y arrastre; ajustar su presencia
+  para que no compita con la navegación superior ni tape contenido.
+
+3. MANTENER Y PULIR LA EXPERIENCIA EXISTENTE
+
+- Liquid Glass: conservarlo como lenguaje visual en móvil y escritorio.
+  Aplicarlo a controles, capas y transiciones sin redondear toda la
+  cabecera editorial ni diluir la jerarquía de la referencia.
+- Ejecutivo: conservar las cartas con retrato, reverso, arrastre y
+  directorio. Referencias de cartas: Wrapped, Pokémon y el CSS CardSwap
+  facilitado. Confirmar nombres, cargos y enlaces en la fuente oficial
+  antes de cada actualización; la V1 usa el Gobierno en funciones.
+- Agenda: mantener las vistas semanal y mensual, la estética de cuaderno
+  juvenil y los stickers del Gobierno de España. Hacer que fecha, hora y
+  lugar se lean primero. La V1 es una selección de archivo con fuentes
+  oficiales, sin conexión en directo.
+- Redes: conservar las maquetas de X, Instagram y vídeo vertical como
+  ejemplos de identidad, claramente diferenciadas de publicaciones reales.
+- Pie: mantener el degradado que nace desde el borde inferior del vídeo
+  de Google y el escudo de España en puntos, con estela de caracteres.
+  Conservar la alternativa estática con movimiento reducido.
+- Fluidez: desplazamiento nativo, animaciones ligeras y sin esperas
+  artificiales. Mantener el foco visible, el contraste y la navegación
+  por teclado, toque y ratón.
+
+4. ORDEN DE REVISIÓN Y CRITERIOS DE ENTREGA
+
+A. Comparar lado a lado la portada de escritorio, la portada móvil y el
+   menú abierto con las tres capturas de la Casa Blanca.
+B. Construir y revisar primero cabecera, navegación y portada.
+C. Implementar el menú y la búsqueda; después pulir cartas, agenda,
+   redes y pie sin perder lo que ya funciona.
+D. Comprobar escritorio y móvil (incluido ancho de 320 px), menú y
+   búsqueda con teclado, contraste, arrastre, ausencia de desbordamientos
+   y preferencia de movimiento reducido. Revisar Safari móvil y Chrome
+   Android cuando estén disponibles. Verificar que la página principal de
+   España.es no cambia y compartir la vista previa antes de fusionar.
+
+5. REFERENCIAS PARA CONTINUAR
+
+- Casa Blanca: https://www.whitehouse.gov/
+- La Moncloa oficial: https://www.lamoncloa.gob.es/Paginas/index.aspx
+- Composición: https://www.lamoncloa.gob.es/gobierno/composiciondelgobierno/Paginas/index.aspx
+- Capturas aportadas: image(3).webp (escritorio), image(4).webp (móvil)
+  e image(5).webp (menú abierto). Los originales se conservan en
+  docs/moncloa/adjuntos; ver índice en docs/moncloa/README.md.
+- Referencias adicionales: https://github.com/Nutlope/hallmark
+  https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
+  https://github.com/oso95/scroll-world
+- Recursos del proyecto: public/moncloa/assets/moncloa.svg y escudo.svg;
+  los originales aportados se llaman Logo_La_Moncloa_2022.svg y escudoesp.svg.
+
+6. ESTADO DE LA V2
+
+- Escritorio: franja superior, cabecera sobre la fotografía a sangre en dos
+  filas, marca centrada y titular reducido a un rótulo al pie de la imagen.
+- Móvil: cabecera blanca compacta y navegación horizontal con un control
+  para ver el resto de los enlaces. Se mantiene la barra inferior Liquid Glass.
+- Menú: categorías, enlaces y retratos institucionales. El buscador local
+  incluye secciones, noticias seleccionadas y fichas del Ejecutivo; no busca
+  en todo el sitio oficial. Ambos paneles se cierran con Escape.
+- Siguiente revisión: contrastar el recorte de la foto móvil y el peso de
+  la marca con nuevas capturas; después revisar el acabado de las cartas,
+  la agenda, las piezas de redes y el pie. Revisar también en Safari móvil.
+
+7. REVISIÓN DE LA FRANJA, EL CUADERNO Y EL ESCUDO
+
+- Franja: desplazamiento continuo con control de pausa y versión estática
+  si el sistema solicita reducir el movimiento.
+- Cuaderno: anillas, papel pautado, sello, rango de fechas y anotaciones
+  con hora separada. Los cambios de fecha animan las fichas.
+- Escudo: cuadrícula más fina con contraste por luminosidad; el dibujo
+  permanece visible sin estela cuando se reduce el movimiento.
+- Archivo: docs/moncloa/README.md reúne las tres nuevas capturas, las
+  referencias anteriores, los SVG y los enlaces a los vídeos.
+
+8. REVISIÓN DEL EJECUTIVO Y MAQUETAS DE REDES
+
+- Las cartas giran al mostrar la ficha; la cara oculta no recibe el foco.
+  La baraja se puede manejar con flechas, Inicio y Fin, y el directorio
+  permite filtrar por nombre o cargo y saltar a una carta concreta.
+- Redes: plantillas diferenciadas para X, Instagram y vídeo vertical.
+  Cada vista previa muestra la proporción real y la versión de vídeo
+  reserva espacio para los controles de la aplicación.
+- docs/moncloa/barra-movil.md describe la barra móvil tal como funciona
+  en esta versión y cómo revisarla en pantallas pequeñas.
+
+9. REVISIÓN DE PORTADA Y MENÚ MÓVIL
+
+- La marca gana presencia en la cabecera compacta. El encuadre móvil
+  acerca la entrada del edificio al centro y la altura deja sitio al
+  rótulo y al crédito por encima de la barra inferior.
+- El menú móvil usa un acordeón de una sola categoría abierta. Comparte
+  los destinos y retratos con la versión de escritorio en columnas.
+- Menú y buscador mantienen el foco en la cabecera mientras están
+  abiertos. Escape lo devuelve al botón y los enlaces internos lo
+  llevan al encabezado o al directorio correspondiente.
+- Queda pendiente comprobar la página en Safari de iPhone y Chrome de
+  Android con dispositivos reales, antes de plantear la fusión.
+
+10. REVISIÓN DE LOS VÍDEOS DE REFERENCIA
+
+- 36481.mp4, aprox. 6,7–17 s: cartas numeradas, acabado iridiscente,
+  retrato protagonista y salida lateral al pasar a la siguiente. La
+  baraja de Moncloa aplica esos rasgos a una colección institucional.
+- 36482.mp4, aprox. 7–17 s: la siguiente carta asoma en profundidad y
+  el reverso tiene identidad propia. Se conserva el acceso a la ficha
+  oficial al girar y la alternativa sin animaciones.
+- Google, ejemplo.mp4, primeros segundos: el negro domina y la luz
+  roja y azul nace abajo. El nuevo pie reproduce ese reparto del color
+  con CSS, sin usar el metraje ni alterar el escudo de puntos.
+
+11. SALA DE PRENSA, BÚSQUEDA Y NAVEGACIÓN
+
+- Actualidad separa la noticia de portada y las notas del archivo, con
+  fechas, etiquetas y acceso al archivo institucional.
+- La búsqueda local ofrece accesos rápidos, filtro por tipo de resultado
+  y prioridad por coincidencia en el título. Los resultados de la agenda
+  abren el día de la selección de archivo correspondiente.
+- El calendario admite flechas para cambiar de día o semana e Inicio y
+  Fin para los extremos de la semana. La barra móvil reserva espacio de
+  desplazamiento para no tapar el foco cerca del borde inferior.
+
+12. PORTADA Y VISTAS DE SECCIÓN
+
+- La portada añade un índice editorial de Actualidad, Ejecutivo, Agenda
+  y Redes justo debajo de la fotografía. Se mantienen los enlaces de
+  ancla existentes y el recorrido completo en la portada.
+- Cada acceso abre una vista con su propio encabezado, ruta de regreso
+  a portada y navegación al resto. Los enlaces son compartibles y usan
+  ?vista= en lugar de duplicar HTML o añadir reglas de servidor.
+- Las búsquedas siguen disponibles en cada vista. Si se encuentra un
+  acto desde otra sección, su enlace abre Agenda en la fecha del acto.
+- Con JavaScript desactivado se muestra la página completa y los
+  accesos conservan anclas para llegar al contenido estático.
+
+13. EDITOR DE MONCLOA EN REDES
+
+- Las maquetas se convierten en plantillas editables para X (1600 × 900),
+  Instagram (1080 × 1350) y portada de vídeo (1080 × 1920).
+- Cada formato conserva su borrador local: textos, diseño, color y encuadre.
+  Una imagen subida se usa solo durante la sesión de la página.
+- El lienzo de la vista previa es el mismo que se descarga como PNG.
+  Las guías son de revisión y quedan fuera del archivo. Todas las piezas
+  mantienen la identificación «Propuesta no oficial».
+
+14. REUTILIZACIÓN EDITORIAL Y REVISIÓN
+
+- Agenda y Redes usan los mismos actos de archivo (archivo.js). Las
+  noticias se leen de la sección Actualidad. No hay publicación automática.
+- En Redes, «Reutilizar textos» permite revisar la selección antes de
+  aplicarla. Solo cambia los cuatro textos; conserva la composición,
+  foto, color y encuadre del formato de destino.
+- Deshacer conserva hasta 30 pasos por formato durante la sesión. Al
+  reemplazar una foto local se libera la anterior y se descartan los
+  pasos que dependen de ella. El zoom se guarda entre el 100 y el 250 %.
+- Revisar textos largos, márgenes y etiqueta no oficial en los tres PNG.
+  En comunicado, la marca de agua se dibuja detrás de la tipografía.
+- En la vista Agenda, la URL sigue la fecha seleccionada. Los días sin
+  contenido ofrecen saltos a las fechas con actos más cercanas.
+- Pendiente antes de fusionar: verificación táctil en dispositivos reales
+  (Safari iOS y Chrome Android) y revisión editorial del archivo.
