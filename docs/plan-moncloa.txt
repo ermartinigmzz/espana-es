@@ -1,0 +1,101 @@
+PLAN DE DISEÑO Y CONTINUIDAD — LA MONCLOA
+Propuesta de rediseño no oficial de España.es
+Última revisión del plan: 8 de diciembre de 2026
+
+1. ESTADO Y ALCANCE
+
+La primera versión sirve como base funcional, pero todavía no se parece
+lo suficiente a la web de la Casa Blanca. La prioridad de la V2 es
+acercar la composición, la navegación y el encuadre de la portada a las
+capturas de referencia antes de añadir más efectos o contenidos.
+
+La propuesta vive en /moncloa/, dentro de public/moncloa/. Mantener ahí
+su HTML, CSS, JavaScript y recursos. No cambiar el diseño global ni
+introducir una migración de framework para esta sección.
+
+Rama: codex/moncloa-redesign
+PR de trabajo: https://github.com/ermartinigmzz/espana-es/pull/35
+Revisar en la vista previa de Vercel antes de plantear la fusión a main.
+Mantener visible que es una propuesta no oficial y enlazar La Moncloa real.
+
+2. REFERENCIAS VISUALES: LO QUE DEBE CAMBIAR
+
+Prioridad 1 — Portada y cabecera de escritorio
+- Franja superior blanca, fina, con texto espaciado al estilo de un
+  teletipo. Usar contenido propio; no anunciar una app inexistente.
+- Cabecera a todo el ancho, superpuesta al fondo de portada. Menú a la
+  izquierda, emblema de La Moncloa centrado y búsqueda a la derecha.
+- Separador horizontal fino y una segunda fila de navegación centrada,
+  con mayúsculas y espaciado amplio. Sustituye la actual cabecera en
+  cápsula con el logo a la izquierda.
+- Fondo fotográfico o audiovisual a sangre, con velo oscuro y sin
+  bloquear el acceso al contenido. Reducir el peso del titular gigante:
+  que la imagen haga de portada. Usar fotografía española y recursos
+  autorizados, con crédito; si se usa vídeo, debe tener imagen alternativa.
+
+Prioridad 2 — Menú abierto
+- Pasar a cabecera clara, con Cerrar, emblema centrado y Buscar.
+- Debajo, panel ancho y claro: categorías a la izquierda, subenlaces en
+  el centro con una línea vertical de separación y dos tarjetas editoriales
+  con retrato a la derecha. En móvil, niveles o acordeones legibles.
+- El menú debe abrir y cerrar con teclado, permitir Escape y devolver el
+  foco al botón. La búsqueda debe funcionar dentro de la propuesta;
+  no publicar iconos ni enlaces sin destino.
+
+Prioridad 3 — Móvil
+- Cabecera blanca compacta: menú izquierdo, emblema en el centro y lupa
+  derecha. Segunda fila horizontal desplazable con indicación de que hay
+  más opciones. Comparar proporciones con la captura, no encoger el escritorio.
+- Imagen de portada a todo el ancho, con rótulo discreto sobre el medio.
+- Conservar la barra inferior Liquid Glass como aportación propia, con
+  la lente de la referencia aportada, toque y arrastre; ajustar su presencia
+  para que no compita con la navegación superior ni tape contenido.
+
+3. MANTENER Y PULIR LA EXPERIENCIA EXISTENTE
+
+- Liquid Glass: conservarlo como lenguaje visual en móvil y escritorio.
+  Aplicarlo a controles, capas y transiciones sin redondear toda la
+  cabecera editorial ni diluir la jerarquía de la referencia.
+- Ejecutivo: conservar las cartas con retrato, reverso, arrastre y
+  directorio. Referencias de cartas: Wrapped, Pokémon y el CSS CardSwap
+  facilitado. Confirmar nombres, cargos y enlaces en la fuente oficial
+  antes de cada actualización; la V1 usa el Gobierno en funciones.
+- Agenda: mantener las vistas semanal y mensual, la estética de cuaderno
+  juvenil y los stickers del Gobierno de España. Hacer que fecha, hora y
+  lugar se lean primero. La V1 es una selección de archivo con fuentes
+  oficiales, sin conexión en directo.
+- Redes: conservar las maquetas de X, Instagram y vídeo vertical como
+  ejemplos de identidad, claramente diferenciadas de publicaciones reales.
+- Pie: mantener el degradado que nace desde el borde inferior del vídeo
+  de Google y el escudo de España en puntos, con estela de caracteres.
+  Conservar la alternativa estática con movimiento reducido.
+- Fluidez: desplazamiento nativo, animaciones ligeras y sin esperas
+  artificiales. Mantener el foco visible, el contraste y la navegación
+  por teclado, toque y ratón.
+
+4. ORDEN DE REVISIÓN Y CRITERIOS DE ENTREGA
+
+A. Comparar lado a lado la portada de escritorio, la portada móvil y el
+   menú abierto con las tres capturas de la Casa Blanca.
+B. Construir y revisar primero cabecera, navegación y portada.
+C. Implementar el menú y la búsqueda; después pulir cartas, agenda,
+   redes y pie sin perder lo que ya funciona.
+D. Comprobar escritorio y móvil (incluido ancho de 320 px), menú y
+   búsqueda con teclado, contraste, arrastre, ausencia de desbordamientos
+   y preferencia de movimiento reducido. Revisar Safari móvil y Chrome
+   Android cuando estén disponibles. Verificar que la página principal de
+   España.es no cambia y compartir la vista previa antes de fusionar.
+
+5. REFERENCIAS PARA CONTINUAR
+
+- Casa Blanca: https://www.whitehouse.gov/
+- La Moncloa oficial: https://www.lamoncloa.gob.es/Paginas/index.aspx
+- Composición: https://www.lamoncloa.gob.es/gobierno/composiciondelgobierno/Paginas/index.aspx
+- Capturas aportadas: image(3).webp (escritorio), image(4).webp (móvil)
+  e image(5).webp (menú abierto). No se incluyen en el repositorio;
+  las diferencias de diseño quedan descritas en este documento.
+- Referencias adicionales: https://github.com/Nutlope/hallmark
+  https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
+  https://github.com/oso95/scroll-world
+- Recursos del proyecto: public/moncloa/assets/moncloa.svg y escudo.svg;
+  los originales aportados se llaman Logo_La_Moncloa_2022.svg y escudoesp.svg.
