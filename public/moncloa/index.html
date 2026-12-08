@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="description" content="Una propuesta independiente de España.es para la identidad digital de La Moncloa y las redes del Gobierno de España.">
+<meta name="theme-color" content="#101921">
+<title>La Moncloa · Una propuesta de España.es</title>
+<link rel="icon" href="./assets/moncloa.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./moncloa.css">
+<script type="module" src="./moncloa.js"></script>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<div class="notice"><a href="/">España.es</a><span>Propuesta de rediseño no oficial</span><a class="official" href="https://www.lamoncloa.gob.es/Paginas/index.aspx">Web oficial ↗</a></div>
+<header class="top glass">
+ <a class="brand" href="#inicio"><img src="./assets/moncloa.svg" alt="" width="44" height="34"><span>La Moncloa<small>GOBIERNO DE ESPAÑA</small></span></a>
+ <nav class="desktop" aria-label="Navegación principal"><a href="#inicio">Inicio</a><a href="#actualidad">Actualidad</a><a href="#ejecutivo">Ejecutivo</a><a href="#agenda">Agenda</a><a href="#redes">Redes</a></nav>
+</header>
+<main id="contenido">
+ <section id="inicio" class="hero" aria-labelledby="titular">
+  <img class="hero-image" src="./assets/hero.webp" alt="" fetchpriority="high">
+  <div class="hero-copy"><p class="eyebrow"><span class="flag"></span> Presidencia del Gobierno</p><h1 id="titular">La Moncloa</h1><p>La actualidad, el equipo y la agenda del Gobierno de España.</p></div>
+  <div class="hero-foot"><a class="pill glass" href="#actualidad">Explorar <span aria-hidden="true">↓</span></a><small>Foto: Pool Moncloa / Borja Puig de la Bellacasa</small></div>
+ </section>
+ <section id="actualidad" class="news wrap chapter"><div class="section-head"><p class="eyebrow">01 / Sala de prensa</p><h2>Actualidad</h2><p>Una selección de noticias de La Moncloa con enlace a sus publicaciones originales.</p></div>
+ <div class="news-grid">
+ <article class="feature"><img src="./assets/prensa.webp" alt="" loading="lazy"><div><p class="eyebrow">Consejo de Ministros · 1 dic 2026</p><h3>El Gobierno recurrirá la ley universitaria andaluza</h3><a href="https://www.lamoncloa.gob.es/consejodeministros/resumenes/Paginas/2026/011226-rueda-prensa-ministros.aspx">Leer en La Moncloa ↗</a></div></article>
+ <div class="briefs"><article><p class="eyebrow">Presidencia · 16 nov 2026</p><h3>España y Brasil refuerzan su relación bilateral</h3><a href="https://www.lamoncloa.gob.es/presidente/actividades/Paginas/2026/161126-sanchez-encuentro-lula.aspx">Leer en La Moncloa ↗</a></article>
+ <article><p class="eyebrow">Presidencia · 12 nov 2026</p><h3>Conversación con México tras la Cumbre Iberoamericana</h3><a href="https://www.lamoncloa.gob.es/presidente/actividades/Paginas/2026/121126-sanchez-videollamada-sheinbaum.aspx">Leer en La Moncloa ↗</a></article></div>
+ </div></section>
+ <section id="ejecutivo" class="executive chapter"><div class="wrap executive-layout">
+  <div class="section-head"><p class="eyebrow">02 / XV Legislatura</p><h2>El Ejecutivo</h2><p>Conoce a los integrantes del Gobierno en funciones. Desliza una carta para pasar a la siguiente o gírala para consultar el cargo y la ficha oficial.</p><a class="pill glass" href="#directorio">Ver el equipo completo ↓</a><p class="source">Composición comprobada el 8 de diciembre de 2026. <a href="https://www.lamoncloa.gob.es/gobierno/composiciondelgobierno/Paginas/index.aspx">Fuente oficial ↗</a></p></div>
+  <div class="deck" aria-label="Cartas del Ejecutivo"><div class="stage" id="stage"></div>
+  <div class="deck-controls"><button type="button" class="glass" id="prev" aria-label="Carta anterior">←</button><button type="button" class="glass" id="flip" aria-pressed="false">Girar carta</button><button type="button" class="glass" id="next" aria-label="Carta siguiente">→</button></div><p id="deck-status" class="deck-count" aria-live="polite"></p></div>
+  <details id="directorio"><summary>Directorio del Ejecutivo</summary><ul id="roster"></ul><noscript><a href="https://www.lamoncloa.gob.es/gobierno/composiciondelgobierno/Paginas/index.aspx">Consultar el directorio oficial</a></noscript></details>
+ </div></section>
+ <section id="agenda" class="agenda chapter"><div class="wrap">
+ <div class="section-head"><p class="eyebrow">03 / Cuaderno de Moncloa</p><h2>En la agenda<span>.</span></h2><p>Una selección de actos de diciembre de 2026. Cada ficha enlaza a la agenda oficial de ese día.</p></div>
+ <div class="notebook"><div class="agenda-toolbar"><div><span class="eyebrow">Agenda · selecciones de archivo</span><h3 id="periodo"></h3></div><div class="agenda-actions" aria-label="Controles del calendario"><button type="button" id="agenda-prev" aria-label="Periodo anterior">←</button><button type="button" id="agenda-next" aria-label="Periodo siguiente">→</button><button type="button" id="agenda-mode" aria-pressed="false">Ver mes</button></div></div>
+ <div id="calendar" class="calendar" aria-label="Elegir fecha"></div><div class="day-sheet"><h4 id="day-title" aria-live="polite"></h4><div id="events" class="events"></div></div></div>
+ <a class="agenda-source" href="https://www.lamoncloa.gob.es/gobierno/agenda/Paginas/index.aspx">Consultar la agenda oficial actual ↗</a>
+ </div></section>
+ <section id="redes" class="social wrap chapter"><div class="section-head"><p class="eyebrow">04 / Identidad digital</p><h2>Moncloa en redes</h2><p>La misma identidad, adaptada a cada pantalla. Estas piezas son maquetas de la propuesta.</p></div>
+ <div class="social-tabs" aria-label="Formatos de redes"><button class="pill" data-social="x" aria-pressed="true">X</button><button class="pill" data-social="ig" aria-pressed="false">Instagram</button><button class="pill" data-social="video" aria-pressed="false">Vídeo vertical</button></div>
+ <div class="social-stage" id="social-stage">
+  <div class="social-art" aria-hidden="true"><div class="social-mark"><img src="./assets/moncloa.svg" width="56" height="43" alt=""> <span>LA MONCLOA</span></div><div id="social-art-text">Consejo<br>de Ministros</div><small id="social-art-label">COMUNICADO · FORMATO 16:9</small></div>
+  <div class="social-info"><p class="eyebrow">Sistema de publicación</p><h3 id="social-name">Comunicados para X</h3><p id="social-description">Una cabecera y una plantilla de comunicado con una lectura clara en el timeline.</p><p><strong>Piezas:</strong> <span id="social-pieces">avatar, cabecera y tarjeta de comunicado</span>.</p></div>
+ </div></section>
+</main>
+<footer class="footer"><div class="wrap footer-inner"><div><p class="eyebrow"><span class="flag"></span> Presidencia del Gobierno</p><h2>La Moncloa</h2><p>Propuesta independiente de España.es.</p><a href="/">Volver a España.es ↗</a><a href="https://www.lamoncloa.gob.es/Paginas/index.aspx">Visitar la web oficial ↗</a></div><div class="seal"><img id="seal-image" src="./assets/escudo.svg" width="220" height="220" loading="lazy" alt="Escudo de España"><canvas id="seal-canvas" hidden aria-hidden="true"></canvas></div></div>
+<div class="wrap footer-base"><span>Origen de los datos: sitio web de lamoncloa.gob.es. Ministerio de la Presidencia. · Consulta: <time datetime="2026-12-08">8 dic 2026</time>.</span> <a href="#inicio">Volver arriba ↑</a></div></footer>
+<nav class="mobile glass" aria-label="Navegación móvil"><span class="lens" aria-hidden="true"></span>
+ <a href="#inicio" aria-current="location"><svg viewBox="0 0 24 24"><path d="m3 11 9-7 9 7v9h-6v-6H9v6H3z"/></svg>Inicio</a>
+ <a href="#actualidad"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM7 9h5m-5 4h10m-10 3h10"/></svg>Actualidad</a>
+ <a href="#ejecutivo"><svg viewBox="0 0 24 24"><path d="m3 9 9-5 9 5M5 10h14M7 11v7m5-7v7m5-7v7M4 20h16"/></svg>Ejecutivo</a>
+ <a href="#agenda"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM8 4v4m8-4v4M4 10h16m-12 5h2m4 0h2"/></svg>Agenda</a>
+ <a href="#redes"><svg viewBox="0 0 24 24"><path d="M7 12l10-6M7 12l10 6"/><circle cx="6" cy="12" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="18" cy="19" r="2"/></svg>Redes</a>
+</nav>
+</body></html>
