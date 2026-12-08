@@ -87,25 +87,67 @@ compactMenu.addEventListener('change', () => {
 });
 categories.forEach(button => button.addEventListener('click', () => selectCategory(button.dataset.menu)));
 
-const searchIndex = [
- ...Object.values(menuItems).flat().map(([name,href]) => ({name,href})),
- ...[...document.querySelectorAll('.news article')].map(article => ({name:$('h3',article).textContent, detail:'Actualidad', href:$('a',article).href})),
- ...gabinete.map(member => ({name:member.name, detail:member.role, href:member.bio}))
-];
 const normalize = text => text.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+const searchLabels = {section:'Sección', news:'Noticia', member:'Ejecutivo', agenda:'Agenda'};
+const searchFilters = [...document.querySelectorAll('[data-search-kind]')];
+const sectionIndex = [
+ {name:'Sala de prensa',href:'#actualidad',detail:'Actualidad y noticias'},
+ {name:'Directorio del Ejecutivo',href:'#directorio',detail:'Gobierno, ministros y cargos'},
+ {name:'Cuaderno de Moncloa',href:'#agenda',detail:'Calendario y actos'},
+ {name:'Moncloa en redes',href:'#redes',detail:'X, Instagram y vídeo'},
+ {name:'Sobre la propuesta',href:'#sobre',detail:'Proyecto de España.es'}
+].map(item => ({...item,kind:'section'}));
+let searchIndex;
+let searchKind = 'all';
+function getSearchIndex() {
+ return searchIndex ??= [
+  ...sectionIndex,
+  ...[...document.querySelectorAll('.news article')].map(article => ({name:$('a',article).textContent, detail:$('.press-meta',article).innerText.trim().replace(/\s+/g,' '), href:$('a',article).href, kind:'news'})),
+  ...gabinete.map(member => ({name:member.name, detail:member.role, href:member.bio,kind:'member'})),
+  ...Object.entries(events).flatMap(([date,acts]) => acts.map(([time,type,name,who,where]) => ({
+   name,detail:`${fmt.format(agendaDate(date))} · ${time} · ${who} · ${where}`,
+   keywords:type,href:'#agenda',date,kind:'agenda'
+  })))
+ ].map(item=>({...item, titleKey:normalize(item.name), searchKey:normalize(item.name+' '+item.detail+' '+(item.keywords??''))}));
+}
 function renderSearch() {
- const words = normalize(query.value.trim()).split(/\s+/).filter(Boolean);
- const matches = words.length ? searchIndex.filter(({name,detail}) => words.every(word => normalize(name+' '+(detail??'')).includes(word))) : [];
- status.textContent = !words.length ? 'Escribe un nombre, un cargo o una sección.' : !matches.length ? 'No hay resultados.' : matches.length===1 ? '1 resultado.' : matches.length+' resultados.';
- results.replaceChildren(...matches.map(({name,href,detail}) => {
+ const term = normalize(query.value.trim()).replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+ const words = term ? term.split(/\s+/) : [];
+ const matches = [];
+ if(words.length) {
+  for (const item of getSearchIndex()) {
+   if ((searchKind!=='all' && item.kind!==searchKind) || !words.every(word=>item.searchKey.includes(word))) continue;
+   const rank = (item.titleKey===term ? 100 : item.titleKey.startsWith(term) ? 30 : item.titleKey.includes(term) ? 15 : 0)
+    + words.filter(word=>item.titleKey.includes(word)).length*5;
+   matches.push({item,rank});
+  }
+  matches.sort((a,b)=>b.rank-a.rank);
+ } else if(searchKind==='all'||searchKind==='section') {
+  matches.push(...sectionIndex.map(item=>({item,rank:0})));
+ }
+ status.textContent = !words.length ? (matches.length ? 'Accesos rápidos' : 'Escribe para buscar en '+searchLabels[searchKind].toLowerCase()+'.')
+  : !matches.length ? 'No hay resultados.' : matches.length===1 ? '1 resultado.' : matches.length+' resultados.';
+ results.replaceChildren(...matches.map(({item:{name,href,detail,kind,date}}) => {
   const item = el('li');
-  const a = makeLink(name,href);
-  if(detail) a.append(el('small',detail));
+  const a = makeLink('',href);
+  if(date) a.dataset.agendaDate=date;
+  const copy = el('span','','search-result-copy');
+  copy.append(el('strong',name),el('small',detail));
+  a.append(copy,el('span',searchLabels[kind],'search-result-kind'));
   item.append(a);
   return item;
  }));
 }
 query.addEventListener('input',renderSearch);
+for (const button of searchFilters) button.addEventListener('click',()=>{
+ searchKind = button.dataset.searchKind;
+ searchFilters.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+ renderSearch();
+});
+$('#site-search-form').addEventListener('submit',event=>{
+ event.preventDefault();
+ ($('a',results)||query).focus();
+});
 
 let openPanel = null;
 const inertAreas = [$('.skip'), $('.edition'), $('main'), $('footer'), $('.mobile')];
@@ -150,6 +192,10 @@ masthead.addEventListener('click', event => {
  if(!target) return;
  event.preventDefault();
  if(target.id==='directorio') target.open = true;
+ if(target.id==='agenda' && Object.hasOwn(events,link.dataset.agendaDate)) {
+  selected = agendaDate(link.dataset.agendaDate);
+  renderAgenda(true);
+ }
  if(location.hash!==link.hash) history.pushState(null,'',link.hash);
  target.scrollIntoView();
  const heading = $('h1,h2,summary',target);
@@ -342,6 +388,7 @@ const fmt = new Intl.DateTimeFormat('es-ES',{dateStyle:'full',timeZone:'UTC'});
 const rangeFmt = new Intl.DateTimeFormat('es-ES',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
 const monthFmt = new Intl.DateTimeFormat('es-ES',{month:'long',year:'numeric',timeZone:'UTC'});
 const makeDate = (y,m,d) => new Date(Date.UTC(y,m,d));
+const agendaDate = iso => new Date(iso+'T00:00:00Z');
 const shift = (date,days) => makeDate(date.getUTCFullYear(),date.getUTCMonth(),date.getUTCDate()+days);
 const monday = date => shift(date,-((date.getUTCDay()+6)%7));
 const iso = date => date.toISOString().slice(0,10);
@@ -364,6 +411,7 @@ const renderAgenda = (animate = false) => {
   const cell = el('button', String(date.getUTCDate())); cell.type = 'button';
   cell.setAttribute('aria-label', fmt.format(date) + (events[key] ? ', con actos' : ''));
   cell.setAttribute('aria-pressed', String(key === iso(selected)));
+  cell.tabIndex = key===iso(selected) ? 0 : -1;
   if (events[key]) cell.dataset.event = '';
   cell.addEventListener('click', () => { selected = date; renderAgenda(true); $('[aria-pressed=true]',calendar)?.focus(); });
   calendar.append(cell);
@@ -387,6 +435,17 @@ const renderAgenda = (animate = false) => {
   [...list.children].forEach((item,index) => item.animate([{opacity:0,translate:'0 8px'},{opacity:1,translate:'0 0'}],{duration:270,delay:index*35,easing:'ease-out',fill:'backwards'}));
  }
 };
+$('#calendar').addEventListener('keydown',event=>{
+ if(!event.target.matches('button') || event.altKey || event.ctrlKey || event.metaKey) return;
+ const step = {ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7};
+ if (Object.hasOwn(step,event.key)) selected = shift(selected,step[event.key]);
+ else if(event.key==='Home') selected = monday(selected);
+ else if(event.key==='End') selected = shift(monday(selected),6);
+ else return;
+ event.preventDefault();
+ renderAgenda(true);
+ $('#calendar [aria-pressed=true]')?.focus();
+});
 function changePeriod(delta) {
  selected = showMonth ? makeDate(selected.getUTCFullYear(),selected.getUTCMonth()+delta,1) : shift(selected,7*delta);
  renderAgenda(true);
@@ -431,8 +490,10 @@ const moveLens = (x, lift=1) => {
 };
 function selectTab(index) {
  active = index;
- for (const link of [...mobileLinks,...desktopLinks]) {
-  if (link.hash === mobileLinks[index].hash) link.setAttribute('aria-current','location');
+ const hash = mobileLinks[index].hash;
+ const desktopHash = $('#sobre').getBoundingClientRect().top<=Math.min(160, innerHeight/3) ? '#sobre' : hash;
+ for (const [links,currentHash] of [[mobileLinks,hash],[desktopLinks,desktopHash]]) for (const link of links) {
+  if (link.hash === currentHash) link.setAttribute('aria-current','location');
   else link.removeAttribute('aria-current');
  }
  if (!motion) moveLens(mobileLinks[index].offsetLeft-4);

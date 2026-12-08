@@ -159,3 +159,14 @@ D. Comprobar escritorio y móvil (incluido ancho de 320 px), menú y
 - Google, ejemplo.mp4, primeros segundos: el negro domina y la luz
   roja y azul nace abajo. El nuevo pie reproduce ese reparto del color
   con CSS, sin usar el metraje ni alterar el escudo de puntos.
+
+11. SALA DE PRENSA, BÚSQUEDA Y NAVEGACIÓN
+
+- Actualidad separa la noticia de portada y las notas del archivo, con
+  fechas, etiquetas y acceso al archivo institucional.
+- La búsqueda local ofrece accesos rápidos, filtro por tipo de resultado
+  y prioridad por coincidencia en el título. Los resultados de la agenda
+  abren el día de la selección de archivo correspondiente.
+- El calendario admite flechas para cambiar de día o semana e Inicio y
+  Fin para los extremos de la semana. La barra móvil reserva espacio de
+  desplazamiento para no tapar el foco cerca del borde inferior.

@@ -255,3 +255,48 @@ body:has(.masthead[data-panel]){overflow:hidden}
 @keyframes footer-light{to{transform:translateX(-22%);opacity:.28}}
 .footer-base{border-top:1px solid #ffffff3b;padding-top:13px;color:#eff4ff}
 @media(prefers-reduced-motion:reduce){.card-face::after,.card[data-front]:hover .card-face::after{opacity:.5}}
+
+/* Sala de prensa: fotografía, titular y archivo de un vistazo. */
+.press-header{display:flex;justify-content:space-between;align-items:end;gap:14px 28px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:clamp(18px,3vw,34px)}
+.press-header .section-head{margin:0}
+.press-edition,.press-aside-title{font:750 .68rem/1.35 var(--sans);text-transform:uppercase;letter-spacing:.15em}
+.press-edition{display:inline-flex;align-items:center;gap:7px;color:#57482c}
+.press-edition::before{content:'';width:7px;height:7px;border-radius:50%;background:#a75d37}
+.news-grid{grid-template-columns:minmax(0,1.58fr) minmax(0,1fr);gap:clamp(18px,3.8vw,56px)}
+.feature{min-height:0;display:grid;grid-template-rows:auto 1fr;border-radius:9px;background:#142332}
+.feature img{position:relative;inset:auto;z-index:auto;aspect-ratio:16/9;object-position:center 39%}
+.feature::after{display:none}
+.feature .press-copy{position:static;display:grid;align-content:start;padding:clamp(18px,3vw,35px)}
+.feature h3{margin:10px 0 17px;font-size:clamp(1.7rem,3.7vw,3.65rem);max-width:22ch;line-height:1.04}
+.press-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 11px;font-size:.72rem;color:#534630;letter-spacing:.035em}
+.press-meta span{font-weight:800;text-transform:uppercase;letter-spacing:.085em}
+.press-meta time{font-variant-numeric:tabular-nums}
+.feature .press-meta{color:#f6d69d}
+.news article a{text-decoration:none}
+.news article a::after{content:'';position:absolute;inset:0}
+.news article a:hover,.news article:focus-within a{ text-decoration:underline;text-underline-offset:.18em }
+.news article:focus-within{outline:2px solid #3475ce;outline-offset:3px}
+.press-action,.press-source{font-size:.77rem;font-weight:750}
+.press-action span,.press-source span{display:inline-block;margin-left:4px}
+.press-aside-title{margin:0 0 15px;color:#534630}
+.briefs article{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;position:relative;border-top:1px solid var(--line);padding:clamp(15px,3vw,29px) 2px}
+.briefs h4{font:clamp(1.35rem,2.4vw,2.2rem)/1.13 var(--serif);margin-top:7px;letter-spacing:-.03em}
+.press-arrow{display:grid;place-items:center;width:34px;height:34px;border:1px solid #85919e;border-radius:50%;font-size:1rem}
+.press-source{display:inline-flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px;padding:4px 0;color:#142332;border-top:1px solid var(--line);width:100%;text-decoration:none}
+.press-source:hover{text-decoration:underline}
+@media(max-width:720px){.news-grid{grid-template-columns:minmax(0,1fr)}.press-header{padding-bottom:15px}.briefs article{padding-block:15px 19px}}
+
+/* La búsqueda distingue el tipo de destino sin ocultar el título en móvil. */
+.search-input-row{display:flex;gap:7px}
+.search-input-row button,.search-filters button{border:1px solid #9da6b1;border-radius:5px;background:#fff;color:#152436;font-weight:680;min-height:44px;padding:5px 11px}
+.search-input-row button{white-space:nowrap;background:#142332;color:#fff}
+.search-filters{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}
+.search-filters button{font-size:.75rem}
+.search-filters button[aria-pressed=true]{background:#e2e8ef;border-color:#536b85;box-shadow:inset 0 -2px #536b85}
+#search-results a{display:flex;justify-content:space-between;align-items:start;gap:9px}
+.search-result-copy{min-width:0;overflow-wrap:anywhere}
+.search-result-kind{flex:none;padding:3px 7px;border:1px solid #b5c3d4;border-radius:4px;font-size:.64rem;color:#26435f;background:#e8eff6}
+@media(max-width:390px){.search-input-row button{font-size:.69rem;padding-inline:8px}.search-filters button{padding-inline:7px}}
+@media(max-width:720px){html{scroll-padding-bottom:calc(78px + env(safe-area-inset-bottom))}}
+.press-header h2{letter-spacing:-.05em}
+.skip:not(:focus){opacity:0;pointer-events:none}

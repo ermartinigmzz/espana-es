@@ -51,24 +51,34 @@
  </section>
  <section class="mast-panel" id="site-search" aria-label="Buscador de la propuesta" hidden>
   <div class="search-layout">
-   <label for="site-query">Buscar en La Moncloa</label>
-   <input id="site-query" type="search" placeholder="Ejecutivo, agenda, ministros…" autocomplete="off">
+   <form id="site-search-form" role="search">
+    <label for="site-query">Buscar en La Moncloa</label>
+    <div class="search-input-row"><input id="site-query" type="search" placeholder="Ejecutivo, agenda, ministros…" autocomplete="off"><button type="submit">Ver resultados</button></div>
+   </form>
+   <div class="search-filters" role="group" aria-label="Tipo de resultado">
+    <button type="button" data-search-kind="all" aria-pressed="true">Todo</button><button type="button" data-search-kind="section" aria-pressed="false">Secciones</button><button type="button" data-search-kind="news" aria-pressed="false">Noticias</button><button type="button" data-search-kind="member" aria-pressed="false">Ejecutivo</button><button type="button" data-search-kind="agenda" aria-pressed="false">Agenda</button>
+   </div>
    <p id="search-status" role="status"></p><ul id="search-results"></ul>
   </div>
  </section>
 </header>
-<main id="contenido">
+<main id="contenido" tabindex="-1">
  <section id="inicio" class="hero" aria-labelledby="titular">
   <img class="hero-image" src="./assets/hero.webp" alt="" fetchpriority="high">
   <div class="hero-caption"><h1 id="titular">La Moncloa</h1><a href="#actualidad">Presidencia del Gobierno <span aria-hidden="true">↓</span></a></div>
   <small class="hero-credit">Foto: Pool Moncloa / Borja Puig de la Bellacasa</small>
  </section>
- <section id="actualidad" class="news wrap chapter"><div class="section-head"><p class="eyebrow">01 / Sala de prensa</p><h2>Actualidad</h2><p>Una selección de noticias de La Moncloa con enlace a sus publicaciones originales.</p></div>
- <div class="news-grid">
- <article class="feature"><img src="./assets/prensa.webp" alt="" loading="lazy"><div><p class="eyebrow">Consejo de Ministros · 1 dic 2026</p><h3>El Gobierno recurrirá la ley universitaria andaluza</h3><a href="https://www.lamoncloa.gob.es/consejodeministros/resumenes/Paginas/2026/011226-rueda-prensa-ministros.aspx">Leer en La Moncloa ↗</a></div></article>
- <div class="briefs"><article><p class="eyebrow">Presidencia · 16 nov 2026</p><h3>España y Brasil refuerzan su relación bilateral</h3><a href="https://www.lamoncloa.gob.es/presidente/actividades/Paginas/2026/161126-sanchez-encuentro-lula.aspx">Leer en La Moncloa ↗</a></article>
- <article><p class="eyebrow">Presidencia · 12 nov 2026</p><h3>Conversación con México tras la Cumbre Iberoamericana</h3><a href="https://www.lamoncloa.gob.es/presidente/actividades/Paginas/2026/121126-sanchez-videollamada-sheinbaum.aspx">Leer en La Moncloa ↗</a></article></div>
- </div></section>
+ <section id="actualidad" class="news wrap chapter" aria-labelledby="actualidad-titulo">
+  <div class="press-header"><div class="section-head"><p class="eyebrow">01 / Sala de prensa</p><h2 id="actualidad-titulo">Actualidad</h2><p>Una selección de noticias de La Moncloa con enlace a sus publicaciones originales.</p></div><span class="press-edition">Selección de archivo</span></div>
+  <div class="news-grid">
+   <article class="feature"><img src="./assets/prensa.webp" alt="" loading="lazy" decoding="async"><div class="press-copy"><p class="press-meta"><span>Consejo de Ministros</span><time datetime="2026-12-01">1 dic 2026</time></p><h3><a href="https://www.lamoncloa.gob.es/consejodeministros/resumenes/Paginas/2026/011226-rueda-prensa-ministros.aspx">El Gobierno recurrirá la ley universitaria andaluza</a></h3><span class="press-action" aria-hidden="true">Leer en La Moncloa <span>→</span></span></div></article>
+   <div class="briefs"><h3 class="press-aside-title">También en la selección</h3>
+    <article><div><p class="press-meta"><span>Presidencia</span><time datetime="2026-11-16">16 nov 2026</time></p><h4><a href="https://www.lamoncloa.gob.es/presidente/actividades/Paginas/2026/161126-sanchez-encuentro-lula.aspx">España y Brasil refuerzan su relación bilateral</a></h4></div><span class="press-arrow" aria-hidden="true">→</span></article>
+    <article><div><p class="press-meta"><span>Presidencia</span><time datetime="2026-11-12">12 nov 2026</time></p><h4><a href="https://www.lamoncloa.gob.es/presidente/actividades/Paginas/2026/121126-sanchez-videollamada-sheinbaum.aspx">Conversación con México tras la Cumbre Iberoamericana</a></h4></div><span class="press-arrow" aria-hidden="true">→</span></article>
+    <a class="press-source" href="https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/Paginas/index.aspx">Ver notas de prensa oficiales <span aria-hidden="true">→</span></a>
+   </div>
+  </div>
+ </section>
  <section id="ejecutivo" class="executive chapter"><div class="wrap executive-layout">
   <div class="section-head"><p class="eyebrow">02 / XV Legislatura</p><h2>El Ejecutivo</h2><p>Conoce a los integrantes del Gobierno en funciones. Desliza una carta para pasar a la siguiente o gírala para consultar el cargo y la ficha oficial.</p><a class="pill glass" href="#directorio">Ver el equipo completo ↓</a><p class="source">Composición comprobada el 8 de diciembre de 2026. <a href="https://www.lamoncloa.gob.es/gobierno/composiciondelgobierno/Paginas/index.aspx">Fuente oficial ↗</a></p></div>
   <div class="deck" aria-label="Cartas del Ejecutivo"><div class="stage" id="stage" tabindex="0" role="group" aria-label="Baraja del Ejecutivo" aria-describedby="deck-hint"></div>
