@@ -491,30 +491,6 @@ $('#agenda-next').addEventListener('click', () => changePeriod(1));
 $('#agenda-mode').addEventListener('click', () => { showMonth = !showMonth; renderAgenda(true); });
 renderAgenda();
 
-const formats = {
- x:['Comunicados para X','Una pieza horizontal para titulares breves y anuncios del Consejo de Ministros.','avatar, cabecera y tarjeta de comunicado','Consejo\nde Ministros','Comunicado','Sala de prensa','16:9'],
- ig:['Carruseles para Instagram','Una portada a toda altura y fichas que explican cada medida en lenguaje claro.','avatar, portada de carrusel y plantilla de fichas','La semana\nen Moncloa','01 / 04 · Desliza','Resumen semanal','4:5'],
- video:['Portadas de vídeo vertical','El titular, los rótulos y los subtítulos se mantienen alejados de los controles de la aplicación.','portada, rótulo y cierre','Agenda\nen un minuto','Edición 01','Agenda de Gobierno','9:16']
-};
-const socialButtons = [...document.querySelectorAll('[data-social]')];
-const socialArt = $('.social-art');
-for (const button of socialButtons) button.addEventListener('click', () => {
- const key = button.dataset.social;
- if(socialArt.dataset.format===key) return;
- const [name, description, pieces, title, label, kicker, ratio] = formats[key];
- for (const item of socialButtons) item.setAttribute('aria-pressed',String(item===button));
- socialArt.dataset.format = key;
- $('#social-name').textContent=name; $('#social-description').textContent=description; $('#social-pieces').textContent=pieces;
- $('#social-art-text').replaceChildren(title.split('\n')[0],el('br'),title.split('\n')[1]); $('#social-art-label').textContent=label;
- $('#social-art-kicker').textContent=kicker; $('#social-ratio').textContent=ratio;
- $('#social-status').textContent=name+' · '+ratio;
- if(!reduced.matches) {
-  const copy = $('.social-art-copy',socialArt);
-  copy.getAnimations().forEach(animation => animation.cancel());
-  copy.animate([{opacity:0,translate:'0 8px'},{opacity:1,translate:'0 0'}],{duration:260,easing:'ease-out'});
- }
-});
-
 const mobile = $('.mobile'), mobileLinks = [...mobile.querySelectorAll('a')], desktopLinks = [...mastLinks.querySelectorAll('a')];
  mobileLinks.forEach(link => { link.draggable = false; });
 mobile.addEventListener('dragstart', event => event.preventDefault());

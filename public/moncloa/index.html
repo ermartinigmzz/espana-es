@@ -10,6 +10,7 @@
 <link rel="icon" href="./assets/moncloa.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./moncloa.css">
 <script type="module" src="./moncloa.js"></script>
+<script type="module" src="./redes.js"></script>
 </head>
 <body>
 <a class="skip" href="#contenido">Saltar al contenido</a>
@@ -108,20 +109,47 @@
  </div>
  <a class="agenda-source" href="https://www.lamoncloa.gob.es/gobierno/agenda/Paginas/index.aspx">Consultar la agenda oficial actual ↗</a>
  </div></section>
- <section id="redes" class="social wrap chapter"><div class="section-head"><p class="eyebrow">04 / Identidad digital</p><h2>Moncloa en redes</h2><p>La misma identidad, adaptada a cada pantalla. Estas piezas son maquetas de la propuesta.</p></div>
- <div class="social-tabs" aria-label="Formatos de redes"><button class="pill" data-social="x" aria-pressed="true">X</button><button class="pill" data-social="ig" aria-pressed="false">Instagram</button><button class="pill" data-social="video" aria-pressed="false">Vídeo vertical</button></div>
- <div class="social-stage" id="social-stage">
-  <div class="social-preview">
-   <div class="social-preview-head"><span>Vista previa</span><strong id="social-ratio">16:9</strong></div>
-   <div class="social-art" aria-hidden="true" data-format="x">
-    <div class="social-mark"><img src="./assets/moncloa.svg" width="56" height="43" alt=""><span>LA MONCLOA</span></div>
-    <div class="social-art-copy"><span id="social-art-kicker">Sala de prensa</span><div id="social-art-text">Consejo<br>de Ministros</div></div>
-    <small id="social-art-label">Comunicado</small>
+ <section id="redes" class="social wrap chapter" aria-labelledby="redes-titulo">
+  <div class="section-head"><p class="eyebrow">04 / Identidad digital</p><h2 id="redes-titulo">Moncloa en redes</h2><p>Crea una pieza a partir de la propuesta visual. Edita el texto y la imagen, y descarga un PNG listo para revisar o compartir.</p></div>
+  <div id="social-editor" hidden>
+   <div class="social-editor-head"><div class="social-tabs" role="group" aria-label="Formato de publicación">
+    <button type="button" data-social="x" aria-pressed="true"><span>X</span><small>Horizontal</small></button>
+    <button type="button" data-social="ig" aria-pressed="false"><span>Instagram</span><small>Vertical 4:5</small></button>
+    <button type="button" data-social="video" aria-pressed="false"><span>Portada de vídeo</span><small>Vertical 9:16</small></button>
+   </div><span class="social-demo">Propuesta no oficial</span></div>
+   <div class="social-stage" id="social-stage">
+    <figure class="social-preview" id="social-preview" tabindex="-1">
+     <figcaption class="social-preview-head"><span>Vista previa</span><span class="social-preview-size"><strong id="social-ratio">16:9</strong><span id="social-size">1600 × 900 px</span></span></figcaption>
+     <div class="social-art" data-format="x"><canvas id="social-canvas" width="1600" height="900" role="img" aria-label="Vista previa de la pieza"></canvas><div class="social-safe" aria-hidden="true" hidden></div></div>
+     <label class="safe-toggle"><input type="checkbox" id="social-guide"> Mostrar márgenes de seguridad</label><a class="social-jump" href="#social-fields">Ir a editar la pieza</a>
+    </figure>
+    <form class="social-controls" id="social-fields" aria-label="Editar la pieza" tabindex="-1">
+     <div class="social-control-head"><h3>Editar pieza</h3></div>
+     <label for="social-kicker">Antetítulo</label><input id="social-kicker" maxlength="45" autocomplete="off">
+     <label for="social-title">Titular</label><textarea id="social-title" rows="2" maxlength="100"></textarea>
+     <label for="social-detail">Texto de apoyo <span>(opcional)</span></label><textarea id="social-detail" rows="2" maxlength="150"></textarea>
+     <label for="social-edition">Pie de la pieza <span>(opcional)</span></label><input id="social-edition" maxlength="45" autocomplete="off">
+     <div class="editor-pair">
+      <div><label for="social-layout">Diseño</label><select id="social-layout"><option value="photo">Portada fotográfica</option><option value="split">Ficha editorial</option><option value="type">Comunicado</option></select></div>
+      <div><label for="social-palette">Color</label><select id="social-palette"><option value="navy">Azul noche</option><option value="wine">Granate</option><option value="green">Verde pizarra</option></select></div>
+     </div>
+     <label for="social-image">Imagen de fondo</label>
+     <div class="editor-pair editor-image">
+      <select id="social-image"><option value="building">Edificio de La Moncloa</option><option value="press">Sala de prensa</option><option value="none">Sin imagen</option><option value="custom" hidden>Mi imagen</option></select>
+      <label class="social-upload" for="social-file">Subir imagen</label><input class="sr-only" type="file" id="social-file" accept="image/jpeg,image/png,image/webp">
+     </div>
+     <div class="editor-pair" id="social-position">
+      <div><label for="social-x">Encuadre horizontal</label><input type="range" id="social-x" min="0" max="100" step="1"></div>
+      <div><label for="social-y">Encuadre vertical</label><input type="range" id="social-y" min="0" max="100" step="1"></div>
+     </div>
+     <p class="social-note">Los textos y ajustes se guardan en este navegador. Las imágenes propias solo permanecen mientras la página está abierta y no se suben a ningún servidor.</p>
+     <div class="editor-actions"><button type="button" id="social-download">Descargar PNG</button><button type="button" id="social-reset">Restaurar plantilla</button><a class="social-jump" href="#social-preview">Ver vista previa</a></div>
+     <p id="social-status" class="social-status" role="status"></p>
+    </form>
    </div>
   </div>
-  <div class="social-info"><p class="eyebrow">Sistema de publicación</p><h3 id="social-name">Comunicados para X</h3><p id="social-description">Una cabecera y una plantilla de comunicado con una lectura clara en el timeline.</p><p><strong>Piezas:</strong> <span id="social-pieces">avatar, cabecera y tarjeta de comunicado</span>.</p><p class="social-demo">Maqueta editorial · La Moncloa</p></div>
-  <p id="social-status" class="sr-only" role="status"></p>
- </div></section>
+  <noscript><p>Activa JavaScript para editar y descargar las plantillas.</p></noscript>
+ </section>
 </main>
 <footer class="footer" id="sobre"><div class="wrap footer-inner"><div><p class="eyebrow"><span class="flag"></span> Presidencia del Gobierno</p><h2>La Moncloa</h2><p>Propuesta independiente de España.es.</p><a href="/">Volver a España.es</a><a href="https://www.lamoncloa.gob.es/Paginas/index.aspx">Visitar la web oficial</a></div><div class="seal"><img id="seal-image" src="./assets/escudo.svg" width="220" height="220" loading="lazy" alt="Escudo de España"><canvas id="seal-canvas" hidden aria-hidden="true"></canvas></div></div>
 <div class="wrap footer-base"><span>Origen de los datos: sitio web de lamoncloa.gob.es. Ministerio de la Presidencia. · Consulta: <time datetime="2026-12-08">8 dic 2026</time>.</span> <a href="#inicio">Volver arriba</a></div></footer>

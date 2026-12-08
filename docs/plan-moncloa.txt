@@ -183,3 +183,13 @@ D. Comprobar escritorio y móvil (incluido ancho de 320 px), menú y
   acto desde otra sección, su enlace abre Agenda en la fecha del acto.
 - Con JavaScript desactivado se muestra la página completa y los
   accesos conservan anclas para llegar al contenido estático.
+
+13. EDITOR DE MONCLOA EN REDES
+
+- Las maquetas se convierten en plantillas editables para X (1600 × 900),
+  Instagram (1080 × 1350) y portada de vídeo (1080 × 1920).
+- Cada formato conserva su borrador local: textos, diseño, color y encuadre.
+  Una imagen subida se usa solo durante la sesión de la página.
+- El lienzo de la vista previa es el mismo que se descarga como PNG.
+  Las guías son de revisión y quedan fuera del archivo. Todas las piezas
+  mantienen la identificación «Propuesta no oficial».
