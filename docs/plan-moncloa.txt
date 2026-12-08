@@ -147,3 +147,15 @@ D. Comprobar escritorio y móvil (incluido ancho de 320 px), menú y
   llevan al encabezado o al directorio correspondiente.
 - Queda pendiente comprobar la página en Safari de iPhone y Chrome de
   Android con dispositivos reales, antes de plantear la fusión.
+
+10. REVISIÓN DE LOS VÍDEOS DE REFERENCIA
+
+- 36481.mp4, aprox. 6,7–17 s: cartas numeradas, acabado iridiscente,
+  retrato protagonista y salida lateral al pasar a la siguiente. La
+  baraja de Moncloa aplica esos rasgos a una colección institucional.
+- 36482.mp4, aprox. 7–17 s: la siguiente carta asoma en profundidad y
+  el reverso tiene identidad propia. Se conserva el acceso a la ficha
+  oficial al girar y la alternativa sin animaciones.
+- Google, ejemplo.mp4, primeros segundos: el negro domina y la luz
+  roja y azul nace abajo. El nuevo pie reproduce ese reparto del color
+  con CSS, sin usar el metraje ni alterar el escudo de puntos.

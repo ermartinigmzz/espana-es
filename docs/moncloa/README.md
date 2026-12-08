@@ -43,3 +43,9 @@ depende de los permisos de la cuenta que los subió.
   flechas, Inicio y Fin cuando recibe el foco.
 - Las maquetas de redes usan sus proporciones de destino: X (16:9),
   Instagram (4:5) y vídeo vertical (9:16).
+
+En las cartas se tomó del primer vídeo la numeración, el marco iridiscente
+y la salida lateral, y del segundo la profundidad de la pila y el reverso
+diferenciado. El pie toma del arranque del vídeo de Google el resplandor rojo
+y azul pegado al borde inferior. Las tres referencias se recrean con los
+recursos de la propuesta.

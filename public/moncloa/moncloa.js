@@ -172,7 +172,7 @@ updateMastOverflow();
 const stage = $('#stage');
 const flip = $('#flip');
 let current = 0, reversed = false, drag = null;
-const card = (member, slot) => {
+const card = (member, slot, index) => {
  const article = el('article', '', 'card');
  article.style.setProperty('--slot', slot);
  if (slot) article.setAttribute('aria-hidden', 'true');
@@ -182,15 +182,20 @@ const card = (member, slot) => {
  const initials = member.name.split(' ').slice(0, 2).map(word => word[0]).join('');
  const photo = el('img'); photo.src = member.photo; photo.alt = ''; photo.decoding = 'async';
  photo.addEventListener('error', () => photo.remove(), {once:true});
+ const imprint = el('div', '', 'card-imprint'); imprint.setAttribute('aria-hidden','true');
+ imprint.append(el('span','La Moncloa'),el('span','N.º '+String(index+1).padStart(2,'0')));
+ const portrait = el('div','','card-portrait');
+ portrait.append(el('div', initials, 'initials'),photo);
  const label = el('div', '', 'card-label');
- label.append(el('span',slot ? '' : 'Gobierno en funciones','card-kicker'),el('strong', member.name),el('small', member.role));
- face.append(el('div', initials, 'initials'), photo, label);
+ label.append(el('span',slot ? '' : 'Colección del Ejecutivo','card-kicker'),el('strong', member.name),el('small', member.role));
+ face.append(imprint,portrait,label);
  axis.append(face);
  if (!slot) {
   const panel = el('div', '', 'card-back');
   const mark = el('img'); mark.src = './assets/moncloa.svg'; mark.alt = '';
   const link = el('a', 'Consultar ficha oficial'); link.href = member.bio;
-  panel.append(mark, el('span', 'XV Legislatura', 'eyebrow'), el('h3', member.name), el('p', member.role), link);
+  const number = el('span','N.º '+String(index+1).padStart(2,'0'),'card-number'); number.setAttribute('aria-hidden','true');
+  panel.append(number,mark,el('span', 'XV Legislatura', 'eyebrow'), el('h3', member.name), el('p', member.role), link);
   axis.append(panel);
  }
  article.append(axis);
@@ -234,21 +239,40 @@ function syncFlip() {
 }
 function renderDeck() {
  const member = gabinete[current];
- stage.replaceChildren(...[0, 1, 2].map(slot => card(gabinete[(current + slot) % gabinete.length], slot)));
+ stage.replaceChildren(...[0, 1, 2].map(slot => {
+  const index=(current+slot)%gabinete.length;
+  return card(gabinete[index],slot,index);
+ }));
  syncFlip();
  $('#deck-status').textContent = (current + 1) + ' / ' + gabinete.length + ' · ' + member.name;
 }
-function selectCard(index, direction = 0) {
+function selectCard(index, direction = 0, release = 0) {
+ const moving = direction && !reduced.matches;
+ const leaving = moving ? $('[data-front]',stage) : null;
  current = (index + gabinete.length) % gabinete.length;
  reversed = false;
  if (stage.contains(document.activeElement) && document.activeElement!==stage) stage.focus({preventScroll:true});
  renderDeck();
- if (!reduced.matches && direction) {
-  const front = $('.card-axis', $('[data-front]', stage));
-  front.animate([{translate:direction*17+'px -9px',opacity:.72},{translate:'0 0',opacity:1}],{duration:350,easing:'cubic-bezier(.22,1,.36,1)'});
- }
+ if (!leaving) return;
+ leaving.removeAttribute('data-front');
+ leaving.classList.add('card-leaving');
+ leaving.inert = true;
+ leaving.setAttribute('aria-hidden','true');
+ stage.append(leaving);
+ const shift = Math.min(115,Math.abs(release));
+ const distance = Math.min(132,shift+64);
+ const animation = leaving.animate([
+  {transform:`translateX(${-direction*shift}px) rotate(${-direction*shift/16}deg)`,opacity:1},
+  {transform:`translateX(${-direction*distance}px) rotate(${-direction*13}deg) scale(.93)`,opacity:0}
+ ],{duration:270,easing:'ease-out'});
+ animation.onfinish = animation.oncancel = () => leaving.remove();
+ const arriving = $('[data-front]',stage);
+ arriving.animate([
+  {transform:`translate3d(${direction*22}px,-11px,-38px) rotate(${direction*4}deg)`,opacity:.82},
+  {transform:'none',opacity:1}
+ ],{duration:380,easing:'cubic-bezier(.22,1,.36,1)'});
 }
-function step(delta) { selectCard(current+delta,delta); }
+function step(delta, release = 0) { selectCard(current+delta,delta,release); }
 stage.addEventListener('keydown', event => {
  if(event.target!==stage || !['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
  event.preventDefault();
@@ -267,7 +291,15 @@ stage.addEventListener('pointerdown', event => {
  front.classList.add('dragging');
 });
 stage.addEventListener('pointermove', event => {
- if (drag?.id !== event.pointerId) return;
+ if (drag?.id !== event.pointerId) {
+  if (reduced.matches || event.pointerType!=='mouse') return;
+  const front = event.target.closest('[data-front]');
+  if (!front) return;
+  const rect = stage.getBoundingClientRect();
+  front.style.setProperty('--foil-x',100*(event.clientX-rect.left)/rect.width+'%');
+  front.style.setProperty('--foil-y',100*(event.clientY-rect.top)/rect.height+'%');
+  return;
+ }
  const distance = event.clientX - drag.x;
  if (!reduced.matches) {
   drag.front.style.setProperty('--drag', Math.max(-180, Math.min(180, distance)) + 'px');
@@ -280,7 +312,7 @@ function endCard(event) {
  front.classList.remove('dragging');
  front.style.removeProperty('--drag'); front.style.removeProperty('--tilt');
  const distance = event.clientX - x;
- if (event.type === 'pointerup' && Math.abs(distance) > 42) step(distance < 0 ? 1 : -1);
+ if (event.type === 'pointerup' && Math.abs(distance) > 42) step(distance < 0 ? 1 : -1,distance);
 }
 stage.addEventListener('pointerup', endCard);
 stage.addEventListener('pointercancel', endCard);
