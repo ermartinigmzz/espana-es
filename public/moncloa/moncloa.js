@@ -9,6 +9,41 @@ const el = (tag, text, cls) => {
 };
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
+const viewLabels = new Map([
+ ['actualidad','Actualidad'], ['ejecutivo','El Ejecutivo'], ['agenda','Agenda'], ['redes','Moncloa en redes']
+]);
+const params = new URLSearchParams(location.search);
+const requestedView = params.get('vista');
+const view = viewLabels.has(requestedView) ? requestedView : null;
+function viewLink(href, date) {
+ if(!href.startsWith('#')) return href;
+ const id = href.slice(1);
+ const destination = id==='directorio' ? 'ejecutivo' : id;
+ if(destination==='inicio') return view ? './' : href;
+ if(!viewLabels.has(destination)) return href;
+ if(destination===view && !date) return id==='directorio' ? href : '#contenido';
+ const target = new URLSearchParams({vista:destination});
+ if(date) target.set('fecha',date);
+ return '?'+target.toString()+(id==='directorio' ? '#directorio' : '');
+}
+if(view) {
+ document.body.dataset.view = view;
+ document.title = viewLabels.get(view)+' · La Moncloa · España.es';
+ for(const section of document.querySelectorAll('main > section')) section.hidden=section.id!==view;
+ $('.front-guide').hidden=true;
+ $('.view-path').hidden=false;
+ $('#view-label').textContent=viewLabels.get(view);
+ const sectionHeading = $('h2',document.getElementById(view));
+ const pageHeading = el('h1',sectionHeading.textContent);
+ if(sectionHeading.id) pageHeading.id=sectionHeading.id;
+ sectionHeading.replaceWith(pageHeading);
+ $('.mast-brand').href='./';
+ $('.footer-base a').href='#contenido';
+ if(location.hash==='#directorio' && view==='ejecutivo') $('#directorio').open=true;
+} else {
+ for(const link of document.querySelectorAll('.front-guide a')) link.hash='';
+}
+
 const edition = $('.edition'), editionToggle = $('.edition-toggle');
 const syncEdition = () => {
  editionToggle.hidden = reduced.matches;
@@ -46,7 +81,7 @@ const menuItems = {
  redes: [['Moncloa en redes','#redes']],
  sobre: [['Sobre la propuesta','#sobre'], ['España.es','/'], ['Web oficial','https://www.lamoncloa.gob.es/Paginas/index.aspx']]
 };
-const makeLink = (name, href) => {const a = el('a',name); a.href = href; return a;};
+const makeLink = (name, href, date) => {const a = el('a',name); a.href = view ? viewLink(href,date) : href; return a;};
 let selectedCategory = 'ejecutivo';
 let expandedCategory = null;
 function selectCategory(category) {
@@ -129,7 +164,7 @@ function renderSearch() {
   : !matches.length ? 'No hay resultados.' : matches.length===1 ? '1 resultado.' : matches.length+' resultados.';
  results.replaceChildren(...matches.map(({item:{name,href,detail,kind,date}}) => {
   const item = el('li');
-  const a = makeLink('',href);
+  const a = makeLink('',href,date);
   if(date) a.dataset.agendaDate=date;
   const copy = el('span','','search-result-copy');
   copy.append(el('strong',name),el('small',detail));
@@ -198,7 +233,7 @@ masthead.addEventListener('click', event => {
  }
  if(location.hash!==link.hash) history.pushState(null,'',link.hash);
  target.scrollIntoView();
- const heading = $('h1,h2,summary',target);
+ const heading = $('h1,h2,summary',target.id==='contenido' && view ? document.getElementById(view) : target);
  if(heading) {heading.tabIndex = -1; heading.focus({preventScroll:true});}
 });
 function updateMastOverflow() {
@@ -392,7 +427,8 @@ const agendaDate = iso => new Date(iso+'T00:00:00Z');
 const shift = (date,days) => makeDate(date.getUTCFullYear(),date.getUTCMonth(),date.getUTCDate()+days);
 const monday = date => shift(date,-((date.getUTCDay()+6)%7));
 const iso = date => date.toISOString().slice(0,10);
-let selected = makeDate(2026,11,1), showMonth = false;
+const requestedDate = params.get('fecha');
+let selected = view==='agenda' && Object.hasOwn(events,requestedDate) ? agendaDate(requestedDate) : makeDate(2026,11,1), showMonth = false;
 const renderAgenda = (animate = false) => {
  const calendar = $('#calendar');
  const first = makeDate(selected.getUTCFullYear(), selected.getUTCMonth(), 1);
@@ -482,7 +518,13 @@ for (const button of socialButtons) button.addEventListener('click', () => {
 const mobile = $('.mobile'), mobileLinks = [...mobile.querySelectorAll('a')], desktopLinks = [...mastLinks.querySelectorAll('a')];
  mobileLinks.forEach(link => { link.draggable = false; });
 mobile.addEventListener('dragstart', event => event.preventDefault());
-const sections = mobileLinks.map(a => $(a.getAttribute('href')));
+const sectionHashes = mobileLinks.map(link=>link.hash);
+const sections = sectionHashes.map(hash=>$(hash));
+for(const link of [...mobileLinks,...desktopLinks]) {
+ if(!link.getAttribute('href').startsWith('#')) continue;
+ link.dataset.sectionHash=link.hash;
+ if(view) link.href=viewLink(link.dataset.sectionHash);
+}
 let active = 0, motion = null, suppressClick = false;
 const moveLens = (x, lift=1) => {
  mobile.style.setProperty('--x', x + 'px');
@@ -490,10 +532,10 @@ const moveLens = (x, lift=1) => {
 };
 function selectTab(index) {
  active = index;
- const hash = mobileLinks[index].hash;
+ const hash = sectionHashes[index];
  const desktopHash = $('#sobre').getBoundingClientRect().top<=Math.min(160, innerHeight/3) ? '#sobre' : hash;
  for (const [links,currentHash] of [[mobileLinks,hash],[desktopLinks,desktopHash]]) for (const link of links) {
-  if (link.hash === currentHash) link.setAttribute('aria-current','location');
+  if (link.dataset.sectionHash === currentHash) link.setAttribute('aria-current','location');
   else link.removeAttribute('aria-current');
  }
  if (!motion) moveLens(mobileLinks[index].offsetLeft-4);
@@ -501,6 +543,7 @@ function selectTab(index) {
 let scrollFrame = 0;
 const syncScroll = () => {
  scrollFrame = 0;
+ if(view) {selectTab(sections.findIndex(section=>section.id===view)); return;}
  let index = 0;
  sections.forEach((section,i) => {if(section.getBoundingClientRect().top <= Math.min(160, innerHeight/3)) index=i;});
  selectTab(index);
@@ -533,7 +576,9 @@ for (const name of ['pointerup','pointercancel','pointerleave']) mobile.addEvent
   const width = mobileLinks[0].offsetWidth;
   const index = Math.max(0,Math.min(4,Math.floor((event.clientX-mobile.getBoundingClientRect().left-4)/width)));
   suppressClick=true; setTimeout(() => {suppressClick=false;},100);
-  location.hash = sections[index].id; selectTab(index);
+  if(view) location.href=mobileLinks[index].href;
+  else location.hash = sections[index].id;
+  selectTab(index);
  } else selectTab(active);
 });
 mobile.addEventListener('click',event => { if (suppressClick) event.preventDefault(); });

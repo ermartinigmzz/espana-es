@@ -170,3 +170,16 @@ D. Comprobar escritorio y móvil (incluido ancho de 320 px), menú y
 - El calendario admite flechas para cambiar de día o semana e Inicio y
   Fin para los extremos de la semana. La barra móvil reserva espacio de
   desplazamiento para no tapar el foco cerca del borde inferior.
+
+12. PORTADA Y VISTAS DE SECCIÓN
+
+- La portada añade un índice editorial de Actualidad, Ejecutivo, Agenda
+  y Redes justo debajo de la fotografía. Se mantienen los enlaces de
+  ancla existentes y el recorrido completo en la portada.
+- Cada acceso abre una vista con su propio encabezado, ruta de regreso
+  a portada y navegación al resto. Los enlaces son compartibles y usan
+  ?vista= en lugar de duplicar HTML o añadir reglas de servidor.
+- Las búsquedas siguen disponibles en cada vista. Si se encuentra un
+  acto desde otra sección, su enlace abre Agenda en la fecha del acto.
+- Con JavaScript desactivado se muestra la página completa y los
+  accesos conservan anclas para llegar al contenido estático.

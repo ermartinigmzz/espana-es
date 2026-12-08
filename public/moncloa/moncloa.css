@@ -300,3 +300,35 @@ body:has(.masthead[data-panel]){overflow:hidden}
 @media(max-width:720px){html{scroll-padding-bottom:calc(78px + env(safe-area-inset-bottom))}}
 .press-header h2{letter-spacing:-.05em}
 .skip:not(:focus){opacity:0;pointer-events:none}
+
+/* La portada da acceso a las cuatro secciones sin duplicar su contenido. */
+.front-guide{padding-block:clamp(35px,6vw,78px) clamp(10px,2vw,28px)}
+.front-guide-head{display:flex;justify-content:space-between;align-items:end;gap:12px 24px;flex-wrap:wrap;margin-bottom:clamp(13px,3vw,26px)}
+.front-guide-head .eyebrow{color:var(--gold);margin-bottom:6px}
+.front-guide-head h2{font-size:clamp(1.95rem,4vw,3.8rem);letter-spacing:-.043em}
+.front-guide-head>p{font-size:.86rem;color:#374854}
+.front-guide-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid #c9c4b8}
+.front-guide-grid a{position:relative;display:grid;align-content:start;gap:8px;min-width:0;padding:16px clamp(13px,2vw,25px) 46px;text-decoration:none}
+.front-guide-grid a:first-child{padding-left:0}
+.front-guide-grid a+a{border-left:1px solid #c9c4b8}
+.front-guide-grid a:hover{background:#ebe7de}
+.front-guide-grid a:hover strong{text-decoration:underline;text-underline-offset:.2em}
+.front-guide-grid a strong{font:clamp(1.4rem,2.6vw,2.35rem)/1.05 var(--serif)}
+.front-guide-grid a span:nth-of-type(2){font-size:.81rem;color:#374854}
+.guide-index{font-size:.63rem;letter-spacing:.11em;text-transform:uppercase;font-weight:780;color:#785524}
+.guide-arrow{position:absolute;bottom:11px;right:13px;font-size:1.04rem}
+.view-path{display:flex;align-items:center;gap:9px;min-height:44px;padding-block:10px;font-size:.81rem;color:#435261}
+.view-path [aria-current]{font-weight:750}
+[data-view] .masthead{position:relative;inset:auto;background:#fff;color:#142332}
+[data-view] .mast-row{border-color:#b9bdc1}
+[data-view] .mast-brand img{filter:none}
+[data-view] .mast-panel{position:absolute;inset:100% 0 auto}
+[data-view] .chapter{padding-top:clamp(36px,6vw,87px)}
+[data-view] .section-head h1{font-size:clamp(3rem,7vw,7.3rem);letter-spacing:-.064em}
+[data-view] .section-head h1+p{margin-top:18px;max-width:48ch}
+@media(max-width:720px){
+ .front-guide-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .front-guide-grid a:nth-child(odd){padding-left:0;border-left:0}
+ .front-guide-grid a:nth-child(n+3){border-top:1px solid #c9c4b8}
+ .front-guide-grid a{padding-bottom:34px}
+}
