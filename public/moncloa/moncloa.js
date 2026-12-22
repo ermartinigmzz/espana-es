@@ -1,6 +1,6 @@
 import {events} from './archivo.js';
 import {gabinete} from './gabinete.js';
-import {abrirCarta} from './sobres.js';
+import {noticias} from './noticias.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const el = (tag, text, cls) => {
@@ -12,27 +12,77 @@ const el = (tag, text, cls) => {
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 const viewLabels = new Map([
- ['actualidad','Actualidad'], ['ejecutivo','El Ejecutivo'], ['agenda','Agenda'], ['redes','Estudio de redes'], ['traspaso','Traspaso de poderes'], ['propuesta','La propuesta']
+ ['actualidad','Actualidad'], ['ejecutivo','El Gobierno'], ['noticia','Noticia'], ['agenda','Agenda'], ['redes','Estudio de redes'], ['traspaso','Traspaso de poderes'], ['propuesta','La propuesta']
 ]);
 const params = new URLSearchParams(location.search);
 const requestedView = params.get('vista');
 const view = viewLabels.has(requestedView) ? requestedView : null;
 function viewLink(href, date) {
  if(!href.startsWith('#')) return href;
- const id = href.slice(1);
- const destination = id==='directorio' ? 'ejecutivo' : id;
+ const destination = href.slice(1);
  if(destination==='inicio') return view ? './' : href;
  if(!viewLabels.has(destination)) return href;
- if(destination===view && !date) return id==='directorio' ? href : '#contenido';
+ if(destination===view && !date) return '#contenido';
  const target = new URLSearchParams({vista:destination});
  if(date) target.set('fecha',date);
- return '?'+target.toString()+(id==='directorio' ? '#directorio' : '');
+ return '?'+target.toString();
 }
+// Las tarjetas enlazan a la nota oficial en el HTML y, con JavaScript, a la página propia.
+for(const article of document.querySelectorAll('[data-noticia]')) $('a',article).href='?vista=noticia&id='+article.dataset.noticia;
+const newsDate = new Intl.DateTimeFormat('es-ES',{dateStyle:'long',timeZone:'UTC'});
+const newsLink = (text,href,cls) => {const a=el('a',text,cls);a.href=href;return a;};
+function renderNews() {
+ const slug = params.get('id'), item = Object.hasOwn(noticias,slug) ? noticias[slug] : null, page = $('#noticia');
+ const heading = el('header','','noticia-cabecera');
+ page.append(heading);
+ if(!item) {
+  heading.append(el('h2','No encontramos esta noticia'),el('p','Puede que el enlace esté incompleto.','noticia-entradilla'),newsLink('Ver toda la actualidad','?vista=actualidad','boton-oscuro'));
+  return;
+ }
+ const meta = el('p','','press-meta'), date = el('time',newsDate.format(new Date(item.fecha)));
+ date.dateTime = item.fecha;
+ meta.append(el('span',item.tema),date);
+ heading.append(meta,el('h2',item.titulo),el('p',item.entradilla,'noticia-entradilla'));
+ if(item.imagen) {
+  const figure = el('figure','','noticia-imagen'), image = el('img');
+  image.src = item.imagen.src; image.alt = item.imagen.alt;
+  figure.append(image,el('figcaption',item.imagen.pie));
+  page.append(figure);
+ }
+ if(item.cifras) {
+  const figures = el('dl','','noticia-cifras');
+  for(const [value,label] of item.cifras) {const pair=el('div');pair.append(el('dt',label),el('dd',value));figures.append(pair);}
+  page.append(figures);
+ }
+ const layout = el('div','','noticia-columnas'), body = el('div','','noticia-texto'), aside = el('aside','','noticia-lateral');
+ for(const [title,paragraphs] of item.cuerpo) body.append(el('h3',title),...paragraphs.map(text => el('p',text)));
+ if(item.enlace) body.append(newsLink(...item.enlace,'boton-oscuro'));
+ if(item.claves) {
+  const keys = el('ul'); keys.append(...item.claves.map(text => el('li',text)));
+  aside.append(el('h3','En claro'),keys);
+ }
+ const sources = el('ul','','noticia-fuentes');
+ sources.append(...item.fuentes.map(([name,href]) => {const li=el('li');li.append(newsLink(name+' ↗',href));return li;}));
+ aside.append(el('h3','Fuentes oficiales'),sources,el('p','Texto de muestra de España.es a partir de las notas enlazadas. No es una publicación de La Moncloa.','noticia-aviso'));
+ layout.append(body,aside);
+ const more = el('section','','noticia-mas'), list = el('ul');
+ list.append(...Object.entries(noticias).filter(([key]) => key!==slug).slice(0,3).map(([key,other]) => {
+  const li = el('li'), title = el('h3'); title.append(newsLink(other.titulo,'?vista=noticia&id='+key));
+  li.append(el('p',other.tema+' · '+newsDate.format(new Date(other.fecha))),title); return li;
+ }));
+ more.append(el('h2','Más noticias'),list);
+ page.append(layout,more);
+}
+if(view==='noticia') renderNews();
+// La noticia pertenece a Actualidad en los menús.
+const menuView = view==='noticia' ? 'actualidad' : view;
 if(view) {
  document.body.dataset.view = view;
- document.title = viewLabels.get(view)+' · La Moncloa · España.es';
- for(const section of document.querySelectorAll('main > section')) section.hidden=section.id!==view;
+ const pageName = $('h2',document.getElementById(view)).textContent;
+ document.title = (view==='noticia' ? pageName : viewLabels.get(view))+' · La Moncloa · España.es';
+ for(const section of document.querySelectorAll('main > section, #noticia')) section.hidden=section.id!==view;
  $('.view-path').hidden=false;
+ if(view==='noticia') $('.view-path a').after(Object.assign(el('span','/'),{ariaHidden:'true'}),newsLink('Actualidad','?vista=actualidad'));
  $('#view-label').textContent=viewLabels.get(view);
  const sectionHeading = $('h2',document.getElementById(view));
  const pageHeading = el('h1',sectionHeading.textContent);
@@ -40,22 +90,7 @@ if(view) {
  sectionHeading.replaceWith(pageHeading);
  $('.mast-brand').href='./';
  $('.footer-base a').href='#contenido';
- if(location.hash==='#directorio' && view==='ejecutivo') $('#directorio').open=true;
 }
-
-const edition = $('.edition'), editionToggle = $('.edition-toggle');
-const syncEdition = () => {
- editionToggle.hidden = reduced.matches;
- edition.classList.toggle('is-running', !reduced.matches && editionToggle.dataset.paused !== 'true');
-};
-editionToggle.addEventListener('click', () => {
- const paused = editionToggle.dataset.paused !== 'true';
- editionToggle.dataset.paused = String(paused);
- editionToggle.setAttribute('aria-label', paused ? 'Reanudar la franja' : 'Pausar la franja');
- syncEdition();
-});
-reduced.addEventListener('change', syncEdition);
-syncEdition();
 
 const masthead = $('.masthead');
 const mastLinks = $('#mast-links');
@@ -73,7 +108,7 @@ const panels = {
  search: {panel: $('#site-search'), trigger: $('#search-trigger'), name:'buscador'}
 };
 const menuItems = {
- ejecutivo: [['Presidente del Gobierno',gabinete[0].bio], ['Vicepresidencias', '#directorio'], ['Consejo de Ministros','#ejecutivo'], ['Directorio del Ejecutivo','#directorio']],
+ ejecutivo: [['Presidente del Gobierno',gabinete[0].bio], ['Gobierno completo','?vista=ejecutivo'], ['Composición oficial','https://www.lamoncloa.gob.es/gobierno/composiciondelgobierno/Paginas/index.aspx']],
  actualidad: [['Sala de prensa','#actualidad'], ['Últimas noticias de La Moncloa','https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/Paginas/index.aspx']],
  agenda: [['Cuaderno de Moncloa','#agenda'], ['Agenda oficial','https://www.lamoncloa.gob.es/gobierno/agenda/Paginas/index.aspx']],
  redes: [['Estudio de redes','?vista=redes']],
@@ -122,11 +157,11 @@ compactMenu.addEventListener('change', () => {
 categories.forEach(button => button.addEventListener('click', () => selectCategory(button.dataset.menu)));
 
 const normalize = text => text.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
-const searchLabels = {section:'Sección', news:'Noticia', member:'Ejecutivo', agenda:'Agenda'};
+const searchLabels = {section:'Sección', news:'Noticia', member:'Gobierno', agenda:'Agenda'};
 const searchFilters = [...document.querySelectorAll('[data-search-kind]')];
 const sectionIndex = [
  {name:'Sala de prensa',href:'#actualidad',detail:'Actualidad y noticias'},
- {name:'Directorio del Ejecutivo',href:'#directorio',detail:'Gobierno, ministros y cargos'},
+ {name:'El Gobierno',href:'?vista=ejecutivo',detail:'Gobierno, ministros y cargos'},
  {name:'Cuaderno de Moncloa',href:'#agenda',detail:'Calendario y actos'},
  {name:'Traspaso de poderes',href:'#traspaso',detail:'Pasos, fechas y fuentes del relevo de Gobierno'},
  {name:'Estudio de redes',href:'?vista=redes',detail:'X, Instagram y vídeo'},
@@ -137,7 +172,7 @@ let searchKind = 'all';
 function getSearchIndex() {
  return searchIndex ??= [
   ...sectionIndex,
-  ...[...document.querySelectorAll('.news article')].map(article => ({name:$('a',article).textContent, detail:[...$('.press-meta',article).children].map(n=>n.textContent).join(' · '), keywords:article.dataset.claves+' '+$('.press-resumen',article).textContent, href:$('a',article).href, kind:'news'})),
+  ...[...document.querySelectorAll('.news article')].map(article => ({name:$('a',article).textContent, detail:[...$('.press-meta',article).children].map(n=>n.textContent).join(' · '), keywords:article.dataset.claves+' '+$('.press-resumen',article).textContent+' '+(noticias[article.dataset.noticia]?.entradilla??''), href:$('a',article).href, kind:'news'})),
   ...gabinete.map(member => ({name:member.name, detail:member.role, href:member.bio,kind:'member'})),
   ...Object.entries(events).flatMap(([date,acts]) => acts.map(([time,type,name,who,where]) => ({
    name,detail:`${fmt.format(agendaDate(date))} · ${[time,who,where].filter(Boolean).join(' · ')}`,
@@ -227,7 +262,6 @@ masthead.addEventListener('click', event => {
  setPanel(null,!target);
  if(!target) return;
  event.preventDefault();
- if(target.id==='directorio') target.open = true;
  if(target.id==='agenda' && Object.hasOwn(events,link.dataset.agendaDate)) {
   selected = agendaDate(link.dataset.agendaDate);
   renderAgenda(true);
@@ -240,14 +274,11 @@ masthead.addEventListener('click', event => {
 const roster = $('#roster');
 const rosterSearch = $('#roster-search');
 const rosterEntries = gabinete.map((member, index) => {
- const item = el('li');
- const link = el('a', member.name); link.href = member.bio;
- const show = el('button', 'Ver carta'); show.type = 'button';
- show.setAttribute('aria-label','Ver carta de '+member.name);
- show.addEventListener('click', () => {
-  abrirCarta(index);
- });
- item.append(link, el('small', member.role), show); roster.append(item);
+ const item = el('li'), link = el('a'), photo = el('img'), name = el('h3',member.name);
+ link.href = member.bio; photo.src = member.photo; photo.alt = ''; photo.width = 500; photo.height = 333; photo.loading = 'lazy';
+ link.append(photo,name); item.append(link,el('p',member.role.replace(/ en funciones$/,'')));
+ if(index>3) item.dataset.full = '';
+ roster.append(item);
  return {item, text:normalize(member.name+' '+member.role)};
 });
 $('.roster-tools').hidden = false;
@@ -262,11 +293,6 @@ function filterRoster() {
 }
 rosterSearch.addEventListener('input',filterRoster);
 filterRoster();
-
-// El directorio está plegado: cualquier enlace que lleve a él lo abre antes de desplazarse.
-document.addEventListener('click',event => {
- if(event.target.closest('a[href$="#directorio"]')) $('#directorio').open = true;
-});
 
 const filters = [...document.querySelectorAll('[data-filtro]')], articles = [...document.querySelectorAll('.news article')];
 $('.filtros').hidden = false;
@@ -412,7 +438,7 @@ function selectTab(index) {
  index = active;
  const hash = sectionHashes[index];
  const reached = desktopSections.filter(section => section.getBoundingClientRect().top<=Math.min(160, innerHeight/3)).at(-1);
- const desktopHash = view ? '#'+view : reached ? '#'+reached.id : '#inicio';
+ const desktopHash = view ? '#'+menuView : reached ? '#'+reached.id : '#inicio';
  for (const [links,currentHash] of [[mobileLinks,mobile.hasAttribute('data-fuera') ? '' : hash],[desktopLinks,desktopHash]]) for (const link of links) {
   if (link.dataset.sectionHash === currentHash) link.setAttribute('aria-current','location');
   else link.removeAttribute('aria-current');
@@ -422,7 +448,7 @@ function selectTab(index) {
 let scrollFrame = 0;
 const syncScroll = () => {
  scrollFrame = 0;
- if(view) {selectTab(sections.findIndex(section=>section.id===view)); return;}
+ if(view) {selectTab(sections.findIndex(section=>section.id===menuView)); return;}
  let index = 0;
  sections.forEach((section,i) => {if(section.getBoundingClientRect().top <= Math.min(160, innerHeight/3)) index=i;});
  selectTab(index);

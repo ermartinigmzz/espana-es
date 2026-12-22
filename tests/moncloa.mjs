@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {estadoHito,siguienteHito,cuentaAtras,estaAlDia,esValido} from '../public/moncloa/traspaso-modelo.js';
 import {gabinete} from '../public/moncloa/gabinete.js';
+import {noticias} from '../public/moncloa/noticias.js';
 import {events} from '../public/moncloa/archivo.js';
 const datos=JSON.parse(await readFile('public/moncloa/traspaso.json','utf8'));
 const t=s=>Date.parse(s);
@@ -33,10 +34,17 @@ test('los datos publicados son válidos',()=>{
  assert.ok(!esValido({}));
  for(const [dia,actos] of Object.entries(events)){assert.match(dia,/^\d{4}-\d\d-\d\d$/);for(const [hora,,titulo] of actos){assert.match(hora,/^(\d\d:\d\d)?$/);assert.ok(titulo);}}
 });
-test('cada miembro del Gobierno está en un solo sobre',async()=>{
- const fuente=await readFile('public/moncloa/sobres.js','utf8');
- const cartas=[...fuente.matchAll(/cartas:\[([\d,]+)\]/g)].flatMap(m=>m[1].split(',').map(Number)).sort((a,b)=>a-b);
- assert.deepEqual(cartas,gabinete.map((_,i)=>i));
+test('cada noticia enlazada tiene su página y una fuente oficial',async()=>{
+ const html=await readFile('public/moncloa/index.html','utf8');
+ const enlazadas=[...html.matchAll(/data-noticia="([\w-]+)"/g)].map(m=>m[1]);
+ assert.deepEqual([...enlazadas].sort(),Object.keys(noticias).sort());
+ for(const [id,n] of Object.entries(noticias)){
+  assert.ok(html.includes('>'+n.titulo+'</a>'),id);
+  assert.match(n.fecha,/^\d{4}-\d\d-\d\d$/);
+  assert.ok(n.cuerpo.length && n.fuentes.length,id);
+  for(const [,url] of n.fuentes) assert.match(url,/^https:\/\/www\.(lamoncloa|inclusion)\.gob\.es\//);
+ }
+ assert.equal(gabinete.length,22);
 });
 test('el aviso de prototipo y los destinos internos existen',async()=>{
  const html=await readFile('public/moncloa/index.html','utf8');

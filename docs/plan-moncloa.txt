@@ -232,3 +232,19 @@ Donde contradiga a los apartados anteriores, vale este.
   Traspaso, Actualidad, Ejecutivo y Agenda.
 - Pendiente: comprobar la composición del Gobierno (última revisión, 8 de
   diciembre), comparar con la web oficial en vivo y probar en iPhone y Android.
+
+16. REVISIÓN DEL 22 DE DICIEMBRE DE 2026 (TARDE)
+
+Donde contradiga a los apartados anteriores, vale este.
+
+- Franja superior: texto fijo, sin desplazamiento ni botón de pausa.
+- Portada: solo la fotografía y el nombre. Sin lema, botón ni crédito
+  sobre la foto. El pie cita lamoncloa.gob.es como origen de los datos.
+- Gobierno: retratos con nombre, cargo y ficha oficial. Se retiran los
+  sobres y las cartas (sobres.js), poco institucionales. En la portada
+  salen Presidencia y vicepresidencias; los 22, en ?vista=ejecutivo.
+- Noticias propias: noticias.js guarda cinco artículos de muestra, que se
+  abren en ?vista=noticia&id=. Cada uno enlaza a sus fuentes y avisa de
+  que no es una publicación de La Moncloa. Sin JavaScript, las tarjetas
+  llevan a la nota oficial.
+- Pie: dirección postal de La Moncloa y resplandor sin bordes visibles.

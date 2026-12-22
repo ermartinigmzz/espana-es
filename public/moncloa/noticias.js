@@ -1,0 +1,58 @@
+// Artículos de muestra: resúmenes propios a partir de notas oficiales. Cada uno enlaza a su fuente.
+const web = 'https://www.lamoncloa.gob.es/';
+export const noticias = {
+ 'escudo-social': {
+  tema:'Consejo de Ministros', fecha:'2026-12-21', titulo:'El escudo social se prorroga hasta el 31 de enero',
+  entradilla:'El Consejo de Ministros alarga un mes la protección de los suministros básicos y los descuentos del bono social eléctrico.',
+  imagen:{src:'./assets/prensa.webp',alt:'Elma Saiz en la sala de prensa de La Moncloa',pie:'Elma Saiz, portavoz del Gobierno en funciones. Imagen de archivo.'},
+  claves:['No se puede cortar el agua, la luz ni el gas a consumidores vulnerables.','El bono social eléctrico mantiene sus descuentos extraordinarios.','Las medidas se aplican durante enero de 2027.'],
+  cuerpo:[
+   ['Qué se ha aprobado',['El Gobierno ha prorrogado varias medidas del Plan Integral de Respuesta a la Crisis en Oriente Medio. La más directa para los hogares es la prohibición de cortar los suministros básicos a los consumidores vulnerables, que sigue vigente hasta el 31 de enero.','También hay ayudas para los sectores agrario y pesquero y para el transporte por carretera.']],
+   ['Inversión extranjera y RTVE',['El Consejo ha aprobado además una norma sobre inversión extranjera. Busca combinar la apertura a los inversores con la protección de los sectores estratégicos.','Otra medida aclara el tratamiento fiscal de RTVE a efectos de su financiación. Según la portavoz, no cambia sus obligaciones tributarias ni condona deudas.']],
+   ['Qué falta',['Los decretos leyes necesitan la convalidación del Congreso, que se constituye el 23 de diciembre.']]
+  ],
+  fuentes:[['Resumen del Consejo de Ministros',web+'consejodeministros/resumenes/paginas/2026/211226-rueda-prensa-ministros.aspx']]
+ },
+ 'pensiones-2027': {
+  tema:'Seguridad Social', fecha:'2026-12-17', titulo:'Las pensiones contributivas subirán un 3,5 % en 2027',
+  entradilla:'La subida se aplica desde el 1 de enero. Es mayor en las pensiones mínimas, las no contributivas y el ingreso mínimo vital.',
+  cifras:[['3,5 %','Pensiones contributivas'],['8,8 %','Pensiones mínimas, aproximadamente'],['14,1 %','No contributivas e ingreso mínimo vital']],
+  cuerpo:[
+   ['Cómo se calcula',['La subida de las contributivas sigue la inflación media entre diciembre de 2025 y noviembre de 2026, según la fórmula de la Ley 21/2021. Afecta a más de 10,6 millones de pensiones.']],
+   ['Cuánto suben las mínimas',['La pensión mínima de jubilación a partir de los 65 años, para quien vive solo, pasa de 13.106,80 a 14.266 euros al año.','El aumento llega al 14,2 % en las pensiones con cónyuge a cargo y en las de viudedad con cargas familiares.']],
+   ['Qué falta',['El Consejo de Ministros aprobó el real decreto ley el 15 de diciembre y el BOE lo publicó al día siguiente. Está pendiente de convalidación en el Congreso.']]
+  ],
+  fuentes:[['Nota de la Seguridad Social en La Moncloa',web+'serviciosdeprensa/notasprensa/inclusion/paginas/2026/171226-revalorizacion-pensiones.aspx'],['Ministerio de Inclusión, Seguridad Social y Migraciones','https://www.inclusion.gob.es/w/mas-de-10-6-millones-de-pensiones-contributivas-subiran-el-3-5-y-las-minimas-y-no-contributivas-lo-haran-entre-el-8-8-y-el-14-2-en-2027'],['Consejo de Ministros del 15 de diciembre',web+'consejodeministros/resumenes/paginas/2026/151226-rueda-prensa-ministros.aspx']]
+ },
+ 'reunion-traspaso': {
+  tema:'Presidencia', fecha:'2026-12-14', titulo:'Sánchez y Feijóo abren el traspaso de poderes',
+  entradilla:'El presidente en funciones recibió en La Moncloa al presidente del Partido Popular para facilitar el relevo en el Gobierno.',
+  imagen:{src:'./assets/hero.webp',alt:'Fachada del Palacio de la Moncloa',pie:'Palacio de la Moncloa. Imagen de archivo.'},
+  cuerpo:[
+   ['Para qué sirvió la reunión',['Pedro Sánchez y Alberto Núñez Feijóo se reunieron el 14 de diciembre. Según La Moncloa, el objetivo era facilitar el traspaso de poderes a un nuevo Gobierno tras las elecciones generales del 29 de noviembre.']],
+   ['Los siguientes pasos',['Los equipos tienen prevista una reunión en el Complejo de la Moncloa el 22 de diciembre. El Congreso y el Senado se constituyen al día siguiente.','Después llegan las consultas del Rey, el debate de investidura y la toma de posesión. Esas fechas aún no se han anunciado.']]
+  ],
+  enlace:['Seguir el traspaso paso a paso','?vista=traspaso'],
+  fuentes:[['Nota de La Moncloa',web+'presidente/actividades/paginas/2026/141226-sanchez-reuni-n-feijoo.aspx'],['Agenda del Gobierno',web+'gobierno/agenda/paginas/agenda.aspx']]
+ },
+ 'ley-universitaria': {
+  tema:'Consejo de Ministros', fecha:'2026-12-01', titulo:'El Gobierno recurrirá la ley universitaria andaluza',
+  entradilla:'El recurso de inconstitucionalidad afecta a nueve artículos de la Ley 1/2026, Universitaria para Andalucía.',
+  claves:['El Gobierno sostiene que la ley invade competencias del Estado.','También considera que afecta a la autonomía de las universidades.','El acuerdo pide suspender los artículos recurridos.'],
+  cuerpo:[
+   ['Los motivos',['El Gobierno se apoya en un informe del Consejo de Estado. Considera que la norma entra en materias estatales: Seguridad Social, legislación laboral y normativa básica universitaria.','Entre los puntos discutidos están las nuevas modalidades de contratación de personal docente e investigador, que quedan fuera del catálogo de la Ley Orgánica 2/2023.']],
+   ['La autonomía universitaria',['Según el Gobierno, la ley regula asuntos que corresponden a los estatutos y a los órganos propios de cada universidad.']],
+   ['Qué puede pasar ahora',['El acuerdo invoca el artículo 161.2 de la Constitución para pedir la suspensión de los preceptos impugnados. La decisión de fondo corresponde al Tribunal Constitucional.']]
+  ],
+  fuentes:[['Resumen del Consejo de Ministros',web+'consejodeministros/resumenes/Paginas/2026/011226-rueda-prensa-ministros.aspx'],['Referencia del Consejo de Ministros',web+'consejodeministros/referencias/paginas/2026/20261201-referencia-rueda-de-prensa-ministros.aspx']]
+ },
+ 'espana-brasil': {
+  tema:'Presidencia', fecha:'2026-11-16', titulo:'España y Brasil refuerzan su relación bilateral',
+  entradilla:'Pedro Sánchez recibió en La Moncloa a Luiz Inácio Lula da Silva, en su primera visita a un país europeo desde su reelección.',
+  cuerpo:[
+   ['De qué hablaron',['Los dos presidentes repasaron la agenda bilateral, con el objetivo de reforzar los vínculos económicos y sociales.','También trataron el futuro de las Naciones Unidas y la defensa de las instituciones democráticas. Sánchez destacó el derecho internacional y el multilateralismo.']],
+   ['El precedente',['En abril de 2026 ambos presidieron en Barcelona la primera Cumbre España-Brasil.']]
+  ],
+  fuentes:[['Nota de La Moncloa',web+'presidente/actividades/paginas/2026/161126-sanchez-encuentro-lula.aspx'],['I Cumbre España-Brasil',web+'presidente/actividades/Paginas/2026/170426-sanchez-cumbre-espana-brasil.aspx']]
+ }
+};
