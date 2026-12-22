@@ -465,7 +465,9 @@ const syncScroll = () => {
 const queueScroll = () => { if (!scrollFrame) scrollFrame=requestAnimationFrame(syncScroll); };
 // La cabecera va sobre la foto y pasa a blanca y compacta al desplazarse.
 const syncMasthead = () => {
- masthead.toggleAttribute('data-stuck',scrollY > $('.aviso').offsetHeight + $('.edition').offsetHeight + 24);
+ // Margen entre encoger y crecer, para que no parpadee si la página se detiene en el límite.
+ const pinned = $('.aviso').offsetHeight + $('.edition').offsetHeight;
+ masthead.toggleAttribute('data-stuck',scrollY > pinned + (masthead.hasAttribute('data-stuck') ? 4 : 24));
 };
 addEventListener('scroll',syncMasthead,{passive:true});
 syncMasthead();

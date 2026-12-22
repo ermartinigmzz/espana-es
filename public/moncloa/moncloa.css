@@ -322,7 +322,6 @@ body{--edition-height:36px;--mast-height:148px;--mast-word:.78rem}
 .mast-links a{letter-spacing:.11em}
 .mast-control{letter-spacing:.12em}
 .mast-panel,[data-view] .mast-panel{position:absolute;inset:100% 0 auto;height:var(--panel-height,70dvh)}
-@media(min-width:721px){.masthead[data-stuck]:not([data-panel]){--mast-height:112px}.masthead[data-stuck]:not([data-panel]) .mast-row{min-height:64px}.masthead[data-stuck]:not([data-panel]) .mast-brand{grid-template-columns:auto auto;align-items:center;gap:2px 10px}.masthead[data-stuck]:not([data-panel]) .mast-links a{min-height:46px}}
 
 /* Portada */
 .hero{min-height:calc(100svh - var(--edition-height) - 40px);justify-items:start;padding-bottom:28px;gap:26px}
@@ -449,7 +448,6 @@ body{--edition-height:36px;--mast-height:148px;--mast-word:.78rem}
 /* Marca: conserva la serifa original, distinta de la de los titulares, y respira más. */
 .mast-brand{font:1rem/1 Georgia,'Times New Roman',serif;letter-spacing:.06em;gap:14px}
 .mast-brand span{margin-right:-.06em}
-@media(min-width:721px){.masthead[data-stuck]:not([data-panel]) .mast-brand{gap:20px}}
 @media(max-width:720px){.mast-brand{font-size:.82rem;gap:10px}}
 
 /* Portada limpia: solo la foto y el nombre */
@@ -521,3 +519,20 @@ body{--edition-height:36px;--mast-height:148px;--mast-word:.78rem}
 .sticker[data-cortes] img{width:29px;height:48px}
 .agenda-stamp[data-cortes]{gap:6px;background:#fff;text-align:center}
 .agenda-stamp[data-cortes] img{width:43px;height:72px}
+
+/* La cabecera encoge sin mover la página: lo que pierde de alto lo gana de margen.
+   Si la suma cambiara, el desplazamiento la haría crecer y encoger en bucle. */
+@media(min-width:721px){
+ .masthead,[data-view] .masthead{--alto:148px;height:var(--alto);margin-bottom:calc(-1*var(--alto));transition:height .22s ease-out,margin-bottom .22s ease-out,background-color .22s,color .22s}
+ [data-view] .masthead{margin-bottom:calc(148px - var(--alto))}
+ .masthead[data-stuck]:not([data-panel]){--alto:116px}
+ .mast-row{transition:min-height .22s ease-out,border-color .22s}
+ .mast-brand{transition:gap .22s ease-out}
+ .mast-brand img{transition:height .22s ease-out,filter .22s}
+ .mast-links a{transition:min-height .22s ease-out}
+ .masthead[data-stuck]:not([data-panel]) .mast-row{min-height:72px}
+ .masthead[data-stuck]:not([data-panel]) .mast-brand{gap:8px}
+ .masthead[data-stuck]:not([data-panel]) .mast-brand img{height:30px}
+ .masthead[data-stuck]:not([data-panel]) .mast-links a{min-height:43px}
+}
+@media(prefers-reduced-motion:reduce){.masthead,[data-view] .masthead,.masthead *{transition:none}}
