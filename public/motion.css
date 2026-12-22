@@ -124,7 +124,7 @@
 .site-menu[open] .menu-primary a:nth-child(3){animation-delay:.26s}
 .site-menu[open] .menu-primary a:nth-child(4){animation-delay:.3s}
 .site-menu[open] .menu-primary a:nth-child(5){animation-delay:.34s}
-.site-menu[open] .menu-primary a:nth-child(6){animation-delay:.38s}
+.site-menu[open] .menu-primary a:nth-child(6){animation-delay:.38s}.site-menu[open] .menu-primary a:nth-child(7){animation-delay:.42s}
 .site-menu[open] .menu-secondary{
   animation:menu-fade .4s .42s var(--motion-ease) both;
 }
