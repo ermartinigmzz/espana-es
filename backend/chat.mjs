@@ -280,7 +280,7 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
    if(!sedes){
     try{sedes=await gatherSedesContext(question,fetcher,signal?AbortSignal.any([signal,AbortSignal.timeout(12000)]):AbortSignal.timeout(12000))}catch{}
    }
-   const proposalAsk=/(casa\s?47|epadron|e-padr[oó]n|mi carpeta ciudadana|propuestas?|programa de espa[nñ]a)/i.test(question);
+   const proposalAsk=/(casa\s?47|epadron|e-padr[oó]n|mi carpeta ciudadana|propuestas?|programa de espa[nñ]a|\bcncia\b|fuerza tecnol[oó]gica|estudio nacional de dise[nñ]o)/i.test(question);
    const kindForcesOfficial=['alta_padron','volante_padron','registro','dni','aeat_cita','seg_social_alta','tie','licencia'].includes(searchPlan?.kind)
     ||['alta_padron','volante_padron','registro','dni','aeat_cita','seg_social_alta','tie','licencia'].includes(queryProfile?.procedureKind);
    officialSedes=!!(sedes&&prefersOfficialSedes(question))||(proceduralEarly&&!proposalAsk)||kindForcesOfficial||!!(queryProfile?.intent?.dniRenewal||queryProfile?.intent?.aeatCita||queryProfile?.intent?.segSocialAlta||queryProfile?.intent?.tieRenewal||queryProfile?.intent?.volanteSalamanca||queryProfile?.intent?.altaPadronSalamanca);
@@ -291,7 +291,7 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
    const wantPablogguz=pablogguzLinksLikely(question);
    const wantGobiernoAlerta=gobiernoAlertaLikely(question);
    const willFetch=reformaLikely(question)||welfarePriority||wantSpainMcp;
-   const proposalTitle=proposal?globalThis.EspanaPropuestas?.groups?.[proposal.group]?.title:null;
+   const proposalTitle=proposal&&!proposal.complementa?globalThis.EspanaPropuestas?.groups?.[proposal.group]?.title:null;
    emit({type:'intent',text:buildIntent({willFetch,proposalTitle,sedes,officialSedes,welfarePriority,intentProfile:queryProfile?.intent,spainMcp:wantSpainMcp,searchPlan})});
    if(sedes){
     const sedeLogos=(sedes.logos?.length?sedes.logos:sedes.sources?.map(s=>s.url).filter(Boolean)||[]).slice(0,5);
@@ -360,7 +360,8 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
    const greeting=/^(hola[!,. ¿?]*|gracias[!. ]*|buenos dias[!. ]*|buenas tardes[!. ]*)$/i.test(question.normalize('NFD').replace(/[\u0300-\u036f]/g,''));
    // Trámites: siempre búsqueda en vivo (inventario = preview). Proposals already nulled when officialSedes.
 // Vision turns stay on chat/completions (multimodal); PDF-only can keep live search.
-   let needsSearch=!proposal&&(procedural||officialSedes||willFetch||!!sedes||(!reforma&&!spainMcp&&!sedes?.liveRead))&&!greeting;
+   if(proposal?.complementa)system+='\nEsta persona busca opciones reales. Responde primero con becas, contratos y ayudas vigentes, comprobados en fuentes oficiales. Al final, en una o dos frases, menciona la propuesta anterior y deja claro que todavía no existe.\n';
+   let needsSearch=(!proposal||proposal.complementa)&&(procedural||officialSedes||willFetch||!!sedes||(!reforma&&!spainMcp&&!sedes?.liveRead))&&!greeting;
    if(hasImages||brechas?.avisos.length)needsSearch=false;
    system+=attachmentSystemHint(attachments);
    const catalogMiss=!!(sedes?.catalogMiss||sedes?.weakHit);
@@ -378,7 +379,7 @@ async function streamGrok({messages,env,fetcher,signal,proposal,sedes,question,o
    // Sin timeout artificial: Vercel maxDuration + cancelación del usuario.
    upstream=await openGrokStream({fetcher,needsSearch,model,env,key,input,signal,emit});
 
-   if(proposal){
+   if(proposal&&!proposal.complementa){
     const g=globalThis.EspanaPropuestas?.groups?.[proposal.group];
     if(g)emit({type:'identity',name:g.title+' · Propuesta',logo:g.logo});
    }
@@ -713,7 +714,7 @@ export async function handleChat(request,env,fetcher=fetch){
  let sedes=null;
 
  const proceduralFocus=isAdministrativeProcedure(focus);
- const officialSedes=!!(queryProfile.intent.volanteSalamanca||queryProfile.intent.altaPadronSalamanca||queryProfile.intent.dniRenewal||queryProfile.intent.aeatCita||queryProfile.intent.segSocialAlta||queryProfile.intent.tieRenewal||proceduralFocus&&!/(casa\s?47|epadron|e-padr[oó]n|mi carpeta ciudadana|propuestas?|programa de espa[nñ]a)/i.test(focus)||(sedes&&prefersOfficialSedes(focus)));
+ const officialSedes=!!(queryProfile.intent.volanteSalamanca||queryProfile.intent.altaPadronSalamanca||queryProfile.intent.dniRenewal||queryProfile.intent.aeatCita||queryProfile.intent.segSocialAlta||queryProfile.intent.tieRenewal||proceduralFocus&&!/(casa\s?47|epadron|e-padr[oó]n|mi carpeta ciudadana|propuestas?|programa de espa[nñ]a|\bcncia\b|fuerza tecnol[oó]gica|estudio nacional de dise[nñ]o)/i.test(focus)||(sedes&&prefersOfficialSedes(focus)));
  // Enrutado a sedes oficiales: no mezclar identidad/fuentes del corpus de propuestas.
  if(officialSedes)proposal=null;
 

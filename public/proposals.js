@@ -1,6 +1,6 @@
 /* Shared, attributed programme. These are proposals, not current legal entitlements. */
 (()=>{
-const groups={casa47:{title:'CASA47',url:'casa47.html',aliases:['casa 47','vpo','vivienda'],anchor:'casa47',logo:'assets/casa47.png'},carpeta:{title:'Mi Carpeta Ciudadana',url:'mi-carpeta-ciudadana.html',aliases:['carpeta','enacion'],anchor:'carpeta-ciudadana',logo:'assets/mi-carpeta-ciudadana.png'},epadron:{title:'ePadrón',url:'epadron.html',aliases:['padron','mudanza','mudarm','domicilio','empadron'],anchor:'epadron',logo:'escudo-dorado.svg'}};
+const groups={casa47:{title:'CASA47',url:'casa47.html',aliases:['casa 47','vpo','vivienda'],anchor:'casa47',logo:'assets/casa47.png'},carpeta:{title:'Mi Carpeta Ciudadana',url:'mi-carpeta-ciudadana.html',aliases:['carpeta','enacion'],anchor:'carpeta-ciudadana',logo:'assets/mi-carpeta-ciudadana.png'},epadron:{title:'ePadrón',url:'epadron.html',aliases:['padron','mudanza','mudarm','domicilio','empadron'],anchor:'epadron',logo:'escudo-dorado.svg'},cncia:{title:'CNCIA',url:'/cncia',aliases:['fuerza tecnologica','fondo espana ai','centro nacional de ciberseguridad','becas y primer empleo','becas y empleo'],anchor:'cncia',logo:'/cncia/assets/marca.svg',soloExplicito:true,aviso:'Es una **propuesta** de España.es: el CNCIA no existe y no hay ninguna convocatoria abierta.'},end:{title:'Estudio Nacional de Diseño',url:'/estudio',aliases:['estudio nacional','logo de end','web de end'],anchor:'end',logo:'/estudio/assets/marca.svg',soloExplicito:true,aviso:'Es una **propuesta** de España.es: el Estudio Nacional de Diseño no existe y no es un organismo público.'}};
 const measures=[
 {id:'gestion-vpo',group:'casa47',title:'Una gestión común de la vivienda protegida',text:'CASA47 absorbería todas las VPO de los PMV (organismos municipales de vivienda) y de los departamentos de vivienda de cada comunidad autónoma para gestionarlas de manera común. El objetivo propuesto es construir 1 millón de viviendas de protección oficial.',keywords:'casa47 casa 47 vivienda vpo millon construir construccion municipal pmv comunidad autonomica absorber'},
 {id:'avales-jovenes',group:'casa47',title:'Más apoyo para comprar y alquilar',text:'Se propone un aval público de hasta el 25% del valor de la vivienda para jóvenes hipotecados, avales para alquiler y la ampliación del Bono Joven de Alquiler. En esta propuesta, se considera joven a quien tiene entre 16 y 30 años, ambos incluidos. Este tramo no equivale a un derecho vigente ni permite contratar una hipoteca siendo menor de edad; los requisitos específicos de cada medida quedan por desarrollar. No se fijan aquí los importes del bono.',keywords:'aval garantia joven jovenes hipoteca hipotecados 25 bono alquiler comprar compra edad requisitos 16 30 años jovenes'},
@@ -15,7 +15,14 @@ const measures=[
 {id:'control-ciudadano',group:'carpeta',title:'Transparencia y control ciudadano',text:'Publicar en tiempo real gastos, contratos y retribuciones públicas, con información accesible para el control ciudadano. Es parte del diseño propuesto; los paneles de esta web no muestran datos públicos en directo.',keywords:'transparencia gasto gastos contrato contratos retribucion retribuciones salario sueldo sueldos tiempo real control ciudadano'},
 {id:'administracion-accesible',group:'carpeta',title:'Digital, inclusiva y segura',text:'Una Administración 100% digital, inclusiva y eficiente: diseño moderno y accesible, tecnologías seguras y automatización de procesos. El proyecto persigue que la simplificación llegue a todos los usuarios, sin barreras de dispositivo o accesibilidad.',keywords:'accesible accesibilidad inclusiva eficiente automatizacion seguridad privacidad digital tecnologia'},
 {id:'padron-unificado',group:'epadron',title:'Un padrón conectado con el INE',text:'Crear ePadrón, una plataforma unificada entre ayuntamientos, administraciones y el Instituto Nacional de Estadística (INE) para coordinar el padrón municipal. Es una propuesta de sistema común; no está conectada a registros reales en esta demostración.',keywords:'epadron padron empadronar empadronamiento municipio municipal ayuntamiento ine estadistica registro unificado'},
-{id:'cambio-domicilio',group:'epadron',title:'Cambiar de domicilio una sola vez',text:'Al solicitar el alta en un nuevo municipio, el sistema propuesto coordinaría la baja automática del padrón anterior y la actualización de domicilio ante las administraciones correspondientes, como AEAT, Seguridad Social y DGT. El flujo conceptual también contempla coordinar padrón y otros servicios en el nacimiento de un hijo.',keywords:'mudanza mudar mudarme domicilio direccion cambio baja alta anterior automatico automatica nacimiento hijo bebe'}
+{id:'cambio-domicilio',group:'epadron',title:'Cambiar de domicilio una sola vez',text:'Al solicitar el alta en un nuevo municipio, el sistema propuesto coordinaría la baja automática del padrón anterior y la actualización de domicilio ante las administraciones correspondientes, como AEAT, Seguridad Social y DGT. El flujo conceptual también contempla coordinar padrón y otros servicios en el nacimiento de un hijo.',keywords:'mudanza mudar mudarme domicilio direccion cambio baja alta anterior automatico automatica nacimiento hijo bebe'},
+{id:'propuesta',group:'cncia',href:'/cncia',title:'Un solo centro para la ciberseguridad y la IA',text:'El Centro Nacional de Ciberseguridad e Inteligencia Artificial (CNCIA) reuniría competencias que hoy se reparten entre varios organismos. La propuesta parte de un presupuesto orientativo de 500 millones de euros al año.',keywords:'centro organismo incibe ccn aesia presupuesto coste millones ciberseguridad inteligencia artificial'},
+{id:'becas',group:'cncia',href:'/cncia/empleo#comparar',title:'Beca para seguir formándote',text:'Para quien terminó una FP o estudios universitarios hace tres años o menos. Cubriría la matrícula de un curso de especialización, un grado superior o un máster, con una ayuda mensual durante un curso. Se proponen 500 becas el primer año. La beca es para estudiar y nunca cubriría un puesto de trabajo.',keywords:'beca becas estudiar matricula ayuda fp universidad master recien titulado graduado estudiante'},
+{id:'primer-empleo',group:'cncia',href:'/cncia/empleo',title:'Puesto de un año para recién titulados',text:'Un contrato de un año a jornada completa en un equipo público, con tutor, vacaciones, cotización y sueldo según convenio. No se pediría experiencia. Se firmaría en los tres años siguientes a terminar los estudios, o cinco con discapacidad, que es el plazo del contrato formativo para la práctica profesional. Se proponen 300 puestos el primer año, la mitad para FP. No daría una plaza fija.',keywords:'puesto trabajo empleo temporal contrato año laboral primer experiencia sueldo fp universidad recien titulado graduado practicas'},
+{id:'fuerza-tecnologica',group:'cncia',href:'/cncia/fuerza',title:'Fuerza Tecnológica',text:'Profesionales de la tecnología trabajarían dos años en ministerios, hospitales y ayuntamientos para arreglar sus servicios digitales. Se inspira en US Tech Force. La primera promoción sería de 150 personas.',keywords:'fuerza tecnologica tech force profesionales dos años equipo programacion datos perfil'},
+{id:'fondo',group:'cncia',href:'/cncia/formacion#fondo',title:'Fondo España AI',text:'Dinero para que institutos, centros de FP y universidades acerquen la ciberseguridad y la inteligencia artificial a su alumnado: laboratorios, capacidad de cálculo, formación del profesorado y retos entre centros. La dotación está por definir.',keywords:'fondo ai centros institutos profesorado laboratorio financiacion'},
+{id:'estudio',group:'end',href:'/estudio',title:'Servicios públicos bien diseñados',text:'El Estudio Nacional de Diseño (END) diseñaría los servicios digitales del Estado para que se entiendan, funcionen en el móvil y se terminen en una sola vez. Se inspira en el National Design Studio de Estados Unidos.',keywords:'diseño estudio servicios digitales national design studio'},
+{id:'trabajos',group:'end',href:'/estudio#trabajos',title:'Los trabajos del Estudio Nacional de Diseño',text:'La web reúne los prototipos de España.es, La Moncloa, Mi Carpeta Ciudadana, CASA47, ePadrón y el CNCIA.',keywords:'trabajos proyectos prototipos moncloa web'}
 ];
 const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const stop=new Set('que como para por una unos unas del las los con desde esta este esto eso mas sus mis cual cuales cuando donde puedo seria funcionaria explicame sobre todo todas todos propuesta propuestas quiero saber hay hace hacer tiene tendria'.split(' '));
@@ -26,14 +33,18 @@ function retrieve(messages){
  if(ministry)return {text:'El proyecto España.es se presenta bajo Transformación Nacional, Reto Digital, Juvenil y de la Vivienda. Esta denominación pertenece al prototipo conceptual.',sources:[{url:'acerca-de.html',title:'Marco del proyecto'}],group:'carpeta'};
  const tokens=query.match(/[a-z0-9]+/g)?.filter(t=>t.length>2&&!stop.has(t))||[];
  const broad=/todas las propuestas|todo el programa|resumen del programa/.test(query);
- function topic(text){const q=normalize(text);return Object.entries(groups).find(([id,g])=>[id,g.title,...(g.aliases||[])].some(a=>q.includes(normalize(a))))?.[0]||null;}
+ function topic(text){const q=normalize(text);return Object.entries(groups).find(([id,g])=>[id,g.title,...(g.aliases||[])].some(a=>q.includes(normalize(a))&&!['cncia','end'].includes(a)))?.[0]||(/\bcncia\b/.test(q)?'cncia':/\bend\b/.test(q)&&!/week ?end|front|back/.test(q)?'end':measures.find(m=>groups[m.group].soloExplicito&&q.includes(normalize(m.title)))?.group||null);}
  let explicit=topic(query);
  let scored=measures.map(m=>({m,score:tokens.reduce((n,t)=>n+(normalize(m.title+' '+m.text+' '+(m.keywords||'')).split(/[^a-z0-9]+/).some(w=>w===t||t.length>4&&w.startsWith(t))?1:0),0)}));
  // Short follow-ups inherit the last identifiable topic, not unrelated previous text.
  if(!explicit&&(/^(y |y los |y las |cuanto |cuales |que requisitos|esta vigente|es ley|ya puedo|puedo solicitar)/.test(query)||!tokens.length)){
   for(let i=messages.length-2;i>=0;i--){if(messages[i].role!=='user')continue;const prev=normalize(messages[i].content);explicit=topic(prev);if(explicit)break;}
  }
+ // Quien acaba de estudiar tecnología busca opciones reales: la propuesta solo acompaña a la respuesta.
+ const complementa=!explicit&&/\b(becas?|primer (empleo|trabajo)|recien (titulad|graduad|salid)\w*|acab(o|e) de (terminar|acabar|graduar\w*))\b/.test(query)&&/\b(ciberseguridad|informatic\w*|inteligencia artificial|ia|program\w*|tecnolog\w*|smr|asir|dam|daw|telematica)\b/.test(query);
+ if(complementa)explicit='cncia';
  if(explicit)scored=scored.filter(x=>x.m.group===explicit);
+ else scored=scored.filter(x=>!groups[x.m.group].soloExplicito);
  scored.sort((a,b)=>b.score-a.score);
  let chosen;
  const overview=/que (es|propone)|explicame todas|resumen|como funcionaria/.test(query);
@@ -45,10 +56,10 @@ function retrieve(messages){
  const groupKey=explicit||chosen[0].group;
  const groupTitle=groups[groupKey].title;
  const intent=`Voy a consultar la propuesta de ${groupTitle} en el programa de España.es.`;
- const disclaimer=asksCurrent?'Estas son **propuestas** del proyecto de Alex Martín, no derechos ni ayudas vigentes. Esta web no permite solicitar ayudas ni presentar trámites.\n\n':'';
+ const disclaimer=groups[groupKey].aviso?groups[groupKey].aviso+'\n\n':asksCurrent?'Estas son **propuestas** del proyecto de Alex Martín, no derechos ni ayudas vigentes. Esta web no permite solicitar ayudas ni presentar trámites.\n\n':'';
  const body=chosen.map(m=>`## ${m.title}\n\n${m.text}`).join('\n\n');
  const text=`${disclaimer}${body}`;
- return {text,intent,group:groupKey,sources:chosen.map(m=>({url:groups[m.group].url+'#'+m.id,title:m.title+' · Propuesta'}))};
+ return {text,intent,group:groupKey,...(complementa&&{complementa}),sources:chosen.map(m=>({url:m.href||groups[m.group].url+'#'+m.id,title:m.title+' · Propuesta'}))};
 }
 async function* answer({messages,signal}){
  const result=retrieve(messages);if(!result)return;
@@ -57,7 +68,8 @@ async function* answer({messages,signal}){
  yield {type:'intent',text:result.intent||`Voy a consultar la propuesta de ${g.title} en el programa de España.es.`};
  yield {type:'status',text:'Preparando tu respuesta…',logos:[g.logo,'favicon.svg']};
  yield {type:'identity',name:g.title+' · Propuesta',logo:g.logo};
- for(const paragraph of result.text.split('\n\n')){
+ const hoy=result.complementa?'## Lo que ya puedes pedir hoy\n\n- [Contrato formativo para la práctica profesional](https://www.sepe.es/HomeSepe/que-es-el-sepe/comunicacion-institucional/publicaciones/publicaciones-oficiales/listado-pub-empleo/guia-contratos/contrato-en-practicas): entre seis meses y un año, en los tres años siguientes a terminar los estudios. Guía del SEPE.\n- [Becas del Ministerio de Educación](https://www.becaseducacion.gob.es/) para seguir estudiando.\n\n## La propuesta de España.es\n\n':'';
+ for(const paragraph of (hoy+result.text).split('\n\n')){
   if(signal?.aborted)throw new DOMException('Cancelado','AbortError');
   yield {type:'delta',text:paragraph+'\n\n'};
  }

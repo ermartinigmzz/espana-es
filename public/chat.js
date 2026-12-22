@@ -421,6 +421,8 @@
   if(/\bsalamanca\b/.test(q)&&/\b(alta|procedimiento|empadron|padron)\b/.test(q)&&!/\b(volante|certificado)\b/.test(q))return 'Voy a consultar el procedimiento de alta/empadronamiento en el Ayuntamiento de Salamanca.';
   if(/\bsalamanca\b/.test(q)&&/\b(volante|certificado)\b/.test(q))return 'Voy a consultar la sede del Ayuntamiento de Salamanca para volante o certificado de padrón.';
   if(/\b(sede|sedes|aeat|dgt|sepe|catastro|ayuntamiento|salamanca|barcelona|madrid|tarragona)\b/.test(q)&&/\b(tramite|sede|catalogo|portal|empadron)\b/.test(q))return 'Voy a consultar sedes y portales del inventario público.';
+  if(/\b(cncia|fuerza tecnologica|fondo espana ai)\b/.test(q))return 'Voy a consultar la propuesta del CNCIA.';
+  if(/\bestudio nacional\b/.test(q))return 'Voy a consultar la propuesta del Estudio Nacional de Diseño.';
   if(/\b(epadron|padron|empadron|domicilio|mudanz)/.test(q))return 'Voy a consultar la propuesta de ePadrón y las fuentes oficiales del padrón.';
   if(/\b(casa\s?47|vpo|vivienda)/.test(q))return 'Voy a consultar la propuesta de CASA47 en el programa de España.es.';
   if(/\b(carpeta|enacion)/.test(q))return 'Voy a consultar la propuesta de Mi Carpeta Ciudadana.';
@@ -1122,6 +1124,17 @@ footer{margin-top:40px;font-size:11px;color:#626973;line-height:1.6}
 
  function open(text){if(!view.open)view.showModal();window.EspanaUI.lock();if(text)ask(text);else input.focus()}
  document.querySelectorAll('.demo-form').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();const i=f.querySelector('input');if(i.value.trim()){open(i.value);i.value=''}else i.focus()}));
+ // «/#pregunta=…» abre el chat. Solo se envía sola si el enlace viene de esta misma web.
+ function desdeEnlace(){
+  if(!location.hash.startsWith('#pregunta='))return;
+  let texto='';try{texto=decodeURIComponent(location.hash.slice(10)).trim().slice(0,300)}catch{}
+  window.history.replaceState(null,'',location.pathname+location.search);if(!texto)return;
+  let propio=false;try{propio=new URL(document.referrer).origin===location.origin}catch{}
+  if(propio)open(texto);else{open();input.value=texto}
+ }
+ addEventListener('hashchange',desdeEnlace);
+ // El transporte se carga después de este archivo.
+ if(document.readyState==='complete')desdeEnlace();else addEventListener('load',desdeEnlace);
  form.addEventListener('submit',e=>{e.preventDefault();if(controller)controller.abort();else ask(input.value)});
  input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!controller)ask(input.value)}});
  input.addEventListener('input',()=>{syncSendEnabled();input.style.height='auto';input.style.height=Math.min(input.scrollHeight,150)+'px'});
