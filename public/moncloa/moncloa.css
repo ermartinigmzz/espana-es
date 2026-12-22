@@ -553,3 +553,9 @@ body{--edition-height:36px;--mast-height:148px;--mast-word:.78rem}
 .social-controls{background:#fff;border-color:#d3d8df}.social-control-head{border-color:#d3d8df}
 .social-preview,.social-controls{border-radius:6px}
 .social-demo{color:#46536a;border-color:#a9b2bf}
+
+/* Marca: conserva la serifa original, distinta de la de los titulares, y respira más. */
+.mast-brand{font:1rem/1 Georgia,'Times New Roman',serif;letter-spacing:.1em;gap:9px}
+.mast-brand span{margin-right:-.1em}
+@media(min-width:721px){.masthead[data-stuck]:not([data-panel]) .mast-brand{gap:14px}}
+@media(max-width:720px){.mast-brand{font-size:.82rem;gap:6px}}
