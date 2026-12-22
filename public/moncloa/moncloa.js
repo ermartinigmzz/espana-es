@@ -464,6 +464,9 @@ const syncScroll = () => {
  selectTab(index);
 };
 const queueScroll = () => { if (!scrollFrame) scrollFrame=requestAnimationFrame(syncScroll); };
+// La cinta repite su texto para avanzar sin huecos. Solo la primera copia es accesible.
+const ribbon = $('.cinta');
+ribbon.after(...Array.from({length:7},() => {const copy=ribbon.cloneNode(true);copy.ariaHidden='true';return copy;}));
 // La cabecera va sobre la foto y pasa a blanca y compacta al desplazarse.
 const syncMasthead = () => {
  // Margen entre encoger y crecer, para que no parpadee si la página se detiene en el límite.
