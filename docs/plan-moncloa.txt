@@ -251,3 +251,5 @@ Donde contradiga a los apartados anteriores, vale este.
 - Cortes Generales: donde aparezcan junto a un logotipo se usa su escudo
   (assets/cortes-generales.webp), nunca el de La Moncloa. En la agenda se
   aplica solo a los actos de tipo «Cortes» o que las nombren.
+- Composición del Gobierno y noticias contrastadas con lamoncloa.gob.es el
+  22 de diciembre. La foto de Sánchez y Feijóo es de su galería oficial.

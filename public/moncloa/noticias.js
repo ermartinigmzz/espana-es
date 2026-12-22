@@ -7,9 +7,9 @@ export const noticias = {
   imagen:{src:'/moncloa/assets/prensa.webp',alt:'Elma Saiz en la sala de prensa de La Moncloa',pie:'Elma Saiz, portavoz del Gobierno en funciones. Imagen de archivo.'},
   claves:['No se puede cortar el agua, la luz ni el gas a consumidores vulnerables.','El bono social eléctrico mantiene sus descuentos extraordinarios.','Las medidas se aplican durante enero de 2027.'],
   cuerpo:[
-   ['Qué se ha aprobado',['El Gobierno ha prorrogado varias medidas del Plan Integral de Respuesta a la Crisis en Oriente Medio. La más directa para los hogares es la prohibición de cortar los suministros básicos a los consumidores vulnerables, que sigue vigente hasta el 31 de enero.','También hay ayudas para los sectores agrario y pesquero y para el transporte por carretera.']],
+   ['Qué se ha aprobado',['El Gobierno ha prorrogado varias medidas del Plan Integral de Respuesta a la Crisis en Oriente Medio. La más directa para los hogares es la prohibición de cortar los suministros básicos a los consumidores vulnerables, que sigue vigente hasta el 31 de enero.','Siguen además las ayudas a los sectores agrario, pesquero y del transporte por carretera.','En enero se mantiene también la rebaja de los carburantes: 15 céntimos por litro en la gasolina sin plomo y 20 en el gasóleo de automoción.']],
    ['Inversión extranjera y RTVE',['El Consejo ha aprobado además una norma sobre inversión extranjera. Busca combinar la apertura a los inversores con la protección de los sectores estratégicos.','Otra medida aclara el tratamiento fiscal de RTVE a efectos de su financiación. Según la portavoz, no cambia sus obligaciones tributarias ni condona deudas.']],
-   ['Qué falta',['Los decretos leyes necesitan la convalidación del Congreso, que se constituye el 23 de diciembre.']]
+   ['Qué falta',['Los reales decretos leyes necesitan la convalidación del Congreso, que se constituye el 23 de diciembre.']]
   ],
   fuentes:[['Resumen del Consejo de Ministros',web+'consejodeministros/resumenes/paginas/2026/211226-rueda-prensa-ministros.aspx']]
  },
@@ -19,7 +19,7 @@ export const noticias = {
   cifras:[['3,5 %','Pensiones contributivas'],['8,8 %','Pensiones mínimas, aproximadamente'],['14,1 %','No contributivas e ingreso mínimo vital']],
   cuerpo:[
    ['Cómo se calcula',['La subida de las contributivas sigue la inflación media entre diciembre de 2025 y noviembre de 2026, según la fórmula de la Ley 21/2021. Afecta a más de 10,6 millones de pensiones.']],
-   ['Cuánto suben las mínimas',['La pensión mínima de jubilación a partir de los 65 años, para quien vive solo, pasa de 13.106,80 a 14.266 euros al año.','El aumento llega al 14,2 % en las pensiones con cónyuge a cargo y en las de viudedad con cargas familiares.']],
+   ['Cuánto suben las mínimas',['La pensión mínima de jubilación a partir de los 65 años, sin cónyuge, pasa de 13.106,80 a 14.266 euros al año.','El aumento llega al 14,2 % en las pensiones con cónyuge a cargo y en las de viudedad con cargas familiares.']],
    ['Qué falta',['El Consejo de Ministros aprobó el real decreto ley el 15 de diciembre y el BOE lo publicó al día siguiente. Está pendiente de convalidación en el Congreso.']]
   ],
   fuentes:[['Nota de la Seguridad Social en La Moncloa',web+'serviciosdeprensa/notasprensa/inclusion/paginas/2026/171226-revalorizacion-pensiones.aspx'],['Ministerio de Inclusión, Seguridad Social y Migraciones','https://www.inclusion.gob.es/w/mas-de-10-6-millones-de-pensiones-contributivas-subiran-el-3-5-y-las-minimas-y-no-contributivas-lo-haran-entre-el-8-8-y-el-14-2-en-2027'],['Consejo de Ministros del 15 de diciembre',web+'consejodeministros/resumenes/paginas/2026/151226-rueda-prensa-ministros.aspx']]
@@ -27,7 +27,7 @@ export const noticias = {
  'reunion-traspaso': {
   tema:'Presidencia', fecha:'2026-12-14', titulo:'Sánchez y Feijóo abren el traspaso de poderes',
   entradilla:'El presidente en funciones recibió en La Moncloa al presidente del Partido Popular para facilitar el relevo en el Gobierno.',
-  imagen:{src:'/moncloa/assets/hero.webp',alt:'Fachada del Palacio de la Moncloa',pie:'Palacio de la Moncloa. Imagen de archivo.'},
+  imagen:{src:'/moncloa/assets/sanchez-feijoo.webp',alt:'Pedro Sánchez y Alberto Núñez Feijóo se dan la mano a la entrada del Palacio de la Moncloa',pie:'Pedro Sánchez y Alberto Núñez Feijóo, en La Moncloa el 14 de diciembre. Foto: Pool Moncloa.',foco:'50% 0'},
   cuerpo:[
    ['Para qué sirvió la reunión',['Pedro Sánchez y Alberto Núñez Feijóo se reunieron el 14 de diciembre. Según La Moncloa, el objetivo era facilitar el traspaso de poderes a un nuevo Gobierno tras las elecciones generales del 29 de noviembre.']],
    ['Los siguientes pasos',['Los equipos tienen prevista una reunión en el Complejo de la Moncloa el 22 de diciembre. El Congreso y el Senado se constituyen al día siguiente.','Después llegan las consultas del Rey, el debate de investidura y la toma de posesión. Esas fechas aún no se han anunciado.']]

@@ -46,6 +46,7 @@ function renderNews() {
  if(item.imagen) {
   const figure = el('figure','','noticia-imagen'), image = el('img');
   image.src = item.imagen.src; image.alt = item.imagen.alt;
+  if(item.imagen.foco) image.style.objectPosition = item.imagen.foco;
   figure.append(image,el('figcaption',item.imagen.pie));
   page.append(figure);
  }
