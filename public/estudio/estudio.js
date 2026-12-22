@@ -88,6 +88,115 @@ function izar() {
 }
 if(lienzo && !matchMedia('(prefers-reduced-motion: reduce)').matches) izar();
 
+// El cuaderno avanza solo y se puede arrastrar. Se para al pasar por encima, al enfocarlo o con el botón.
+const tira = document.querySelector('.columnas'), pausa = document.querySelector('.pausa');
+function mover() {
+ const originales = [...tira.children], lento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let parado = lento, encima = false, visible = false, hasta = 0, antes = 0, lugar = 0, agarre = null, turno = 0;
+ tira.classList.add('viva');
+ for(const nota of originales) {
+  const copia = nota.cloneNode(true);
+  copia.setAttribute('aria-hidden','true'); copia.querySelector('a').tabIndex = -1;
+  tira.append(copia);
+ }
+ const vuelta = () => tira.children[originales.length].offsetLeft-originales[0].offsetLeft;
+ const paso = ahora => {
+  const salto = Math.min(50,ahora-antes), largo = vuelta(); antes = ahora;
+  // Si la posición no es la que dejamos, la ha movido la persona: esperamos a que termine.
+  if(Math.abs(tira.scrollLeft-lugar)>2) {lugar = tira.scrollLeft; hasta = ahora+1800;}
+  if(!parado && !encima && !agarre && ahora>hasta && !tira.contains(document.activeElement)) lugar += salto*.035;
+  if(lugar>=largo) {lugar -= largo; if(agarre) agarre.lugar -= largo;}
+  tira.scrollLeft = lugar; lugar = Math.abs(tira.scrollLeft-lugar)>2 ? tira.scrollLeft : lugar;
+  turno = requestAnimationFrame(paso);
+ };
+ new IntersectionObserver(([entrada]) => {
+  cancelAnimationFrame(turno);
+  if(entrada.isIntersecting) {antes = performance.now(); lugar = tira.scrollLeft; turno = requestAnimationFrame(paso);}
+ }).observe(tira);
+ tira.addEventListener('pointerenter',event => { encima = event.pointerType==='mouse'; });
+ tira.addEventListener('pointerleave',() => { encima = false; });
+ tira.addEventListener('dragstart',event => event.preventDefault());
+ // Con el dedo ya se desliza; el arrastre es para el ratón.
+ tira.addEventListener('pointerdown',event => { if(event.pointerType==='mouse' && event.button===0) agarre = {x:event.clientX,lugar:tira.scrollLeft,movido:false}; });
+ addEventListener('pointermove',event => {
+  if(!agarre) return;
+  const distancia = agarre.x-event.clientX;
+  if(Math.abs(distancia)>5) {agarre.movido = true; tira.classList.add('arrastrando');}
+  if(!agarre.movido) return;
+  if(agarre.lugar+distancia<0) agarre.lugar += vuelta();
+  lugar = agarre.lugar+distancia; tira.scrollLeft = lugar;
+ });
+ let arrastrado = false;
+ const soltar = () => { if(!agarre) return; arrastrado = agarre.movido; agarre = null; tira.classList.remove('arrastrando'); setTimeout(() => { arrastrado = false; }); };
+ addEventListener('pointerup',soltar); addEventListener('pointercancel',soltar);
+ tira.addEventListener('click',event => { if(arrastrado) event.preventDefault(); },true);
+ pausa.hidden = false; pausa.textContent = parado ? 'Mover' : 'Pausar';
+ pausa.addEventListener('click',() => { parado = !parado; pausa.textContent = parado ? 'Mover' : 'Pausar'; });
+}
+if(tira) mover();
+
+// El mismo escudo de puntos que en el pie de La Moncloa, aquí en tinta sobre papel.
+const escudo = document.querySelector('.escudo'), dibujo = escudo.querySelector('img'), puntos = escudo.querySelector('canvas');
+const SIGNOS = '.:-=+*#%@';
+let celdas = [], hueco = 0, fondo = null, cuadro = 0, previo = 0;
+const calientes = new Set();
+function preparar() {
+ const ancho = Math.round(escudo.clientWidth);
+ if(!ancho || !dibujo.naturalWidth) return;
+ const alto = Math.round(ancho*dibujo.naturalHeight/dibujo.naturalWidth), escala = Math.min(3,devicePixelRatio||1);
+ const columnas = Math.max(70,Math.round(ancho/3)), filas = Math.round(columnas*alto/ancho), finura = 3;
+ hueco = ancho/columnas;
+ const muestra = document.createElement('canvas'); muestra.width = columnas*finura; muestra.height = filas*finura;
+ const lector = muestra.getContext('2d',{willReadFrequently:true});
+ lector.drawImage(dibujo,0,0,muestra.width,muestra.height);
+ const datos = lector.getImageData(0,0,muestra.width,muestra.height).data;
+ puntos.width = Math.round(ancho*escala); puntos.height = Math.round(alto*escala);
+ fondo = document.createElement('canvas'); fondo.width = puntos.width; fondo.height = puntos.height;
+ const pincel = fondo.getContext('2d'); pincel.scale(escala,escala);
+ puntos.getContext('2d').setTransform(escala,0,0,escala,0,0);
+ celdas = []; calientes.clear();
+ for(let y=0;y<filas;y++) for(let x=0;x<columnas;x++) {
+  let cubierto = 0, luz = 0;
+  for(let j=0;j<finura;j++) for(let i=0;i<finura;i++) {
+   const k = ((y*finura+j)*muestra.width+x*finura+i)*4, alfa = datos[k+3]/255;
+   cubierto += alfa; luz += alfa*(datos[k]*.21+datos[k+1]*.72+datos[k+2]*.07)/255;
+  }
+  if(cubierto<.9) continue;
+  // Sobre papel, lo oscuro pesa más: al revés que en el pie negro de La Moncloa.
+  const tinta = 1-luz/cubierto, borde = Math.sqrt(cubierto/(finura*finura)), celda = {x:(x+.5)*hueco,y:(y+.5)*hueco,calor:0};
+  celdas.push(celda);
+  pincel.fillStyle = `rgba(1,1,1,${(.3+.7*tinta)*borde})`;
+  pincel.beginPath(); pincel.arc(celda.x,celda.y,hueco*(.2+.27*tinta)*borde,0,Math.PI*2); pincel.fill();
+ }
+ if(!celdas.length) return;
+ puntos.hidden = false; escudo.classList.add('vivo'); pintarEscudo();
+}
+function pintarEscudo(ahora=0) {
+ cuadro = 0;
+ const c = puntos.getContext('2d'), salto = previo ? Math.min(.09,(ahora-previo)/1000) : .016, ancho = escudo.clientWidth, alto = ancho*puntos.height/puntos.width;
+ previo = ahora; c.clearRect(0,0,ancho,alto); c.drawImage(fondo,0,0,ancho,alto);
+ c.font = `${Math.max(4,hueco*1.25)}px ui-monospace,monospace`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#ad1519';
+ for(const celda of calientes) {
+  celda.calor *= Math.exp(-salto*2.9);
+  if(celda.calor<.04) {calientes.delete(celda);continue;}
+  c.clearRect(celda.x-hueco/2,celda.y-hueco/2,hueco,hueco);
+  c.fillText(SIGNOS[Math.min(8,Math.round(celda.calor*8))],celda.x,celda.y);
+ }
+ if(calientes.size) cuadro = requestAnimationFrame(pintarEscudo); else previo = 0;
+}
+if(dibujo.complete) preparar(); else dibujo.addEventListener('load',preparar,{once:true});
+let anchoEscudo = 0;
+new ResizeObserver(() => { if(escudo.clientWidth!==anchoEscudo) {anchoEscudo = escudo.clientWidth; preparar();} }).observe(escudo);
+puntos.addEventListener('pointermove',event => {
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+ const caja = puntos.getBoundingClientRect(), x = event.clientX-caja.left, y = event.clientY-caja.top, radio = Math.max(20,caja.width*.115);
+ for(const celda of celdas) {
+  const d = Math.hypot(celda.x-x,celda.y-y);
+  if(d<radio) {celda.calor = Math.min(1,celda.calor+(1-d/radio)*.95); calientes.add(celda);}
+ }
+ if(calientes.size && !cuadro) cuadro = requestAnimationFrame(pintarEscudo);
+});
+
 // Buzón: usa el mismo servicio que las opiniones de España.es.
 const buzon = document.querySelector('.buzon'), idea = buzon.elements.tramite, estado = document.querySelector('#buzon-estado'), enviar = buzon.querySelector('button');
 let referencia = '', anterior = '';

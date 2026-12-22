@@ -267,3 +267,7 @@ Donde contradiga a los apartados anteriores, vale este.
 - Logotipo (assets/logotipo.svg y assets/marca.svg): altura 100, grosor 22 en
   todas las letras y un anillo de radios 50 y 28. De ese anillo salen la O, la
   curva de la D, el hombro y la virgulilla de la Ñ y los remates de la S.
+- Cuaderno de la portada: avanza solo, se arrastra con el ratón y lleva botón de
+  pausa. Con movimiento reducido empieza parado.
+- El pie usa el escudo de La Moncloa (moncloa/assets/escudo.svg) en puntos de
+  tinta, siempre junto al texto «No es un organismo público».
