@@ -201,7 +201,7 @@ html[data-theme=dark] .chat-link{color:#7eb8e8}html[data-theme=dark] .chat-link:
 
 .page-hero .title-flag{transform:translateY(-.18em)}
 
-.welfare>a{display:block;flex:none;border-radius:8px}.welfare>a:focus-visible{outline-offset:6px}.welfare>a img{width:105px;height:auto}
+.welfare>a{display:block;flex:none;border-radius:8px}.welfare>a:focus-visible{outline-offset:6px}.welfare>a img{width:40px;height:40px}
 
 .reforma-credit{display:flex;gap:1.5rem;align-items:center;padding:1.5rem;border-radius:1.5rem;background:#111318;color:#fff;margin:2rem 0}.reforma-credit img{flex:0 0 48px}.reforma-credit h3,.reforma-credit p{color:#fff}.reforma-credit p{margin-bottom:0}@media(max-width:540px){.reforma-credit{align-items:flex-start;gap:1rem}}
 .sources-reading{width:min(640px,calc(100% - 48px))}
@@ -264,5 +264,5 @@ html[data-theme=dark] .chat-link{color:#7eb8e8}html[data-theme=dark] .chat-link:
  .chat-composer{border-radius:24px;padding:10px 10px 10px 16px}
  .chat-compose-wrap{padding-bottom:max(14px,env(safe-area-inset-bottom))}
 }
-/* Firma del pie: logotipo del Estudio, en negativo con el tema oscuro. */
+/* Firma del pie: la Ñ del Estudio, en negativo con el tema oscuro. */
 html[data-theme=dark] .welfare img{filter:invert(1)}
