@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile,access} from 'node:fs/promises';
-const paginas = ['','centro/','formacion/','plan/'];
+const paginas = ['','centro/','formacion/','fuerza/','plan/'];
 const archivo = ruta => ruta==='/' ? '/index.html' : /\.\w+$/.test(ruta) ? ruta : ruta.replace(/\/$/,'')+'/index.html';
 const leer = pagina => readFile('public/cncia/'+pagina+'index.html','utf8');
 test('cada página avisa de que el CNCIA no existe y remite al 017',async () => {

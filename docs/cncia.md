@@ -2,7 +2,7 @@
 
 Propuesta de un Centro Nacional de Ciberseguridad e Inteligencia Artificial, en `/cncia`.
 
-- Cuatro páginas estáticas: propuesta, centro, formación y plan. Estilos en `public/cncia/cncia.css`; modo noche con `public/apariencia.js`.
+- Cinco páginas estáticas: propuesta, centro, formación, Fuerza Tecnológica y plan. Estilos en `public/cncia/cncia.css`; modo noche con `public/apariencia.js`.
 - Los textos y las cifras parten del documento del autor. Las cifras del 017 y de incidentes de 2025 son del balance de INCIBE, consultado en prensa.
 - El 22 dic 2026 no se pudieron abrir desde el entorno las webs del BOE, INCIBE, Ivie y los ministerios: los enlaces de `/cncia/plan#fuentes` están sin comprobar uno a uno.
 - Tipografía Archivo (licencia OFL).
@@ -12,3 +12,4 @@ Propuesta de un Centro Nacional de Ciberseguridad e Inteligencia Artificial, en 
 - Las preguntas se interpretan con reglas, sin IA generativa: empresa, dato, fecha o sector.
 - El chat de España.es usa el mismo registro: `preguntaDeBrechas` decide si la pregunta va de brechas y `gatherBrechasContext` pasa los avisos al modelo. Esas respuestas no se guardan en la caché. Sin modelo configurado, el chat responde directamente con los avisos.
 - Entrada de la portada: solo CSS, una vez, al ver el mapa. Con movimiento reducido no hay animación. Los tiempos salen de `.claude/skills/showcase-motion`.
+- Fuerza Tecnológica (`/cncia/fuerza`): adapta US Tech Force. techforce.gov rechaza las visitas automáticas, así que los datos salen de la prensa especializada enlazada en las fuentes. Las 150 plazas son una propuesta nuestra: 1.000 por la relación de población entre España y Estados Unidos (unos 49 y 340 millones).
