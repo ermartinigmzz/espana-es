@@ -210,3 +210,25 @@ D. Comprobar escritorio y móvil (incluido ancho de 320 px), menú y
   contenido ofrecen saltos a las fechas con actos más cercanas.
 - Pendiente antes de fusionar: verificación táctil en dispositivos reales
   (Safari iOS y Chrome Android) y revisión editorial del archivo.
+
+15. REVISIÓN DEL 22 DE DICIEMBRE DE 2026
+
+Donde contradiga a los apartados anteriores, vale este.
+
+- Aviso fijo de prototipo sobre la cabecera y en el pie. No va bajo la
+  marca «La Moncloa», por decisión del autor.
+  Las piezas del estudio de redes llevan una marca de agua repetida.
+- Traspaso de poderes: los pasos se editan en traspaso.json. La página lo
+  vuelve a leer cada minuto. Un paso solo consta como hecho con
+  "hecho": true; si pasa su hora sin confirmarse, se muestra como
+  «Pendiente de confirmar». Al editar, actualizar también "revisado":
+  a los dos días sin revisión desaparece la etiqueta «En vivo».
+- Ejecutivo: cinco sobres por áreas sustituyen a la baraja (sobres.js).
+  Elegir, rasgar la solapa, descubrir cada carta y ver el resumen. Todo
+  se puede hacer con botones y sin animaciones. El diseño es propio.
+- Portada: traspaso, actualidad, Ejecutivo, resumen de agenda y propuesta.
+  El cuaderno completo está en ?vista=agenda y el estudio en ?vista=redes.
+- Móvil: se retira la fila deslizable. La barra inferior lleva a Inicio,
+  Traspaso, Actualidad, Ejecutivo y Agenda.
+- Pendiente: comprobar la composición del Gobierno (última revisión, 8 de
+  diciembre), comparar con la web oficial en vivo y probar en iPhone y Android.

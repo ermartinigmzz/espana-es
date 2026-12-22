@@ -1,7 +1,7 @@
 # Barra móvil de La Moncloa
 
 La barra fija aparece hasta 720 px de ancho. Es un complemento de la
-navegación superior y contiene Inicio, Actualidad, Ejecutivo, Agenda y Redes.
+navegación superior y contiene Inicio, Traspaso, Actualidad, Ejecutivo y Agenda.
 
 - La sección visible mueve la lente y se indica con `aria-current="location"`.
 - Se puede seleccionar cada destino con un toque, un clic o el teclado.

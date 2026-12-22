@@ -3,7 +3,7 @@ const root = document.querySelector('#social-editor');
 const canvas = document.querySelector('#social-canvas');
 const ctx = canvas?.getContext('2d');
 const presets = {
- x:{name:'X', w:1600,h:900,ratio:'16:9',kicker:'Sala de prensa',title:'Consejo de Ministros',detail:'Selección de la actualidad de La Moncloa.',edition:'Comunicado',layout:'photo',palette:'navy',image:'press',x:52,y:39},
+ x:{name:'X', w:1600,h:900,ratio:'16:9',kicker:'Sala de prensa',title:'Consejo de Ministros',detail:'Texto de ejemplo para probar la plantilla.',edition:'Ejemplo de diseño',layout:'photo',palette:'navy',image:'press',x:52,y:39},
  ig:{name:'Instagram',w:1080,h:1350,ratio:'4:5',kicker:'Resumen semanal',title:'La semana en Moncloa',detail:'Una selección de actos y noticias.',edition:'Carrusel · 01 / 04',layout:'split',palette:'wine',image:'building',x:57,y:48},
  video:{name:'Portada de vídeo',w:1080,h:1920,ratio:'9:16',kicker:'Agenda de Gobierno',title:'La agenda en un minuto',detail:'',edition:'Edición 01',layout:'photo',palette:'green',image:'building',x:58,y:49}
 };
@@ -15,7 +15,7 @@ const palettes = {
 };
 const defaults = {building:'./assets/hero.webp',press:'./assets/prensa.webp'};
 const fieldLimits = {kicker:45,title:100,detail:150,edition:45};
-const storeKey = 'espanaes:moncloa-redes:1';
+const storeKey = 'espanaes:moncloa-redes:2';
 let saved;
 try {saved = JSON.parse(localStorage.getItem(storeKey));} catch {}
 const isChoice = (value,choices) => typeof value==='string' && choices.includes(value);
@@ -47,6 +47,7 @@ function loadImage(url) {
  }));
  return imageCache.get(url);
 }
+const fonts = Promise.all(['400 20px "Instrument Serif"','400 20px Inter','700 20px Inter'].map(f=>document.fonts.load(f))).catch(()=>{});
 const logo = () => loadImage('./assets/moncloa.svg').catch(()=>null);
 function notify(message,error=false) {
  status.textContent=message;
@@ -56,7 +57,7 @@ function saveDrafts() {
  try {localStorage.setItem(storeKey,JSON.stringify(Object.fromEntries(Object.entries(drafts).map(([key,draft])=>[key,{...draft,image:draft.image==='custom'?presets[key].image:draft.image}]))));} catch {}
 }
 function font(size, serif=false, weight=400) {
- return weight+' '+Math.round(size)+'px '+(serif?'Georgia, "Times New Roman", serif':'system-ui, sans-serif');
+ return weight+' '+Math.round(size)+'px '+(serif?'"Instrument Serif", Georgia, serif':'Inter, system-ui, sans-serif');
 }
 function trimLine(line,width) {
  if(ctx.measureText(line).width<=width) return line;
@@ -101,6 +102,17 @@ function paintPhoto(image,w,h,x,y,focusX,focusY,zoom) {
  const scale=Math.max(w/image.naturalWidth,h/image.naturalHeight)*zoom/100;
  const sw=w/scale, sh=h/scale;
  ctx.drawImage(image,(image.naturalWidth-sw)*focusX/100,(image.naturalHeight-sh)*focusY/100,sw,sh,x,y,w,h);
+}
+// La marca cruza toda la pieza para que no se pueda quitar recortando un borde.
+function paintWatermark(w,h,color) {
+ ctx.save();
+ ctx.translate(w/2,h/2); ctx.rotate(-Math.PI/7);
+ ctx.font=font(Math.min(w,h)*.062,false,700);
+ ctx.fillStyle=color; ctx.globalAlpha=.24; ctx.textAlign='center'; ctx.textBaseline='middle';
+ const text='PROTOTIPO NO OFICIAL', stepX=ctx.measureText(text).width*1.25, stepY=Math.min(w,h)*.26, reach=Math.hypot(w,h)/2;
+ for(let row=-Math.ceil(reach/stepY);row<=Math.ceil(reach/stepY);row++)
+  for(let col=-Math.ceil(reach/stepX)-1;col<=Math.ceil(reach/stepX)+1;col++) ctx.fillText(text,(col+(row%2 ? .5 : 0))*stepX,row*stepY);
+ ctx.restore();
 }
 function drawPiece(key,draft,image,mark) {
  const {w,h}=presets[key], p=palettes[draft.palette];
@@ -152,7 +164,7 @@ function drawPiece(key,draft,image,mark) {
   ctx.filter='none';
  }
  ctx.font=font(small,false,750);
- ctx.fillText('LA MONCLOA',x+(mark?small*2.8:0),top+small*.31);
+ ctx.fillText('LA MONCLOA · PROTOTIPO',x+(mark?small*2.8:0),top+small*.31);
  ctx.fillStyle=paper?p.ink:p.accent;
  ctx.fillRect(x,blockTop,small*2.2,Math.max(3,small*.15));
  if(draft.kicker.trim()){
@@ -191,8 +203,9 @@ function drawPiece(key,draft,image,mark) {
  warning.hidden=!(bodyClipped || fitted.clipped || edition!==draft.edition.trim());
  warning.textContent=warning.hidden?'':'Parte del texto se acorta con puntos suspensivos. Revisa la pieza antes de descargar.';
  ctx.textAlign='right';
- ctx.fillText('PROPUESTA NO OFICIAL',right,h-bottom);
+ ctx.fillText('NO OFICIAL',right,h-bottom);
  ctx.textAlign='left';
+ paintWatermark(w,h,paper?p.ink:p.light);
  canvas.setAttribute('aria-label',presets[key].name+' · '+(titleText||'Sin titular')+' · Propuesta no oficial');
 }
 function requestDraw() {
@@ -203,7 +216,7 @@ function requestDraw() {
 function renderLatest() {
  const version=++revision, key=selected, draft={...drafts[key]};
  const url=draft.layout==='type' ? null : draft.image==='custom' ? customImages.get(key) : defaults[draft.image];
- return Promise.all([url ? loadImage(url).catch(()=>null) : null,logo()]).then(([image,mark])=>{
+ return Promise.all([url ? loadImage(url).catch(()=>null) : null,logo(),fonts]).then(([image,mark])=>{
   if(version!==revision) return false;
   drawPiece(key,draft,image,mark);
   return true;
@@ -221,7 +234,7 @@ function syncControls() {
  document.querySelector('#zoom-value').textContent=draft.zoom+' %';
  if(canvas.width!==w || canvas.height!==h){canvas.width=w;canvas.height=h;}
 }
-if(root && ctx && !root.closest('section').hidden) {
+if(root && ctx && new URLSearchParams(location.search).get('vista')==='redes') {
  root.hidden=false;
  const undo=root.querySelector('#social-undo');
  const source=root.querySelector('#social-source'), apply=root.querySelector('#social-apply');
@@ -265,7 +278,7 @@ if(root && ctx && !root.closest('section').hidden) {
  const dateFmt=new Intl.DateTimeFormat('es-ES',{dateStyle:'medium',timeZone:'UTC'});
  addGroup('Agenda',Object.entries(events).flatMap(([day,acts])=>acts.map(([time,type,title,who,where],i)=>{
   const date=dateFmt.format(new Date(day+'T00:00:00Z'));
-  return [day+'-'+i,{label:date+' · '+title,read:()=>({title,kicker:type,edition:'Archivo · '+date,detail:time+' · '+who+' · '+where})}];
+  return [day+'-'+i,{label:date+' · '+title,read:()=>({title,kicker:type,edition:'Archivo · '+date,detail:[time,who,where].filter(Boolean).join(' · ')})}];
  })));
  function resetSource(){
   source.value='';apply.disabled=true;summary.textContent='';

@@ -1,5 +1,6 @@
 import {events} from './archivo.js';
 import {gabinete} from './gabinete.js';
+import {abrirCarta} from './sobres.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const el = (tag, text, cls) => {
@@ -11,7 +12,7 @@ const el = (tag, text, cls) => {
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 const viewLabels = new Map([
- ['actualidad','Actualidad'], ['ejecutivo','El Ejecutivo'], ['agenda','Agenda'], ['redes','Moncloa en redes']
+ ['actualidad','Actualidad'], ['ejecutivo','El Ejecutivo'], ['agenda','Agenda'], ['redes','Estudio de redes'], ['traspaso','Traspaso de poderes'], ['propuesta','La propuesta']
 ]);
 const params = new URLSearchParams(location.search);
 const requestedView = params.get('vista');
@@ -31,7 +32,6 @@ if(view) {
  document.body.dataset.view = view;
  document.title = viewLabels.get(view)+' · La Moncloa · España.es';
  for(const section of document.querySelectorAll('main > section')) section.hidden=section.id!==view;
- $('.front-guide').hidden=true;
  $('.view-path').hidden=false;
  $('#view-label').textContent=viewLabels.get(view);
  const sectionHeading = $('h2',document.getElementById(view));
@@ -41,8 +41,6 @@ if(view) {
  $('.mast-brand').href='./';
  $('.footer-base a').href='#contenido';
  if(location.hash==='#directorio' && view==='ejecutivo') $('#directorio').open=true;
-} else {
- for(const link of document.querySelectorAll('.front-guide a')) link.hash='';
 }
 
 const edition = $('.edition'), editionToggle = $('.edition-toggle');
@@ -61,7 +59,6 @@ syncEdition();
 
 const masthead = $('.masthead');
 const mastLinks = $('#mast-links');
-const moreLinks = $('.mast-more');
 const menuLinks = $('#menu-links');
 const menuDetails = $('#menu-details');
 const menuLayout = $('.menu-layout');
@@ -79,8 +76,9 @@ const menuItems = {
  ejecutivo: [['Presidente del Gobierno',gabinete[0].bio], ['Vicepresidencias', '#directorio'], ['Consejo de Ministros','#ejecutivo'], ['Directorio del Ejecutivo','#directorio']],
  actualidad: [['Sala de prensa','#actualidad'], ['Últimas noticias de La Moncloa','https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/Paginas/index.aspx']],
  agenda: [['Cuaderno de Moncloa','#agenda'], ['Agenda oficial','https://www.lamoncloa.gob.es/gobierno/agenda/Paginas/index.aspx']],
- redes: [['Moncloa en redes','#redes']],
- sobre: [['Sobre la propuesta','#sobre'], ['España.es','/'], ['Web oficial','https://www.lamoncloa.gob.es/Paginas/index.aspx']]
+ redes: [['Estudio de redes','?vista=redes']],
+ traspaso: [['Seguimiento paso a paso','#traspaso'], ['Constitución: el nombramiento del Gobierno','https://www.lamoncloa.gob.es/espana/leyfundamental/paginas/titulo_cuarto.aspx']],
+ propuesta: [['Sobre la propuesta','#propuesta'], ['España.es','/'], ['Web oficial','https://www.lamoncloa.gob.es/Paginas/index.aspx']]
 };
 const makeLink = (name, href, date) => {const a = el('a',name); a.href = view ? viewLink(href,date) : href; return a;};
 let selectedCategory = 'ejecutivo';
@@ -130,18 +128,19 @@ const sectionIndex = [
  {name:'Sala de prensa',href:'#actualidad',detail:'Actualidad y noticias'},
  {name:'Directorio del Ejecutivo',href:'#directorio',detail:'Gobierno, ministros y cargos'},
  {name:'Cuaderno de Moncloa',href:'#agenda',detail:'Calendario y actos'},
- {name:'Moncloa en redes',href:'#redes',detail:'X, Instagram y vídeo'},
- {name:'Sobre la propuesta',href:'#sobre',detail:'Proyecto de España.es'}
+ {name:'Traspaso de poderes',href:'#traspaso',detail:'Pasos, fechas y fuentes del relevo de Gobierno'},
+ {name:'Estudio de redes',href:'?vista=redes',detail:'X, Instagram y vídeo'},
+ {name:'Sobre la propuesta',href:'#propuesta',detail:'Proyecto de España.es'}
 ].map(item => ({...item,kind:'section'}));
 let searchIndex;
 let searchKind = 'all';
 function getSearchIndex() {
  return searchIndex ??= [
   ...sectionIndex,
-  ...[...document.querySelectorAll('.news article')].map(article => ({name:$('a',article).textContent, detail:$('.press-meta',article).innerText.trim().replace(/\s+/g,' '), href:$('a',article).href, kind:'news'})),
+  ...[...document.querySelectorAll('.news article')].map(article => ({name:$('a',article).textContent, detail:[...$('.press-meta',article).children].map(n=>n.textContent).join(' · '), keywords:article.dataset.claves+' '+$('.press-resumen',article).textContent, href:$('a',article).href, kind:'news'})),
   ...gabinete.map(member => ({name:member.name, detail:member.role, href:member.bio,kind:'member'})),
   ...Object.entries(events).flatMap(([date,acts]) => acts.map(([time,type,name,who,where]) => ({
-   name,detail:`${fmt.format(agendaDate(date))} · ${time} · ${who} · ${where}`,
+   name,detail:`${fmt.format(agendaDate(date))} · ${[time,who,where].filter(Boolean).join(' · ')}`,
    keywords:type,href:'#agenda',date,kind:'agenda'
   })))
  ].map(item=>({...item, titleKey:normalize(item.name), searchKey:normalize(item.name+' '+item.detail+' '+(item.keywords??''))}));
@@ -186,7 +185,7 @@ $('#site-search-form').addEventListener('submit',event=>{
 });
 
 let openPanel = null;
-const inertAreas = [$('.skip'), $('.edition'), $('main'), $('footer'), $('.mobile')];
+const inertAreas = [$('.skip'), $('.aviso'), $('.edition'), $('main'), $('footer'), $('.mobile')];
 function setPanel(next, restore = true) {
  const previous = openPanel;
  openPanel = next;
@@ -200,6 +199,7 @@ function setPanel(next, restore = true) {
  inertAreas.forEach(area => {area.inert = Boolean(next);});
  if(next) {
   masthead.dataset.panel = next;
+  masthead.style.setProperty('--panel-height',innerHeight-masthead.getBoundingClientRect().bottom+'px');
   if(next==='search') {renderSearch(); query.focus();}
   else (categories.find(button => button.dataset.menu===(compactMenu.matches ? expandedCategory : selectedCategory)) || categories[0]).focus();
  } else {
@@ -237,52 +237,6 @@ masthead.addEventListener('click', event => {
  const heading = $('h1,h2,summary',target.id==='contenido' && view ? document.getElementById(view) : target);
  if(heading) {heading.tabIndex = -1; heading.focus({preventScroll:true});}
 });
-function updateMastOverflow() {
- const overflow = mastLinks.scrollWidth > mastLinks.clientWidth + 3;
- // Include the button's width when it is visible to avoid a resize feedback loop.
- moreLinks.hidden = !overflow || mastLinks.scrollWidth <= mastLinks.clientWidth + (moreLinks.hidden ? 0 : moreLinks.offsetWidth) + 3;
- if(moreLinks.hidden) return;
- const atEnd = mastLinks.scrollLeft + mastLinks.clientWidth >= mastLinks.scrollWidth - 3;
- moreLinks.dataset.end = String(atEnd);
- moreLinks.setAttribute('aria-label',atEnd?'Volver al inicio de la navegación':'Ver más enlaces de navegación');
-}
-moreLinks.addEventListener('click',() => mastLinks.scrollBy({left:(moreLinks.dataset.end==='true'?-1:1)*mastLinks.clientWidth,behavior:reduced.matches?'auto':'smooth'}));
-mastLinks.addEventListener('scroll',updateMastOverflow,{passive:true});
-new ResizeObserver(updateMastOverflow).observe($('.mast-nav'));
-updateMastOverflow();
-
-const stage = $('#stage');
-const flip = $('#flip');
-let current = 0, reversed = false, drag = null;
-const card = (member, slot, index) => {
- const article = el('article', '', 'card');
- article.style.setProperty('--slot', slot);
- if (slot) article.setAttribute('aria-hidden', 'true');
- else article.dataset.front = '';
- const axis = el('div', '', 'card-axis');
- const face = el('div', '', 'card-face');
- const initials = member.name.split(' ').slice(0, 2).map(word => word[0]).join('');
- const photo = el('img'); photo.src = member.photo; photo.alt = ''; photo.decoding = 'async';
- photo.addEventListener('error', () => photo.remove(), {once:true});
- const imprint = el('div', '', 'card-imprint'); imprint.setAttribute('aria-hidden','true');
- imprint.append(el('span','La Moncloa'),el('span','N.º '+String(index+1).padStart(2,'0')));
- const portrait = el('div','','card-portrait');
- portrait.append(el('div', initials, 'initials'),photo);
- const label = el('div', '', 'card-label');
- label.append(el('span',slot ? '' : 'Colección del Ejecutivo','card-kicker'),el('strong', member.name),el('small', member.role));
- face.append(imprint,portrait,label);
- axis.append(face);
- if (!slot) {
-  const panel = el('div', '', 'card-back');
-  const mark = el('img'); mark.src = './assets/moncloa.svg'; mark.alt = '';
-  const link = el('a', 'Consultar ficha oficial'); link.href = member.bio;
-  const number = el('span','N.º '+String(index+1).padStart(2,'0'),'card-number'); number.setAttribute('aria-hidden','true');
-  panel.append(number,mark,el('span', 'XV Legislatura', 'eyebrow'), el('h3', member.name), el('p', member.role), link);
-  axis.append(panel);
- }
- article.append(axis);
- return article;
-};
 const roster = $('#roster');
 const rosterSearch = $('#roster-search');
 const rosterEntries = gabinete.map((member, index) => {
@@ -291,9 +245,7 @@ const rosterEntries = gabinete.map((member, index) => {
  const show = el('button', 'Ver carta'); show.type = 'button';
  show.setAttribute('aria-label','Ver carta de '+member.name);
  show.addEventListener('click', () => {
-  selectCard(index);
-  stage.focus({preventScroll:true});
-  stage.scrollIntoView({block:'center',behavior:reduced.matches?'auto':'smooth'});
+  abrirCarta(index);
  });
  item.append(link, el('small', member.role), show); roster.append(item);
  return {item, text:normalize(member.name+' '+member.role)};
@@ -311,97 +263,23 @@ function filterRoster() {
 rosterSearch.addEventListener('input',filterRoster);
 filterRoster();
 
-function syncFlip() {
- const front = $('[data-front]', stage);
- front.toggleAttribute('data-reversed', reversed);
- $('.card-face', front).inert = reversed;
- $('.card-back', front).inert = !reversed;
- flip.setAttribute('aria-pressed', String(reversed));
- flip.textContent = reversed ? 'Ver retrato' : 'Girar carta';
-}
-function renderDeck() {
- const member = gabinete[current];
- stage.replaceChildren(...[0, 1, 2].map(slot => {
-  const index=(current+slot)%gabinete.length;
-  return card(gabinete[index],slot,index);
- }));
- syncFlip();
- $('#deck-status').textContent = (current + 1) + ' / ' + gabinete.length + ' · ' + member.name;
-}
-function selectCard(index, direction = 0, release = 0) {
- const moving = direction && !reduced.matches;
- const leaving = moving ? $('[data-front]',stage) : null;
- current = (index + gabinete.length) % gabinete.length;
- reversed = false;
- if (stage.contains(document.activeElement) && document.activeElement!==stage) stage.focus({preventScroll:true});
- renderDeck();
- if (!leaving) return;
- leaving.removeAttribute('data-front');
- leaving.classList.add('card-leaving');
- leaving.inert = true;
- leaving.setAttribute('aria-hidden','true');
- stage.append(leaving);
- const shift = Math.min(115,Math.abs(release));
- const distance = Math.min(132,shift+64);
- const animation = leaving.animate([
-  {transform:`translateX(${-direction*shift}px) rotate(${-direction*shift/16}deg)`,opacity:1},
-  {transform:`translateX(${-direction*distance}px) rotate(${-direction*13}deg) scale(.93)`,opacity:0}
- ],{duration:270,easing:'ease-out'});
- animation.onfinish = animation.oncancel = () => leaving.remove();
- const arriving = $('[data-front]',stage);
- arriving.animate([
-  {transform:`translate3d(${direction*22}px,-11px,-38px) rotate(${direction*4}deg)`,opacity:.82},
-  {transform:'none',opacity:1}
- ],{duration:380,easing:'cubic-bezier(.22,1,.36,1)'});
-}
-function step(delta, release = 0) { selectCard(current+delta,delta,release); }
-stage.addEventListener('keydown', event => {
- if(event.target!==stage || !['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
- event.preventDefault();
- if(event.key==='Home') selectCard(0);
- else if(event.key==='End') selectCard(gabinete.length-1);
- else step(event.key==='ArrowLeft'?-1:1);
+// El directorio está plegado: cualquier enlace que lleve a él lo abre antes de desplazarse.
+document.addEventListener('click',event => {
+ if(event.target.closest('a[href$="#directorio"]')) $('#directorio').open = true;
 });
-$('#prev').addEventListener('click', () => step(-1));
-$('#next').addEventListener('click', () => step(1));
-flip.addEventListener('click', () => { reversed = !reversed; syncFlip(); });
-stage.addEventListener('pointerdown', event => {
- const front = event.target.closest('[data-front]');
- if (!front || event.target.closest('a') || event.button !== 0 || !event.isPrimary) return;
- stage.setPointerCapture(event.pointerId);
- drag = {id:event.pointerId,x:event.clientX,front};
- front.classList.add('dragging');
-});
-stage.addEventListener('pointermove', event => {
- if (drag?.id !== event.pointerId) {
-  if (reduced.matches || event.pointerType!=='mouse') return;
-  const front = event.target.closest('[data-front]');
-  if (!front) return;
-  const rect = stage.getBoundingClientRect();
-  front.style.setProperty('--foil-x',100*(event.clientX-rect.left)/rect.width+'%');
-  front.style.setProperty('--foil-y',100*(event.clientY-rect.top)/rect.height+'%');
-  return;
- }
- const distance = event.clientX - drag.x;
- if (!reduced.matches) {
-  drag.front.style.setProperty('--drag', Math.max(-180, Math.min(180, distance)) + 'px');
-  drag.front.style.setProperty('--tilt', Math.max(-12, Math.min(12, distance / 14)) + 'deg');
- }
-});
-function endCard(event) {
- if (drag?.id !== event.pointerId) return;
- const {front,x} = drag; drag = null;
- front.classList.remove('dragging');
- front.style.removeProperty('--drag'); front.style.removeProperty('--tilt');
- const distance = event.clientX - x;
- if (event.type === 'pointerup' && Math.abs(distance) > 42) step(distance < 0 ? 1 : -1,distance);
-}
-stage.addEventListener('pointerup', endCard);
-stage.addEventListener('pointercancel', endCard);
-stage.addEventListener('lostpointercapture', endCard);
-renderDeck();
 
-const icons = {Consejo:'▣',Congreso:'✦',Viaje:'↗',Encuentro:'✎',Acto:'★',Cultura:'♫',Reunión:'●'};
+const filters = [...document.querySelectorAll('[data-filtro]')], articles = [...document.querySelectorAll('.news article')];
+$('.filtros').hidden = false;
+for(const button of filters) button.addEventListener('click',() => {
+ const topic = button.dataset.filtro;
+ filters.forEach(item => item.setAttribute('aria-pressed',String(item===button)));
+ articles.forEach(article => {article.hidden = topic!=='todo' && !article.dataset.tema.split(' ').includes(topic);});
+ $('.news-grid').toggleAttribute('data-sin-portada',articles[0].hidden);
+ const total = articles.filter(article => !article.hidden).length;
+ $('#filtro-estado').textContent = total===1 ? '1 noticia' : total+' noticias';
+});
+
+const icons = {Consejo:'▣',Jornada:'✦',Cortes:'▥',Traspaso:'⇄',Viaje:'↗',Encuentro:'✎',Acto:'★',Cultura:'♫',Reunión:'●'};
 const fmt = new Intl.DateTimeFormat('es-ES',{dateStyle:'full',timeZone:'UTC'});
 const rangeFmt = new Intl.DateTimeFormat('es-ES',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
 const monthFmt = new Intl.DateTimeFormat('es-ES',{month:'long',year:'numeric',timeZone:'UTC'});
@@ -413,7 +291,10 @@ const iso = date => date.toISOString().slice(0,10);
 const requestedDate = params.get('fecha');
 const validDate = /^\d{4}-\d{2}-\d{2}$/.test(requestedDate) && Number.isFinite(+agendaDate(requestedDate)) && iso(agendaDate(requestedDate))===requestedDate;
 const archiveDays=Object.keys(events).sort();
-let selected = view==='agenda' && validDate ? agendaDate(requestedDate) : makeDate(2026,11,1), showMonth = false;
+const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid'}).format(new Date());
+const defaultDay=archiveDays.find(day=>day>=today) ?? archiveDays.at(-1);
+let selected = view==='agenda' && validDate ? agendaDate(requestedDate) : agendaDate(defaultDay), showMonth = false;
+const officialAgenda = key => 'https://www.lamoncloa.gob.es/gobierno/agenda/Paginas/agenda.aspx?d='+key.replaceAll('-','');
 const renderAgenda = (animate = false) => {
  const calendar = $('#calendar');
  const first = makeDate(selected.getUTCFullYear(), selected.getUTCMonth(), 1);
@@ -442,14 +323,14 @@ const renderAgenda = (animate = false) => {
  const key = iso(selected);
  const dayEvents = events[key] || [];
  $('#event-count').textContent = dayEvents.length === 1 ? '1 acto' : dayEvents.length + ' actos';
- for (const [time,type,title,who,where] of dayEvents) {
+ for (const [time,type,title,who,where,source] of dayEvents) {
   const article = el('article','','event');
   const sticker = el('span', '', 'sticker'); const badge = el('img'); badge.alt=''; badge.src='./assets/moncloa.svg';
   sticker.append(badge, document.createTextNode((icons[type] || '•') + ' ' + type));
-  const link = el('a','Fuente oficial ↗'); link.href='https://www.lamoncloa.gob.es/gobierno/agenda/Paginas/agenda.aspx?d='+key.replaceAll('-','');
-  const hour = el('time',time,'event-time'); hour.dateTime = time;
+  const link = el('a','Fuente oficial ↗'); link.href=source || officialAgenda(key);
+  const hour = el(time?'time':'span',time||'Sin hora','event-time'); if(time) hour.dateTime = time;
   const top = el('div','','event-top'); top.append(sticker,hour);
-  article.append(top, el('h5', title), el('p', who), el('p', where,'event-place'), link); list.append(article);
+  article.append(top, el('h5', title), el('p', who), ...(where ? [el('p', where,'event-place')] : []), link); list.append(article);
  }
  if (view==='agenda' && animate) {
   const url=new URL(location.href);
@@ -496,11 +377,25 @@ $('#agenda-next').addEventListener('click', () => changePeriod(1));
 $('#agenda-mode').addEventListener('click', () => { showMonth = !showMonth; renderAgenda(true); });
 renderAgenda();
 
+// En la portada se ven los tres actos más próximos; si ya han pasado todos, los tres últimos.
+const upcoming = archiveDays.flatMap(day => events[day].map(act => [day,...act]));
+const firstUpcoming = upcoming.findIndex(([day]) => day>=today);
+const summaryStart = Math.max(0,Math.min(firstUpcoming<0 ? Infinity : firstUpcoming, upcoming.length-3));
+$('#agenda-resumen').replaceChildren(...upcoming.slice(summaryStart,summaryStart+3).map(([day,time,,title,who,where]) => {
+ const item = el('li'), when = el('time',new Intl.DateTimeFormat('es-ES',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}).format(agendaDate(day)));
+ when.dateTime = day;
+ const link = el('a',title); link.href = '?vista=agenda&fecha='+day;
+ const heading = el('h3'); heading.append(link);
+ item.append(when,heading,el('p',[day===today?'Hoy':'',time||'Sin hora',who,where].filter(Boolean).join(' · ')));
+ return item;
+}));
+
 const mobile = $('.mobile'), mobileLinks = [...mobile.querySelectorAll('a')], desktopLinks = [...mastLinks.querySelectorAll('a')];
  mobileLinks.forEach(link => { link.draggable = false; });
 mobile.addEventListener('dragstart', event => event.preventDefault());
 const sectionHashes = mobileLinks.map(link=>link.hash);
 const sections = sectionHashes.map(hash=>$(hash));
+const desktopSections = desktopLinks.map(link=>$(link.hash));
 for(const link of [...mobileLinks,...desktopLinks]) {
  if(!link.getAttribute('href').startsWith('#')) continue;
  link.dataset.sectionHash=link.hash;
@@ -512,10 +407,13 @@ const moveLens = (x, lift=1) => {
  mobile.style.setProperty('--lift', lift);
 };
 function selectTab(index) {
- active = index;
+ mobile.toggleAttribute('data-fuera',index<0);
+ active = Math.max(0,index);
+ index = active;
  const hash = sectionHashes[index];
- const desktopHash = $('#sobre').getBoundingClientRect().top<=Math.min(160, innerHeight/3) ? '#sobre' : hash;
- for (const [links,currentHash] of [[mobileLinks,hash],[desktopLinks,desktopHash]]) for (const link of links) {
+ const reached = desktopSections.filter(section => section.getBoundingClientRect().top<=Math.min(160, innerHeight/3)).at(-1);
+ const desktopHash = view ? '#'+view : reached ? '#'+reached.id : '#inicio';
+ for (const [links,currentHash] of [[mobileLinks,mobile.hasAttribute('data-fuera') ? '' : hash],[desktopLinks,desktopHash]]) for (const link of links) {
   if (link.dataset.sectionHash === currentHash) link.setAttribute('aria-current','location');
   else link.removeAttribute('aria-current');
  }
@@ -530,6 +428,12 @@ const syncScroll = () => {
  selectTab(index);
 };
 const queueScroll = () => { if (!scrollFrame) scrollFrame=requestAnimationFrame(syncScroll); };
+// La cabecera va sobre la foto y pasa a blanca y compacta al desplazarse.
+const syncMasthead = () => {
+ masthead.toggleAttribute('data-stuck',scrollY > $('.aviso').offsetHeight + $('.edition').offsetHeight + 24);
+};
+addEventListener('scroll',syncMasthead,{passive:true});
+syncMasthead();
 addEventListener('scroll',queueScroll,{passive:true});
 addEventListener('resize',queueScroll);
 mobile.addEventListener('pointerdown',event => {

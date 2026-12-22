@@ -1,0 +1,45 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {estadoHito,siguienteHito,cuentaAtras,estaAlDia,esValido} from '../public/moncloa/traspaso-modelo.js';
+import {gabinete} from '../public/moncloa/gabinete.js';
+import {events} from '../public/moncloa/archivo.js';
+const datos=JSON.parse(await readFile('public/moncloa/traspaso.json','utf8'));
+const t=s=>Date.parse(s);
+const cita={titulo:'x',detalle:'',fecha:'2026-12-22T18:30:00+01:00',hecho:false};
+
+test('un hito pasado no se da por hecho sin confirmarlo',()=>{
+ assert.equal(estadoHito(cita,t('2026-12-21T12:00:00+01:00')),'proximo');
+ assert.equal(estadoHito(cita,t('2026-12-22T00:10:00+01:00')),'hoy');
+ assert.equal(estadoHito(cita,t('2026-12-22T18:30:00+01:00')),'por-confirmar');
+ assert.equal(estadoHito({...cita,hecho:true},t('2026-12-23T00:00:00Z')),'hecho');
+ assert.equal(estadoHito({...cita,fecha:null},t('2026-12-23T00:00:00Z')),'sin-fecha');
+ assert.equal(estadoHito({...cita,fecha:'2026-12-24'},t('2026-12-24T22:00:00+01:00')),'hoy');
+ assert.equal(estadoHito({...cita,fecha:'2026-12-24'},t('2026-12-25T01:00:00+01:00')),'por-confirmar');
+});
+test('el siguiente paso avanza hasta los que no tienen fecha',()=>{
+ assert.equal(siguienteHito(datos.hitos,t('2026-12-22T15:00:00+01:00')).id,'equipos');
+ assert.equal(siguienteHito(datos.hitos,t('2026-12-22T19:00:00+01:00')).id,'cortes');
+ assert.equal(siguienteHito(datos.hitos,t('2026-12-23T12:00:00+01:00')).id,'consultas');
+});
+test('cuenta atrás y caducidad del seguimiento',()=>{
+ assert.deepEqual(cuentaAtras(cita,t('2026-12-21T17:29:58+01:00')),{dias:1,horas:1,minutos:0,segundos:2});
+ assert.equal(cuentaAtras(cita,t(cita.fecha)),null);
+ assert.equal(cuentaAtras({...cita,fecha:null},0),null);
+ assert.equal(estaAlDia('2026-12-20T10:00:00Z',t('2026-12-23T10:00:00Z')),false);
+});
+test('los datos publicados son válidos',()=>{
+ assert.ok(esValido(datos));
+ assert.ok(!esValido({}));
+ for(const [dia,actos] of Object.entries(events)){assert.match(dia,/^\d{4}-\d\d-\d\d$/);for(const [hora,,titulo] of actos){assert.match(hora,/^(\d\d:\d\d)?$/);assert.ok(titulo);}}
+});
+test('cada miembro del Gobierno está en un solo sobre',async()=>{
+ const fuente=await readFile('public/moncloa/sobres.js','utf8');
+ const cartas=[...fuente.matchAll(/cartas:\[([\d,]+)\]/g)].flatMap(m=>m[1].split(',').map(Number)).sort((a,b)=>a-b);
+ assert.deepEqual(cartas,gabinete.map((_,i)=>i));
+});
+test('el aviso de prototipo y los destinos internos existen',async()=>{
+ const html=await readFile('public/moncloa/index.html','utf8');
+ assert.match(html,/Prototipo no oficial/);
+ for(const [,id] of html.matchAll(/href="#([\w-]+)"/g)) assert.ok(html.includes(`id="${id}"`),id);
+});
