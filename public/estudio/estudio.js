@@ -1,3 +1,4 @@
+const esNoche = () => document.documentElement.dataset.theme==='dark';
 // Menú en pantallas estrechas. Sin JavaScript, los enlaces quedan siempre a la vista.
 const cabecera = document.querySelector('.cabecera'), boton = document.querySelector('.abrir'), menu = document.querySelector('#menu');
 const alternar = abierto => {
@@ -15,7 +16,7 @@ addEventListener('keydown',event => { if(event.key==='Escape' && menu.classList.
 const lienzo = document.querySelector('.bandera canvas');
 const vertice = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 const fragmento = `precision highp float;
-uniform vec2 r;uniform float t;
+uniform vec2 r;uniform float t;uniform float nox;
 float ruido(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453);}
 float suave(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ruido(i),ruido(i+vec2(1,0)),f.x),mix(ruido(i+vec2(0,1)),ruido(i+vec2(1,1)),f.x),f.y);}
 float nubes(vec2 p){return suave(p)*.5+suave(p*2.1)*.25+suave(p*4.3)*.125+suave(p*8.7)*.06;}
@@ -28,6 +29,8 @@ void main(){
  vec2 u=gl_FragCoord.xy/r;float asp=r.x/r.y;
  vec3 cielo=mix(vec3(.64,.78,.87),vec3(.24,.47,.66),u.y);
  cielo=mix(cielo,vec3(.93,.95,.96),smoothstep(.42,.78,nubes(vec2(u.x*asp*1.3-t*.012,u.y*2.3)))*.55*(1.-u.y*.5));
+ // De noche el cielo se apaga y la tela queda iluminada desde abajo.
+ cielo=mix(cielo,vec3(.02,.03,.055)+cielo*.09,nox);
  vec3 c=cielo;
  float x0=asp>1.?.24*asp:.12;
  vec2 q=vec2((u.x*asp-x0)/1.28,(u.y-.5)/.72);
@@ -54,6 +57,7 @@ void main(){
  c=mix(c,mix(vec3(.96),vec3(.42,.45,.48),smoothstep(-.6,1.,m)),palo);
  float bola=length(vec2(u.x*asp-x0+.018,u.y-.94));
  c=mix(c,mix(vec3(.98,.86,.5),vec3(.55,.38,.1),smoothstep(-.02,.03,(u.x*asp-x0+.018)-(u.y-.94))),smoothstep(.028,.026,bola));
+ c*=mix(1.,.86-.12*u.y,nox);
  c+=(ruido(gl_FragCoord.xy+fract(t))-.5)*.018;
  gl_FragColor=vec4(c,1.);
 }`.replaceAll('paño','pano');
@@ -70,14 +74,14 @@ function izar() {
  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
  gl.enableVertexAttribArray(0); gl.bindAttribLocation(programa,0,'p'); gl.vertexAttribPointer(gl.getAttribLocation(programa,'p'),2,gl.FLOAT,false,0,0);
- const medida = gl.getUniformLocation(programa,'r'), tiempo = gl.getUniformLocation(programa,'t');
+ const medida = gl.getUniformLocation(programa,'r'), tiempo = gl.getUniformLocation(programa,'t'), noche = gl.getUniformLocation(programa,'nox');
  const ajustar = () => {
   const escala = Math.min(devicePixelRatio,1.5,1920/lienzo.clientWidth);
   lienzo.width = lienzo.clientWidth*escala; lienzo.height = lienzo.clientHeight*escala;
   gl.viewport(0,0,lienzo.width,lienzo.height); gl.uniform2f(medida,lienzo.width,lienzo.height);
  };
  let turno = 0;
- const pintar = ms => { gl.uniform1f(tiempo,4+ms/1000); gl.drawArrays(gl.TRIANGLES,0,3); turno = requestAnimationFrame(pintar); };
+ const pintar = ms => { gl.uniform1f(tiempo,4+ms/1000); gl.uniform1f(noche,esNoche() ? 1 : 0); gl.drawArrays(gl.TRIANGLES,0,3); turno = requestAnimationFrame(pintar); };
  new ResizeObserver(ajustar).observe(lienzo); ajustar();
  lienzo.addEventListener('webglcontextlost',() => {cancelAnimationFrame(turno);lienzo.classList.remove('viva');});
  // Solo trabaja mientras se ve.
@@ -155,6 +159,7 @@ function preparar() {
  const pincel = fondo.getContext('2d'); pincel.scale(escala,escala);
  puntos.getContext('2d').setTransform(escala,0,0,escala,0,0);
  celdas = []; calientes.clear();
+ const oscuro = esNoche();
  for(let y=0;y<filas;y++) for(let x=0;x<columnas;x++) {
   let cubierto = 0, luz = 0;
   for(let j=0;j<finura;j++) for(let i=0;i<finura;i++) {
@@ -162,10 +167,10 @@ function preparar() {
    cubierto += alfa; luz += alfa*(datos[k]*.21+datos[k+1]*.72+datos[k+2]*.07)/255;
   }
   if(cubierto<.9) continue;
-  // Sobre papel, lo oscuro pesa más: al revés que en el pie negro de La Moncloa.
-  const tinta = 1-luz/cubierto, borde = Math.sqrt(cubierto/(finura*finura)), celda = {x:(x+.5)*hueco,y:(y+.5)*hueco,calor:0};
+  // Sobre papel pesa más lo oscuro; de noche, lo claro, como en el pie de La Moncloa.
+  const claro = luz/cubierto, tinta = oscuro ? claro : 1-claro, borde = Math.sqrt(cubierto/(finura*finura)), celda = {x:(x+.5)*hueco,y:(y+.5)*hueco,calor:0};
   celdas.push(celda);
-  pincel.fillStyle = `rgba(1,1,1,${(.3+.7*tinta)*borde})`;
+  pincel.fillStyle = `rgba(${oscuro ? '242,242,242' : '1,1,1'},${(.3+.7*tinta)*borde})`;
   pincel.beginPath(); pincel.arc(celda.x,celda.y,hueco*(.2+.27*tinta)*borde,0,Math.PI*2); pincel.fill();
  }
  if(!celdas.length) return;
@@ -175,7 +180,7 @@ function pintarEscudo(ahora=0) {
  cuadro = 0;
  const c = puntos.getContext('2d'), salto = previo ? Math.min(.09,(ahora-previo)/1000) : .016, ancho = escudo.clientWidth, alto = ancho*puntos.height/puntos.width;
  previo = ahora; c.clearRect(0,0,ancho,alto); c.drawImage(fondo,0,0,ancho,alto);
- c.font = `${Math.max(4,hueco*1.25)}px ui-monospace,monospace`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#ad1519';
+ c.font = `${Math.max(4,hueco*1.25)}px ui-monospace,monospace`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = esNoche() ? '#ffb4a8' : '#ad1519';
  for(const celda of calientes) {
   celda.calor *= Math.exp(-salto*2.9);
   if(celda.calor<.04) {calientes.delete(celda);continue;}
@@ -185,6 +190,7 @@ function pintarEscudo(ahora=0) {
  if(calientes.size) cuadro = requestAnimationFrame(pintarEscudo); else previo = 0;
 }
 if(dibujo.complete) preparar(); else dibujo.addEventListener('load',preparar,{once:true});
+addEventListener('apariencia',preparar);
 let anchoEscudo = 0;
 new ResizeObserver(() => { if(escudo.clientWidth!==anchoEscudo) {anchoEscudo = escudo.clientWidth; preparar();} }).observe(escudo);
 puntos.addEventListener('pointermove',event => {
