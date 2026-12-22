@@ -276,3 +276,7 @@ Donde contradiga a los apartados anteriores, vale este.
 - Modo noche: public/apariencia.js pone data-theme en La Moncloa y en el Estudio.
   Usa la misma clave que España.es (espana-theme), así que la elección vale para
   las tres webs. Sin elección previa, se abre en modo día.
+- Datos revisados el 22 dic 2026 con lamoncloa.gob.es: noticias, agenda (días 9 a 23)
+  y traspaso. La convalidación de las pensiones y que se celebró la reunión del 17 de
+  diciembre proceden de la prensa (EFE), consultada solo en resultados de búsqueda.
+- Fotos nuevas de lamoncloa.gob.es: aula-informatica.webp y trafico-navidad.webp.

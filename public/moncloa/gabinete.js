@@ -27,7 +27,7 @@ export const gabinete = [
     "role": "Ministro de Asuntos Exteriores, Unión Europea y Cooperación en funciones",
     "name": "José Manuel Albares Bueno",
     "photo": "/moncloa/assets/retrato-05.webp",
-    "bio": "https://www.lamoncloa.gob.eshttps://www.lamoncloa.gob.es/gobierno/Paginas/biografias-xv-legislatura/ministro-jose-manuel-albares.aspx"
+    "bio": "https://www.lamoncloa.gob.es/gobierno/Paginas/biografias-xv-legislatura/ministro-jose-manuel-albares.aspx"
   },
   {
     "role": "Ministro de la Presidencia, Justicia y Relaciones con las Cortes en funciones",
@@ -69,7 +69,7 @@ export const gabinete = [
     "role": "Ministro de Agricultura, Pesca y Alimentación en funciones",
     "name": "Luis Planas Puchades",
     "photo": "/moncloa/assets/retrato-12.webp",
-    "bio": "https://www.lamoncloa.gob.eshttps://www.lamoncloa.gob.es/gobierno/Paginas/biografias-xv-legislatura/ministro-luis-planas.aspx"
+    "bio": "https://www.lamoncloa.gob.es/gobierno/Paginas/biografias-xv-legislatura/ministro-luis-planas.aspx"
   },
   {
     "role": "Ministro de Política Territorial y Memoria Democrática en funciones",
@@ -81,13 +81,13 @@ export const gabinete = [
     "role": "Ministra de Vivienda y Agenda Urbana en funciones",
     "name": "Isabel Rodríguez García",
     "photo": "/moncloa/assets/retrato-14.webp",
-    "bio": "https://www.lamoncloa.gob.eshttps://www.lamoncloa.gob.es/gobierno/Paginas/biografias-xv-legislatura/ministra-isabel-rodriguez.aspx"
+    "bio": "https://www.lamoncloa.gob.es/gobierno/Paginas/biografias-xv-legislatura/ministra-isabel-rodriguez.aspx"
   },
   {
     "role": "Ministro de Cultura en funciones",
     "name": "Ernest Urtasun Domènech",
     "photo": "/moncloa/assets/retrato-15.webp",
-    "bio": "https://www.lamoncloa.gob.eshttps://www.lamoncloa.gob.es/gobierno/Paginas/biografias-xv-legislatura/ministro-ernest-urtasun.aspx"
+    "bio": "https://www.lamoncloa.gob.es/gobierno/Paginas/biografias-xv-legislatura/ministro-ernest-urtasun.aspx"
   },
   {
     "role": "Ministra de Sanidad en funciones",
@@ -99,7 +99,7 @@ export const gabinete = [
     "role": "Ministro de Derechos Sociales, Consumo y Agenda 2030 en funciones",
     "name": "Pablo Bustinduy Amador",
     "photo": "/moncloa/assets/retrato-17.webp",
-    "bio": "https://www.lamoncloa.gob.eshttps://www.lamoncloa.gob.es/gobierno/Paginas/biografias-xv-legislatura/ministro-pablo-bustinduy.aspx"
+    "bio": "https://www.lamoncloa.gob.es/gobierno/Paginas/biografias-xv-legislatura/ministro-pablo-bustinduy.aspx"
   },
   {
     "role": "Ministra de Ciencia, Innovación y Universidades en funciones",

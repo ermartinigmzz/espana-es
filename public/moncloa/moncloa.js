@@ -67,7 +67,7 @@ function renderNews() {
  aside.append(el('h3','Fuentes oficiales'),sources,el('p','Texto de muestra de España.es a partir de las notas enlazadas. No es una publicación de La Moncloa.','noticia-aviso'));
  layout.append(body,aside);
  const more = el('section','','noticia-mas'), list = el('ul');
- list.append(...Object.entries(noticias).filter(([key]) => key!==slug).slice(0,3).map(([key,other]) => {
+ list.append(...Object.entries(noticias).filter(([key,other]) => key!==slug && other.imagen).slice(0,3).map(([key,other]) => {
   const li = el('li'), title = el('h3'); title.append(newsLink(other.titulo,'?vista=noticia&id='+key));
   if(other.imagen) li.append(Object.assign(el('img'),{src:other.imagen.src,alt:'',loading:'lazy'}));
   li.append(el('p',other.tema+' · '+newsDate.format(new Date(other.fecha))),title); return li;
@@ -302,6 +302,7 @@ for(const button of filters) button.addEventListener('click',() => {
  const topic = button.dataset.filtro;
  filters.forEach(item => item.setAttribute('aria-pressed',String(item===button)));
  articles.forEach(article => {article.hidden = topic!=='todo' && !article.dataset.tema.split(' ').includes(topic);});
+ $('.news-grid').toggleAttribute('data-filtrada',topic!=='todo');
  $('.news-grid').toggleAttribute('data-sin-portada',articles[0].hidden);
  const total = articles.filter(article => !article.hidden).length;
  $('#filtro-estado').textContent = total===1 ? '1 noticia' : total+' noticias';
@@ -415,7 +416,9 @@ renderAgenda();
 
 // En la portada se ven los tres actos más próximos; si ya han pasado todos, los tres últimos.
 const upcoming = archiveDays.flatMap(day => events[day].map(act => [day,...act]));
-const firstUpcoming = upcoming.findIndex(([day]) => day>=today);
+// Los actos de hoy salen del resumen una hora después de empezar.
+const haceUnaHora = new Intl.DateTimeFormat('es-ES',{timeZone:'Europe/Madrid',hour:'2-digit',minute:'2-digit'}).format(Date.now()-3600000);
+const firstUpcoming = upcoming.findIndex(([day,time]) => day>today || (day===today && (!time || time>=haceUnaHora || haceUnaHora>='23:00')));
 const summaryStart = Math.max(0,Math.min(firstUpcoming<0 ? Infinity : firstUpcoming, upcoming.length-3));
 $('#agenda-resumen').replaceChildren(...upcoming.slice(summaryStart,summaryStart+3).map(([day,time,,title,who,where]) => {
  const item = el('li'), when = el('time',new Intl.DateTimeFormat('es-ES',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}).format(agendaDate(day)));
