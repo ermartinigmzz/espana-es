@@ -45,6 +45,7 @@ test('cada noticia enlazada tiene su página y una fuente oficial',async()=>{
   for(const [,url] of n.fuentes) assert.match(url,/^https:\/\/www\.(lamoncloa|inclusion)\.gob\.es\//);
  }
  assert.equal(gabinete.length,22);
+ for(const m of gabinete) assert.match(m.bio,/^https:\/\/www\.lamoncloa\.gob\.es\/[^:]+$/,m.name);
 });
 test('el aviso de prototipo y los destinos internos existen',async()=>{
  const html=await readFile('public/moncloa/index.html','utf8');
