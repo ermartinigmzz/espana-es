@@ -264,3 +264,6 @@ Donde contradiga a los apartados anteriores, vale este.
 - Páginas: portada, nosotros y cuaderno. El cuaderno solo recoge decisiones
   reales del proyecto; no inventar prensa ni ofertas de trabajo.
 - El buzón del pie envía a /api/feedback, como las opiniones de España.es.
+- Logotipo (assets/logotipo.svg y assets/marca.svg): altura 100, grosor 22 en
+  todas las letras y un anillo de radios 50 y 28. De ese anillo salen la O, la
+  curva de la D, el hombro y la virgulilla de la Ñ y los remates de la S.
