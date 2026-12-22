@@ -1,0 +1,14 @@
+interface:
+  display_name: Showcase Motion
+  short_description: Animate app designs, portfolios, pages and hero sections
+  default_prompt: Use $showcase-motion to create a polished HTML animation from my
+    designs. Ask me for any missing assets.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: false

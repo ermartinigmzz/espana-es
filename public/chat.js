@@ -69,6 +69,7 @@
   'comovaespana.es':'assets/como-va-espana.png',
   'www.comovaespana.es':'assets/como-va-espana.png',
   'adonde-van-mis-impuestos.vercel.app':'assets/adonde-van-mis-impuestos.png',
+  'brechas.es':'assets/brechas-es.svg',
   'graficos-jongonzlz.vercel.app':'assets/jon-gonzalez.svg',
   'elequidistante.github.io':'assets/jon-gonzalez.svg'
  };

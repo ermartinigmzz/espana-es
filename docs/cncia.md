@@ -10,3 +10,5 @@ Propuesta de un Centro Nacional de Ciberseguridad e Inteligencia Artificial, en 
 - Avisos en vivo: `/api/brechas` (`backend/brechas.mjs`) consulta el servidor MCP público de brechas.es y su JSON de la AEPD, y guarda la respuesta cinco minutos. El aviso legal de brechas.es permite citar sus fichas y pide, sin obligar, que se enlace la fuente.
 - En el mapa solo salen ayuntamientos, diputaciones y universidades con el lugar en el nombre. El registro no da ubicaciones, así que las empresas no se sitúan.
 - Las preguntas se interpretan con reglas, sin IA generativa: empresa, dato, fecha o sector.
+- El chat de España.es usa el mismo registro: `preguntaDeBrechas` decide si la pregunta va de brechas y `gatherBrechasContext` pasa los avisos al modelo. Esas respuestas no se guardan en la caché. Sin modelo configurado, el chat responde directamente con los avisos.
+- Entrada de la portada: solo CSS, una vez, al ver el mapa. Con movimiento reducido no hay animación. Los tiempos salen de `.claude/skills/showcase-motion`.

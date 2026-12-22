@@ -5,7 +5,7 @@ const RIESGO={very_high:'Riesgo muy alto',high:'Riesgo alto',medium:'Riesgo medi
 const crear=(etiqueta,texto,clase)=>{const e=document.createElement(etiqueta);if(texto)e.textContent=texto;if(clase)e.className=clase;return e};
 const enlace=(url,texto)=>{const a=crear('a',texto);a.href=url;return a};
 const dia=fecha=>new Date(fecha+'T12:00:00Z').toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric',timeZone:'Europe/Madrid'});
-let ultimo=null,vistos=null,turno=0,preguntando=false,consulta=0;
+let estrenado=false,ultimo=null,vistos=null,turno=0,preguntando=false,consulta=0;
 
 function ficha(aviso,nuevo) {
  const caja=crear('details'),cabeza=crear('summary'),texto=crear('span','','aviso-texto');caja.name='aviso';
@@ -30,6 +30,11 @@ function pintarMapa(puntos) {
  puntos=puntos.map(p=>{let {x,y}=p;for(let i=0;i<8;i++){const o=puestos.find(o=>Math.hypot(o.x-x,o.y-y)<24);if(!o)break;const d=Math.hypot(x-o.x,y-o.y),a=d?Math.atan2(y-o.y,x-o.x):0;x=o.x+25*Math.cos(a+i*.7);y=o.y+25*Math.sin(a+i*.7)}puestos.push({x,y});return {...p,x,y}});
  pines.replaceChildren(...puntos.map(p=>{const li=crear('li'),a=enlace(p.url,'');li.style.left=p.x/10+'%';li.style.top=p.y/9.6+'%';if(p.x>620)li.className='izquierda';const s=crear('span');s.append(crear('strong',p.empresa),`${p.datos}. ${dia(p.fecha)}`);a.append(s);li.append(a);return li}));
  pines.hidden=$('[data-leyenda]').hidden=!puntos.length;
+ // Entran una sola vez, cuando el mapa ha terminado de encenderse.
+ if(estrenado){pines.classList.remove('estreno');return}
+ const inicio=Number($('[data-mapa]').dataset.inicio),falta=inicio?Math.max(0,2.9-(performance.now()-inicio)/1000):2.9;
+ $('[data-mapa]').parentElement.style.setProperty('--falta',falta.toFixed(2)+'s');
+ [...pines.children].forEach((li,i)=>li.style.setProperty('--n',i));pines.classList.add('estreno');estrenado=true;
 }
 function mostrarUltimo() {
  preguntando=false;volver.hidden=true;

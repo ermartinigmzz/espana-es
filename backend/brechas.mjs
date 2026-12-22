@@ -124,3 +124,38 @@ export async function handleBrechas(request,env={},fetcher=fetch) {
   return Response.json({hoy,consultado:new Date().toISOString(),avisos:ultimos.avisos.slice(0,8),mapa,aepd},{headers:{...cabeceras,'Vercel-CDN-Cache-Control':'max-age=240, stale-while-revalidate=600'}});
  }catch{return Response.json({error:'brechas.es no responde ahora mismo.'},{status:503,headers:cabeceras})}
 }
+
+// ---- Chat de España.es ----
+export const BRECHAS_LOGO='assets/brechas-es.svg';
+export const BRECHAS_STATUS='Consultando los avisos de brechas.es…';
+const brechasSenal=/\b(hacke\w*|jacke\w*|ciberataque\w*|ransomware|brechas? de (datos|seguridad)|brechas\.es|(filtra\w*|roba\w*|robo|fuga|filtracion(es)?|expuest\w*) (de |los |las |mis |sus |tus |unos )*(datos|dni|tarjetas?|contrasenas?|claves|iban|cuentas)|(datos|dni|tarjetas?|contrasenas?|claves|iban) (\w+ ){0,3}(filtra\w*|roba\w*|expuest\w*)|(atacad[oa]s?|ataque informatico))\b/;
+// «Me han hackeado, ¿qué hago?» o «cómo evitar…» piden ayuda, no una búsqueda por empresa.
+const brechasAyuda=/\b(que hago|que puedo hacer|como (evit|proteg|denunci|recuper|sab)\w*|donde denunci\w*|que es|que son|que significa)\b/;
+export function brechasProbable(pregunta){
+ const q=brechasSinTildes(String(pregunta||''));
+ return brechasSenal.test(q)&&!/brecha salarial|brecha de genero|brecha digital/.test(q);
+}
+/** Última pregunta sobre brechas, o la que sigue a una («¿y Renfe?»). */
+export function preguntaDeBrechas(mensajes){
+ const usuario=mensajes.filter(m=>m.role==='user').map(m=>String(m.content||'').trim());
+ const ultima=usuario.at(-1)||'';
+ if(brechasProbable(ultima))return ultima;
+ return /^¿?\s*y\s+\S/i.test(ultima)&&ultima.length<60&&brechasProbable(usuario.at(-2))?ultima.replace(/^¿?\s*y\s+/i,''):null;
+}
+export async function gatherBrechasContext(pregunta,fetcher=fetch){
+ const hoy=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid'}).format(new Date());
+ const corta=String(pregunta).slice(0,160),ayuda=brechasAyuda.test(brechasSinTildes(corta));
+ let r=ayuda?{frase:'La persona pide ayuda, no una búsqueda. Estos avisos recientes son solo contexto.',avisos:[]}:await brechasResponder(corta,hoy,fetcher);
+ if(!ayuda&&/^Prueba con/.test(r.frase))r={frase:'Últimos avisos del registro.',avisos:(await brechasBuscar({limit:20},fetcher)).avisos.slice(0,6)};
+ const riesgo={very_high:'muy alto',high:'alto',medium:'medio',low:'bajo'};
+ const text=[`Resultado de la búsqueda (${hoy}): ${r.frase}`,...r.avisos.slice(0,6).map(a=>`- ${a.empresa} | aviso del ${a.fecha} | datos: ${a.datos}${a.pendiente?' | ALCANCE POR CONFIRMAR':''} | riesgo estimado: ${riesgo[a.riesgo]||'sin dato'} | ${a.suceso} | Consejo: ${a.consejo} | Ficha: ${a.url}`),...(r.enlace?[`Lista del sector: ${r.enlace}`]:[]),'Ayuda gratuita de INCIBE: teléfono 017. Para denunciar: Policía Nacional o Guardia Civil.'].join('\n');
+ const sources=[...r.avisos.slice(0,4).map(a=>({title:`${a.empresa}: ${a.datos}`,url:a.url,origin:'brechas'})),{title:'brechas.es · registro ciudadano de brechas',url:r.enlace||brechasOrigen+'/',origin:'brechas'}];
+ return {text,sources,avisos:r.avisos,ayuda};
+}
+/** Respuesta directa con los avisos, para cuando el modelo no está disponible. */
+export function respuestaDeBrechas({avisos,ayuda,sources}){
+ const dia=f=>new Date(f+'T12:00:00Z').toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Madrid'});
+ const lineas=avisos.slice(0,6).map(a=>`- **[${a.empresa}](${a.url})**, ${dia(a.fecha)}: ${a.datos}.${a.pendiente?' Alcance por confirmar.':''}`);
+ const inicio=ayuda?'Si has sufrido un ciberataque, llama al **017**, el teléfono gratuito de INCIBE. Para denunciar, acude a la Policía Nacional o a la Guardia Civil.':avisos.length?`## Avisos de brechas\n\n${lineas.join('\n')}`:'No hay avisos sobre eso en el registro. Eso no garantiza que no haya ocurrido.';
+ return `${inicio}\n\nFuente: [brechas.es](${sources.at(-1).url}), un registro ciudadano que no es oficial ni recoge todos los casos.`;
+}
