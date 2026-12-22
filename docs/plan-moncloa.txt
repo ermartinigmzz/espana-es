@@ -256,8 +256,11 @@ Donde contradiga a los apartados anteriores, vale este.
 
 17. ESTUDIO NACIONAL DE DISEÑO
 
-- Proyecto aparte en public/diseno/, inspirado en https://ndstudio.gov/.
+- Proyecto aparte en public/estudio/, inspirado en https://ndstudio.gov/.
   Nombre elegido el 22 de diciembre de 2026. El organismo no existe: mantener el aviso
   visible en la página y en la tarjeta para redes.
 - La bandera se dibuja en directo con WebGL; assets/bandera.webp es la
   imagen fija para quien prefiere menos movimiento.
+- Páginas: portada, nosotros y cuaderno. El cuaderno solo recoge decisiones
+  reales del proyecto; no inventar prensa ni ofertas de trabajo.
+- El buzón del pie envía a /api/feedback, como las opiniones de España.es.

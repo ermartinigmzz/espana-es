@@ -86,4 +86,27 @@ function izar() {
   if(entrada.isIntersecting) {turno = requestAnimationFrame(pintar); lienzo.classList.add('viva');}
  }).observe(lienzo);
 }
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches) izar();
+if(lienzo && !matchMedia('(prefers-reduced-motion: reduce)').matches) izar();
+
+// Buzón: usa el mismo servicio que las opiniones de España.es.
+const buzon = document.querySelector('.buzon'), idea = buzon.elements.tramite, estado = document.querySelector('#buzon-estado'), enviar = buzon.querySelector('button');
+let referencia = '', anterior = '';
+buzon.addEventListener('submit',async event => {
+ event.preventDefault();
+ const mensaje = idea.value.trim();
+ if(mensaje.length<10) {estado.textContent='Cuéntanos un poco más: al menos 10 caracteres.';idea.focus();return;}
+ // Un reintento con el mismo texto conserva la referencia y no se duplica.
+ if(mensaje!==anterior) {anterior=mensaje;referencia=crypto.randomUUID();}
+ enviar.disabled = true; estado.textContent = 'Enviando…';
+ try {
+  const respuesta = await fetch('/api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',signal:AbortSignal.timeout(20000),
+   body:JSON.stringify({id:referencia,category:'idea',message:mensaje,page:location.pathname,website:buzon.elements.website.value})});
+  const datos = await respuesta.json().catch(() => ({}));
+  if(!respuesta.ok || !datos.id) throw Error(datos.error);
+  buzon.reset(); anterior = ''; estado.textContent = 'Recibido. Gracias por contarlo.';
+ } catch(error) {
+  const propio = error.name==='Error' && error.message;
+  estado.textContent = propio || 'No se ha podido enviar. Tu texto sigue aquí: vuelve a intentarlo.';
+ } finally {enviar.disabled = false;}
+});
+for(const enlace of document.querySelectorAll('a[href="#participa"]')) enlace.addEventListener('click',() => idea.focus({preventScroll:true}));
