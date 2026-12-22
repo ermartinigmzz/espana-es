@@ -69,6 +69,7 @@ function renderNews() {
  const more = el('section','','noticia-mas'), list = el('ul');
  list.append(...Object.entries(noticias).filter(([key]) => key!==slug).slice(0,3).map(([key,other]) => {
   const li = el('li'), title = el('h3'); title.append(newsLink(other.titulo,'?vista=noticia&id='+key));
+  if(other.imagen) li.append(Object.assign(el('img'),{src:other.imagen.src,alt:'',loading:'lazy'}));
   li.append(el('p',other.tema+' · '+newsDate.format(new Date(other.fecha))),title); return li;
  }));
  more.append(el('h2','Más noticias'),list);

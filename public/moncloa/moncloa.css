@@ -536,3 +536,5 @@ body{--edition-height:36px;--mast-height:148px;--mast-word:.78rem}
  .masthead[data-stuck]:not([data-panel]) .mast-links a{min-height:43px}
 }
 @media(prefers-reduced-motion:reduce){.masthead,[data-view] .masthead,.masthead *{transition:none}}
+.noticia-mas li:has(img){border-top:0;padding-top:0}
+.noticia-mas img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:4px;margin-bottom:14px}
