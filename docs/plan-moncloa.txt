@@ -271,3 +271,5 @@ Donde contradiga a los apartados anteriores, vale este.
   pausa. Con movimiento reducido empieza parado.
 - El pie usa el escudo de La Moncloa (moncloa/assets/escudo.svg) en puntos de
   tinta, siempre junto al texto «No es un organismo público».
+- Foto de Nosotros (assets/bandera-noche.webp): propia, aportada por el autor
+  del proyecto.
