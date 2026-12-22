@@ -20,7 +20,7 @@ const view = viewLabels.has(requestedView) ? requestedView : null;
 function viewLink(href, date) {
  if(!href.startsWith('#')) return href;
  const destination = href.slice(1);
- if(destination==='inicio') return view ? './' : href;
+ if(destination==='inicio') return view ? '/moncloa/' : href;
  if(!viewLabels.has(destination)) return href;
  if(destination===view && !date) return '#contenido';
  const target = new URLSearchParams({vista:destination});
@@ -88,7 +88,7 @@ if(view) {
  const pageHeading = el('h1',sectionHeading.textContent);
  if(sectionHeading.id) pageHeading.id=sectionHeading.id;
  sectionHeading.replaceWith(pageHeading);
- $('.mast-brand').href='./';
+ $('.mast-brand').href='/moncloa/';
  $('.footer-base a').href='#contenido';
 }
 
@@ -353,12 +353,12 @@ const renderAgenda = (animate = false) => {
  $('#event-count').textContent = dayEvents.length === 1 ? '1 acto' : dayEvents.length + ' actos';
  const soloCortes = dayEvents.length>0 && dayEvents.every(esCortes), stamp = $('.agenda-stamp');
  stamp.toggleAttribute('data-cortes',soloCortes);
- $('img',stamp).src = soloCortes ? './assets/cortes-generales.webp' : './assets/moncloa.svg';
+ $('img',stamp).src = soloCortes ? '/moncloa/assets/cortes-generales.webp' : '/moncloa/assets/moncloa.svg';
  $('span',stamp).textContent = soloCortes ? 'Cortes Generales' : 'La Moncloa';
  for (const act of dayEvents) {
   const [time,type,title,who,where,source] = act, cortes = esCortes(act);
   const article = el('article','','event');
-  const sticker = el('span', '', 'sticker'); const badge = el('img'); badge.alt=''; badge.src=cortes ? './assets/cortes-generales.webp' : './assets/moncloa.svg';
+  const sticker = el('span', '', 'sticker'); const badge = el('img'); badge.alt=''; badge.src=cortes ? '/moncloa/assets/cortes-generales.webp' : '/moncloa/assets/moncloa.svg';
   sticker.toggleAttribute('data-cortes',cortes);
   sticker.append(badge, document.createTextNode(cortes ? 'Cortes Generales' : (icons[type] || '•') + ' ' + type));
   const link = el('a','Fuente oficial ↗'); link.href=source || officialAgenda(key);

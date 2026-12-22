@@ -37,7 +37,7 @@ function pintar() {
 }
 async function actualizar() {
  try {
-  const respuesta = await fetch('./traspaso.json',{cache:'no-store'});
+  const respuesta = await fetch('/moncloa/traspaso.json',{cache:'no-store'});
   if(!respuesta.ok) throw Error();
   const nuevos = await respuesta.json();
   if(!esValido(nuevos)) throw Error();

@@ -4,7 +4,7 @@ export const noticias = {
  'escudo-social': {
   tema:'Consejo de Ministros', fecha:'2026-12-21', titulo:'El escudo social se prorroga hasta el 31 de enero',
   entradilla:'El Consejo de Ministros alarga un mes la protección de los suministros básicos y los descuentos del bono social eléctrico.',
-  imagen:{src:'./assets/prensa.webp',alt:'Elma Saiz en la sala de prensa de La Moncloa',pie:'Elma Saiz, portavoz del Gobierno en funciones. Imagen de archivo.'},
+  imagen:{src:'/moncloa/assets/prensa.webp',alt:'Elma Saiz en la sala de prensa de La Moncloa',pie:'Elma Saiz, portavoz del Gobierno en funciones. Imagen de archivo.'},
   claves:['No se puede cortar el agua, la luz ni el gas a consumidores vulnerables.','El bono social eléctrico mantiene sus descuentos extraordinarios.','Las medidas se aplican durante enero de 2027.'],
   cuerpo:[
    ['Qué se ha aprobado',['El Gobierno ha prorrogado varias medidas del Plan Integral de Respuesta a la Crisis en Oriente Medio. La más directa para los hogares es la prohibición de cortar los suministros básicos a los consumidores vulnerables, que sigue vigente hasta el 31 de enero.','También hay ayudas para los sectores agrario y pesquero y para el transporte por carretera.']],
@@ -27,7 +27,7 @@ export const noticias = {
  'reunion-traspaso': {
   tema:'Presidencia', fecha:'2026-12-14', titulo:'Sánchez y Feijóo abren el traspaso de poderes',
   entradilla:'El presidente en funciones recibió en La Moncloa al presidente del Partido Popular para facilitar el relevo en el Gobierno.',
-  imagen:{src:'./assets/hero.webp',alt:'Fachada del Palacio de la Moncloa',pie:'Palacio de la Moncloa. Imagen de archivo.'},
+  imagen:{src:'/moncloa/assets/hero.webp',alt:'Fachada del Palacio de la Moncloa',pie:'Palacio de la Moncloa. Imagen de archivo.'},
   cuerpo:[
    ['Para qué sirvió la reunión',['Pedro Sánchez y Alberto Núñez Feijóo se reunieron el 14 de diciembre. Según La Moncloa, el objetivo era facilitar el traspaso de poderes a un nuevo Gobierno tras las elecciones generales del 29 de noviembre.']],
    ['Los siguientes pasos',['Los equipos tienen prevista una reunión en el Complejo de la Moncloa el 22 de diciembre. El Congreso y el Senado se constituyen al día siguiente.','Después llegan las consultas del Rey, el debate de investidura y la toma de posesión. Esas fechas aún no se han anunciado.']]

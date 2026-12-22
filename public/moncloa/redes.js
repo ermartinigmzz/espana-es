@@ -13,7 +13,7 @@ const palettes = {
  wine:{base:'#301824',second:'#6a3240',ink:'#432334',paper:'#fff1eb',light:'#fff5ed',accent:'#ffc8a7',line:'#e6aca4'},
  green:{base:'#142923',second:'#35564c',ink:'#1a352d',paper:'#edf3e6',light:'#f6fff5',accent:'#c9dfa5',line:'#aac5b4'}
 };
-const defaults = {building:'./assets/hero.webp',press:'./assets/prensa.webp'};
+const defaults = {building:'/moncloa/assets/hero.webp',press:'/moncloa/assets/prensa.webp'};
 const fieldLimits = {kicker:45,title:100,detail:150,edition:45};
 const storeKey = 'espanaes:moncloa-redes:2';
 let saved;
@@ -48,7 +48,7 @@ function loadImage(url) {
  return imageCache.get(url);
 }
 const fonts = Promise.all(['400 20px "Instrument Serif"','400 20px Inter','700 20px Inter'].map(f=>document.fonts.load(f))).catch(()=>{});
-const logo = () => loadImage('./assets/moncloa.svg').catch(()=>null);
+const logo = () => loadImage('/moncloa/assets/moncloa.svg').catch(()=>null);
 function notify(message,error=false) {
  status.textContent=message;
  status.toggleAttribute('data-error',error);

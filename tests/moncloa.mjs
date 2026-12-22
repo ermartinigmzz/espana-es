@@ -51,3 +51,11 @@ test('el aviso de prototipo y los destinos internos existen',async()=>{
  assert.match(html,/Prototipo no oficial/);
  for(const [,id] of html.matchAll(/href="#([\w-]+)"/g)) assert.ok(html.includes(`id="${id}"`),id);
 });
+test('la página carga igual con y sin barra final en la dirección',async()=>{
+ const html=await readFile('public/moncloa/index.html','utf8');
+ assert.doesNotMatch(html,/(?:href|src)="\.\//);
+ for(const archivo of ['moncloa','noticias','gabinete','redes','traspaso']){
+  const js=await readFile(`public/moncloa/${archivo}.js`,'utf8');
+  assert.doesNotMatch(js.replace(/^import .*$/gm,''),/['"]\.\//,archivo);
+ }
+});
