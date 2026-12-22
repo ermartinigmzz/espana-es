@@ -69,3 +69,6 @@ dt{font-weight:680}.organismos small{display:block;font-weight:400;font-size:.94
 .aviso,.cabecera{padding-inline:max(clamp(20px,4vw,56px),(100% - 1240px)/2)}
 .num td{white-space:nowrap}.total td::before{white-space:normal}
 .portada h1{font-size:clamp(2.45rem,4.15vw,3.9rem)}
+.otros circle{fill:var(--claro)}.otros text{fill:var(--claro);font-size:13px;font-weight:500;paint-order:stroke;stroke:var(--fondo);stroke-width:5px}.otros path{fill:none;stroke:var(--puntos);stroke-width:1}
+.portada figure{max-width:600px;width:100%;justify-self:center}
+@media(max-width:720px){.otros text{font-size:18px}}
