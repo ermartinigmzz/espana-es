@@ -253,3 +253,11 @@ Donde contradiga a los apartados anteriores, vale este.
   aplica solo a los actos de tipo «Cortes» o que las nombren.
 - Composición del Gobierno y noticias contrastadas con lamoncloa.gob.es el
   22 de diciembre. La foto de Sánchez y Feijóo es de su galería oficial.
+
+17. INSTITUTO NACIONAL DE DISEÑO
+
+- Proyecto aparte en public/diseno/, inspirado en https://ndstudio.gov/.
+  El nombre es provisional. El organismo no existe: mantener el aviso
+  visible en la página y en la tarjeta para redes.
+- La bandera se dibuja en directo con WebGL; assets/bandera.webp es la
+  imagen fija para quien prefiere menos movimiento.
