@@ -248,3 +248,6 @@ Donde contradiga a los apartados anteriores, vale este.
   que no es una publicación de La Moncloa. Sin JavaScript, las tarjetas
   llevan a la nota oficial.
 - Pie: dirección postal de La Moncloa y resplandor sin bordes visibles.
+- Cortes Generales: donde aparezcan junto a un logotipo se usa su escudo
+  (assets/cortes-generales.webp), nunca el de La Moncloa. En la agenda se
+  aplica solo a los actos de tipo «Cortes» o que las nombren.

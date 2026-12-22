@@ -515,3 +515,9 @@ body{--edition-height:36px;--mast-height:148px;--mast-word:.78rem}
 }
 .gobierno .roster-tools p{color:#46536a}
 @media(max-width:350px){.edition{font-size:.75rem;letter-spacing:-.02em;padding-inline:4px}}
+
+/* Escudo de las Cortes Generales: más alto que el logotipo para que se distinga */
+.sticker[data-cortes]{gap:9px;padding:6px 14px 6px 10px;border-radius:8px;background:#fff}
+.sticker[data-cortes] img{width:29px;height:48px}
+.agenda-stamp[data-cortes]{gap:6px;background:#fff;text-align:center}
+.agenda-stamp[data-cortes] img{width:43px;height:72px}

@@ -305,7 +305,7 @@ for(const button of filters) button.addEventListener('click',() => {
  $('#filtro-estado').textContent = total===1 ? '1 noticia' : total+' noticias';
 });
 
-const icons = {Consejo:'▣',Jornada:'✦',Cortes:'▥',Traspaso:'⇄',Viaje:'↗',Encuentro:'✎',Acto:'★',Cultura:'♫',Reunión:'●'};
+const icons = {Consejo:'▣',Jornada:'✦',Traspaso:'⇄',Viaje:'↗',Encuentro:'✎',Acto:'★',Cultura:'♫',Reunión:'●'};
 const fmt = new Intl.DateTimeFormat('es-ES',{dateStyle:'full',timeZone:'UTC'});
 const rangeFmt = new Intl.DateTimeFormat('es-ES',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
 const monthFmt = new Intl.DateTimeFormat('es-ES',{month:'long',year:'numeric',timeZone:'UTC'});
@@ -321,6 +321,8 @@ const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid'}).format(n
 const defaultDay=archiveDays.find(day=>day>=today) ?? archiveDays.at(-1);
 let selected = view==='agenda' && validDate ? agendaDate(requestedDate) : agendaDate(defaultDay), showMonth = false;
 const officialAgenda = key => 'https://www.lamoncloa.gob.es/gobierno/agenda/Paginas/agenda.aspx?d='+key.replaceAll('-','');
+// Los actos de las Cortes Generales llevan su propio escudo en lugar del logotipo de La Moncloa.
+const esCortes = ([,type,title,who]) => type==='Cortes' || /cortes generales/i.test(title+' '+who);
 const renderAgenda = (animate = false) => {
  const calendar = $('#calendar');
  const first = makeDate(selected.getUTCFullYear(), selected.getUTCMonth(), 1);
@@ -349,10 +351,16 @@ const renderAgenda = (animate = false) => {
  const key = iso(selected);
  const dayEvents = events[key] || [];
  $('#event-count').textContent = dayEvents.length === 1 ? '1 acto' : dayEvents.length + ' actos';
- for (const [time,type,title,who,where,source] of dayEvents) {
+ const soloCortes = dayEvents.length>0 && dayEvents.every(esCortes), stamp = $('.agenda-stamp');
+ stamp.toggleAttribute('data-cortes',soloCortes);
+ $('img',stamp).src = soloCortes ? './assets/cortes-generales.webp' : './assets/moncloa.svg';
+ $('span',stamp).textContent = soloCortes ? 'Cortes Generales' : 'La Moncloa';
+ for (const act of dayEvents) {
+  const [time,type,title,who,where,source] = act, cortes = esCortes(act);
   const article = el('article','','event');
-  const sticker = el('span', '', 'sticker'); const badge = el('img'); badge.alt=''; badge.src='./assets/moncloa.svg';
-  sticker.append(badge, document.createTextNode((icons[type] || '•') + ' ' + type));
+  const sticker = el('span', '', 'sticker'); const badge = el('img'); badge.alt=''; badge.src=cortes ? './assets/cortes-generales.webp' : './assets/moncloa.svg';
+  sticker.toggleAttribute('data-cortes',cortes);
+  sticker.append(badge, document.createTextNode(cortes ? 'Cortes Generales' : (icons[type] || '•') + ' ' + type));
   const link = el('a','Fuente oficial ↗'); link.href=source || officialAgenda(key);
   const hour = el(time?'time':'span',time||'Sin hora','event-time'); if(time) hour.dateTime = time;
   const top = el('div','','event-top'); top.append(sticker,hour);
