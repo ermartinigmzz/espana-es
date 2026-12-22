@@ -273,3 +273,6 @@ Donde contradiga a los apartados anteriores, vale este.
   tinta, siempre junto al texto «No es un organismo público».
 - Foto de Nosotros (assets/bandera-noche.webp): propia, aportada por el autor
   del proyecto.
+- Modo noche: public/apariencia.js pone data-theme en La Moncloa y en el Estudio.
+  Usa la misma clave que España.es (espana-theme), así que la elección vale para
+  las tres webs. Sin elección previa, se abre en modo día.
