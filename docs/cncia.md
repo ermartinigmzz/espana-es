@@ -16,3 +16,4 @@ Propuesta de un Centro Nacional de Ciberseguridad e Inteligencia Artificial, en 
 - Becas y primer empleo (`/cncia/empleo`): `public/cncia/empleo.js` calcula en el dispositivo en qué opción encaja cada persona. El plazo de tres años (cinco con discapacidad) es el del artículo 11.3 del Estatuto de los Trabajadores. Las 500 becas, los 300 puestos y su coste son una propuesta nuestra.
 - El chat conoce el CNCIA y el END por `public/proposals.js`. Si alguien pregunta por becas o primer empleo en tecnología sin nombrar el CNCIA, el chat busca opciones reales y la propuesta solo se menciona al final (`complementa`).
 - Un enlace a `/#pregunta=…` abre el chat con esa pregunta. Se envía sola únicamente si viene de esta misma web.
+- `/api/brechas` devuelve un `motivo` si falla. En ese caso la portada y el chat consultan el servidor MCP público desde el navegador con `public/cncia/brechas-directo.js`, que `npm run build` genera a partir de `backend/brechas.mjs`.
