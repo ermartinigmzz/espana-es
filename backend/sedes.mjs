@@ -133,7 +133,7 @@ function wantsSedes(question){
 /** Preguntas de enrutado a sedes oficiales: no deben competir con el corpus de propuestas. */
 export function prefersOfficialSedes(question){
  const q=normalize(question);
- if(/\b(propone|propuesta|casa\s?47|epadron|mi carpeta)\b/.test(q))return false;
+ if(/\b(propone|propuesta|casa\s?47|epadron|mi carpeta|cncia|fuerza tecnologica)\b/.test(q))return false;
  const cities=[...cityMentioned(question),...matchMunicipalities(question,loadInventory())];
  return /\b(sede electronica|sedes electronicas|catalogo|donde tramit|donde presentar)\b/.test(q)
   ||(/\bsede\b/.test(q)&&/\b(aeat|dgt|sepe|inss|seguridad social|catastro|boe|fnmt|imserso|ayuntamiento|oager|salamanca|barcelona|madrid|tarragona)\b/.test(q))

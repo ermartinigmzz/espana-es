@@ -22,7 +22,7 @@ export async function* simulateChat({messages,signal,fetcher=fetch}){
    return;
   }
   if(!sedesFirst&&globalThis.EspanaPropuestas.retrieve(messages)){yield* globalThis.EspanaPropuestas.answer({messages,signal});return;}
-  yield {type:'delta',text:'Puedo explicarte las propuestas de CASA47, Mi Carpeta Ciudadana y ePadrón, o ayudarte a localizar sedes/portales del inventario (p. ej. «sede AEAT» o «trámites empadronamiento Salamanca»). Prueba «¿Qué propone CASA47?» o escribe «simulador» para la guía de Salamanca. Ahora mismo solo puedo ofrecerte la información local disponible.'};return;
+  yield {type:'delta',text:'Puedo explicarte las propuestas de CASA47, Mi Carpeta Ciudadana, ePadrón, el CNCIA y el Estudio Nacional de Diseño, o ayudarte a localizar sedes/portales del inventario (p. ej. «sede AEAT» o «trámites empadronamiento Salamanca»). Prueba «¿Qué propone CASA47?» o escribe «simulador» para la guía de Salamanca. Ahora mismo solo puedo ofrecerte la información local disponible.'};return;
  }
  yield {type:'intent',text:'Voy a consultar la guía de demostración del empadronamiento en Salamanca.'};
  yield {type:'identity',name:'Ayuntamiento de Salamanca · Simulador',logo:'assets/logos-gub/ayuntamiento-salamanca.png'};
