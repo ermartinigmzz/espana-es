@@ -4,6 +4,7 @@ const data={
  '404.html':['Página no encontrada · España.es','No encontramos esta página. Vuelve al inicio o pregunta a España.es.'],
  'index.html':['Hola, España · España.es','Lo que necesites de la Administración, empieza aquí. Una nueva forma de relacionarte con la Administración.','og.png','España.es · Hola, España'],
  'casa47.html':['CASA47 · Vivienda · España.es','Conoce la propuesta de CASA47: vivienda protegida, avales y una gestión común para comprar y alquilar.','assets/social/casa47.png','CASA47 · Un hogar.'],
+ 'fondo-soberano.html':['Fondo Soberano Nacional · España.es','Cuenta Futuro para cada bebé y Cuenta Vida para la jubilación. Calcula cuánto tendrías con la propuesta de España.es.','assets/social/fondo-soberano.png','Un fondo de todos · Cuenta Futuro y Cuenta Vida'],
  'mi-carpeta-ciudadana.html':['Mi Carpeta Ciudadana · España.es','Explora la propuesta de Mi Carpeta Ciudadana: documentos, expedientes, servicios públicos y transparencia en un mismo lugar.','assets/social/carpeta.png','Mi Carpeta Ciudadana · Todo lo tuyo.'],
  'epadron.html':['ePadrón · España.es','Un cambio de domicilio, todas las administraciones. Conoce la propuesta de padrón unificado de España.es.','assets/social/epadron.png','ePadrón · Un solo cambio.'],
  'proximamente.html':['Próximos servicios · España.es','Descubre los futuros servicios e integraciones de España.es: vivienda, documentos, padrón y seguimiento de gestiones.','assets/social/proximamente.png','España.es · Todo conectado.'],
