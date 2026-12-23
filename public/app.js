@@ -64,83 +64,95 @@
  const universe=document.querySelector('.privacy-universe');
  if(universe&&!reduced.matches){const uniWatch=new IntersectionObserver(entries=>{entries.forEach(e=>universe.classList.toggle('motion-active',e.isIntersecting))},{threshold:.25});uniWatch.observe(universe)}
 
- // Fingerprint: scan beam → check → navigate (america.gov)
+ // Huella: la recorre una luz, se convierte en un tic verde y al rato vuelve
  const fingerprint=document.querySelector('.fingerprint');
  if(fingerprint){
   const beam=document.createElement('span');beam.className='scan-beam';beam.setAttribute('aria-hidden','true');
-  const mark=document.createElement('span');mark.className='check-mark';mark.setAttribute('aria-hidden','true');mark.innerHTML=icon('check');
+  const mark=document.createElement('span');mark.className='check-mark';mark.setAttribute('aria-hidden','true');mark.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path pathLength="1" d="m4.5 12.8 5 5L19.5 6.6"/></svg>';
   fingerprint.append(beam,mark);
-  let scanning=false;
-  fingerprint.addEventListener('click',()=>{
-   if(scanning||reduced.matches){location.href='privacidad.html';return}
-   scanning=true;fingerprint.classList.add('is-scanning');
-   setTimeout(()=>{fingerprint.classList.add('is-checked');fingerprint.classList.remove('is-scanning')},520);
-   setTimeout(()=>{location.href='privacidad.html'},1450);
-  });
+  let busy=false;
+  const scan=()=>{
+   if(busy)return;busy=true;fingerprint.classList.add('is-scanning');
+   setTimeout(()=>{fingerprint.classList.remove('is-scanning');fingerprint.classList.add('is-checked')},reduced.matches?0:550);
+   setTimeout(()=>{fingerprint.classList.remove('is-checked');setTimeout(()=>{busy=false},450)},3000);
+  };
+  fingerprint.addEventListener('click',scan);
+  fingerprint.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!reduced.matches)scan()});
  }
 
- const seals=document.querySelector('.seals-inline');if(seals){seals.setAttribute('aria-label','Conocer las fuentes');seals.addEventListener('click',()=>location.href='como-funciona.html#fuentes')}
- const sealButton=document.querySelector('.seals-inline'),sealImages=sealButton?[...sealButton.querySelectorAll('img')]:[];
- const sealSources=['assets/logos-gub/AEAT.webp','assets/logos-gub/TGSS.png','assets/logos-gub/DGT.png','assets/logos-gub/INSS.png','assets/logos-gub/clave.png','assets/logos-gub/CATASTRO.png','assets/logos-gub/carpeta-ciudadana.png','assets/logos-gub/icon-SEPE.jpg','assets/logos-gub/icon-age.png'];
- let sealIndex=0,sealTimer;
- sealSources.forEach(src=>{const image=new Image();image.src=src});
- function cycleSeals(){if(document.hidden||reduced.matches||!sealButton)return;const rect=sealButton.getBoundingClientRect();if(rect.bottom<0||rect.top>innerHeight)return;sealButton.classList.add('changing');setTimeout(()=>{sealIndex=(sealIndex+3)%sealSources.length;sealImages.forEach((img,i)=>img.src=sealSources[(sealIndex+i)%sealSources.length]);sealButton.classList.remove('changing')},230)}
- function startSeals(){clearInterval(sealTimer);if(!reduced.matches)sealTimer=setInterval(cycleSeals,3200)}startSeals();reduced.addEventListener('change',startSeals);
-
- // Statement: one-shot word reveal (blur / translateY / scale), ~17ms stagger
- const statement=document.querySelector('.statement');
- const statementText=statement?.querySelector('.statement-text');
- if(statement&&statementText){
-  function wrapWords(root){
-   const keep=new Set(['statement-disc','seals-inline','fingerprint']);
-   const nodes=[...root.childNodes];
-   let order=0;
-   nodes.forEach(node=>{
-    if(node.nodeType===1){
-     const el=node;
-     if([...el.classList].some(c=>keep.has(c))){
-      const chip=document.createElement('span');
-      chip.className='word chip';
-      chip.style.setProperty('--word-delay',`${order*17}ms`);
-      el.replaceWith(chip);chip.append(el);order+=1;return;
-     }
-     wrapWords(el);return;
-    }
-    if(node.nodeType!==3)return;
-    const text=node.textContent;if(!text||!text.trim())return;
-    const frag=document.createDocumentFragment();
-    text.split(/(\s+)/).forEach(part=>{
-     if(!part)return;
-     if(/^\s+$/.test(part)){frag.append(document.createTextNode(part));return}
-     const span=document.createElement('span');
-     span.className='word';
-     span.textContent=part;
-     span.style.setProperty('--word-delay',`${order*17}ms`);
-     frag.append(span);order+=1;
-    });
-    node.replaceWith(frag);
+ // Logos: cambian uno detrás de otro, solos o al pulsar
+ const sealButton=document.querySelector('.seals-inline');
+ if(sealButton){
+  const sealSources=['AEAT.webp','TGSS.png','DGT.png','INSS.png','clave.png','CATASTRO.png','carpeta-ciudadana.png','icon-SEPE.jpg','icon-age.png'].map(n=>'assets/logos-gub/'+n);
+  const places=[...sealButton.querySelectorAll('span')];let sealIndex=0,sealTimer;
+  sealSources.forEach(src=>{const image=new Image();image.src=src});
+  const cycleSeals=()=>{
+   sealIndex=(sealIndex+3)%sealSources.length;
+   places.forEach((place,i)=>{
+    const old=place.querySelector('img:last-child'),next=new Image();next.alt='';next.src=sealSources[(sealIndex+i)%sealSources.length];
+    if(reduced.matches){place.replaceChildren(next);return}
+    place.append(next);const time={duration:240,delay:i*110,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'};
+    old.animate([{opacity:1},{opacity:0}],time);
+    next.animate([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'none'}],time).finished.then(()=>{while(place.firstChild!==next)place.firstChild.remove()},()=>{});
    });
-  }
-  if(!reduced.matches){wrapWords(statementText);statement.classList.add('enhanced')}
-  const observer=new IntersectionObserver(entries=>{
-   if(!entries.some(e=>e.isIntersecting))return;
-   statement.classList.add('visible');
-   observer.disconnect();
-  },{threshold:.18,rootMargin:'0px 0px -8% 0px'});
-  observer.observe(statement);
+  };
+  const startSeals=()=>{clearInterval(sealTimer);if(!reduced.matches)sealTimer=setInterval(()=>{const r=sealButton.getBoundingClientRect();if(!document.hidden&&r.bottom>0&&r.top<innerHeight)cycleSeals()},3200)};
+  sealButton.addEventListener('click',()=>{cycleSeals();startSeals()});startSeals();reduced.addEventListener('change',startSeals);
+ }
+
+ // Frase: las palabras aparecen en orden de lectura cuando llega, y se recogen si se vuelve a subir
+ const statementText=document.querySelector('.statement-text');
+ if(statementText&&!reduced.matches){
+  const words=[];
+  [...statementText.childNodes].forEach(node=>{
+   if(node.nodeType===1){const chip=document.createElement('span');chip.className='word chip';node.replaceWith(chip);chip.append(node);words.push(chip);return}
+   if(node.nodeType!==3||!node.textContent.trim())return;
+   const parts=document.createDocumentFragment();
+   node.textContent.split(/(\s+)/).forEach(part=>{if(!part)return;if(!part.trim()){parts.append(part);return}const span=document.createElement('span');span.className='word';span.textContent=part;parts.append(span);words.push(span)});
+   node.replaceWith(parts);
+  });
+  const ridges=[...(fingerprint?.querySelectorAll(':scope>svg path')||[])],clamp=v=>Math.max(0,Math.min(1,v)),quint=v=>1-(1-v)**5,SPAN=.3,TIME=1800;
+  let value=0,target=0,from=0,start=0,frame=0;
+  const paint=()=>{
+   words.forEach((word,i)=>{
+    const at=i/(words.length-1)*(1-SPAN),v=clamp((value-at)/SPAN),chip=word.classList.contains('chip');
+    word.style.opacity=v;word.style.transform=v===1?'none':chip?`scale(${.95+.05*v})`:`translateY(${8-8*v}px) scale(${.95+.05*v})`;
+    word.style.filter=v===1||chip?'none':`blur(${6-6*v}px)`;
+    if(word.firstElementChild===sealButton)sealButton.style.setProperty('--abre',clamp((value-at)/(1-at)));
+   });
+   ridges.forEach((ridge,i)=>{ridge.style.opacity=clamp((value-.72)/.28*ridges.length-i)});
+  };
+  const step=now=>{const t=clamp((now-start)/Math.max(1,Math.abs(target-from)*TIME));value=t===1?target:from+(target-from)*quint(t);paint();frame=t<1?requestAnimationFrame(step):0};
+  const check=()=>{
+   const next=statementText.getBoundingClientRect().top<innerHeight*(innerWidth<768?.95:.8)?1:0;
+   if(next===target)return;target=next;from=value;start=performance.now();cancelAnimationFrame(frame);frame=requestAnimationFrame(step);
+  };
+  paint();check();addEventListener('scroll',check,{passive:true});addEventListener('resize',check);
+ }
+
+ // Cabecera: se esconde al bajar y vuelve al subir
+ const header=document.querySelector('.home-header');
+ if(header){
+  const rest=header.offsetTop;let last=scrollY,fixed=false;
+  const place=()=>{
+   const y=Math.max(0,scrollY),moved=y-last;
+   if(fixed&&y<=rest){fixed=false;header.classList.remove('fija','a-la-vista')}
+   else if(!fixed&&y>rest+header.offsetHeight+20){fixed=true;header.classList.add('fija');last=y;return}
+   if(Math.abs(moved)<6)return;last=y;if(fixed)header.classList.toggle('a-la-vista',moved<0||header.contains(document.activeElement)&&header.matches(':focus-within:has(:focus-visible)'));
+  };
+  addEventListener('scroll',place,{passive:true});place();
+  header.addEventListener('focusin',()=>{if(fixed)header.classList.add('a-la-vista')});
  }
 
  // Animaciones al bajar. Sin JavaScript o con «reducir movimiento», todo se ve quieto y completo.
  if(!reduced.matches&&'IntersectionObserver' in window){
   const all=s=>[...document.querySelectorAll(s)];
-  const mark=document.querySelector('.footer .wordmark');
-  if(mark){const text=mark.textContent;mark.setAttribute('role','img');mark.setAttribute('aria-label',text);mark.replaceChildren(...[...text].map((c,i)=>{const l=document.createElement('span');l.textContent=c;l.style.setProperty('--n',i);return l}))}
   all('.gestiones>h2,.gestion,.features .visual-box,.features .copy,.proposal-intro>*,.institutions>h2,.institutions-note,.institution,.section-heading>*').forEach(e=>e.classList.add('aparece'));
   const stagger=s=>all(s).forEach(e=>e.style.setProperty('--d',`${[...e.parentElement.children].indexOf(e)%2*110}ms`));
   stagger('.gestion');stagger('.institution');all('.proposal-intro>*,.section-heading>*').forEach(e=>e.style.setProperty('--d',`${[...e.parentElement.children].indexOf(e)*70}ms`));
   document.documentElement.classList.add('anima');
   const once=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('dentro');once.unobserve(e.target)}}),{threshold:.2,rootMargin:'0px 0px -6% 0px'});
-  all('.aparece,.sources,.privacy-universe,.footer .wordmark').forEach(e=>once.observe(e));
+  all('.aparece,.sources,.privacy-universe').forEach(e=>once.observe(e));
 
   // «Sin instalar nada»: la misma página pasa de ordenador a tableta y a móvil
   const device=document.querySelector('.device-visual');
