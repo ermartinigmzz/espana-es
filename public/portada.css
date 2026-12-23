@@ -72,10 +72,10 @@
 
 /* «Sin instalar nada» */
 .browser-card{transition:width .8s var(--motion-ease)}.mini-brand{white-space:nowrap;transition:font-size .8s var(--motion-ease)}
-.mini-texto{white-space:nowrap}
+.mini-texto{min-width:0;overflow:hidden;white-space:nowrap}.mini-search .ui-icon{flex:none}.device-icons{transition:gap .8s var(--motion-ease)}.device-visual .device-icons .ui-icon{width:26px;height:26px;flex:none}
 .device-icons .ui-icon{transition:color .3s ease,transform .5s var(--motion-ease)}.device-icons .activo{color:#aa151b;transform:translateY(-3px) scale(1.12)}
-.device-visual[data-modo=tableta] .browser-card{width:62%}.device-visual[data-modo=tableta] .mini-brand{font-size:36px}
-.device-visual[data-modo=movil] .browser-card{width:46%}.device-visual[data-modo=movil] .mini-brand{font-size:27px}
+.device-visual[data-modo=tableta] .browser-card{width:max(62%,184px)}.device-visual[data-modo=tableta] .mini-brand{font-size:32px}
+.device-visual[data-modo=movil] .browser-card{width:max(46%,172px);padding-inline:14px}.device-visual[data-modo=movil] .mini-search{padding-inline:11px}.device-visual[data-modo=movil] .device-icons{gap:14px}.device-visual[data-modo=movil] .mini-brand{font-size:27px;margin:26px 0 20px}
 .passport-cover{transform:perspective(900px) rotateX(var(--gx,0deg)) rotateY(var(--gy,0deg)) rotate(6deg);transition:transform .5s var(--motion-ease)}
 
 @media(max-width:767px){
@@ -174,7 +174,7 @@
 /* Cabecera: se esconde al bajar y vuelve al subir */
 .home-page>.header.fija{position:fixed;top:0;z-index:20;visibility:hidden;translate:0 calc(-100% - 24px);transition:translate .3s var(--motion-standard),visibility .3s}
 .home-page>.header.fija.a-la-vista{visibility:visible;translate:none}
-.header.fija:before{content:'';position:absolute;z-index:-1;inset:0 -100vw -26px;background:linear-gradient(var(--page) 35%,transparent);pointer-events:none}
+.header.fija:before{content:'';position:absolute;z-index:-1;inset:0 -100vw -30px;background:linear-gradient(var(--page) 74%,transparent);pointer-events:none}
 @media(prefers-reduced-motion:reduce){.home-page>.header.fija{transition:none}}
 
 /* Frase: líneas cortas y círculos del alto de la línea */
