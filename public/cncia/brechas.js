@@ -43,9 +43,17 @@ function mostrarUltimo() {
  estado.textContent=`Últimos avisos. Consultado a las ${hora}.`;estado.classList.add('vivo');
  pintar(ultimo.avisos);
 }
-async function pedir(ruta) {
- const respuesta=await fetch('/api/brechas'+ruta,{signal:AbortSignal.timeout(20000)});
+// Primero, nuestro servidor. Si brechas.es no le atiende, la consulta sale del navegador, que su servidor público permite.
+let directo=false;
+async function leer(respuesta) {
  const datos=await respuesta.json();if(!respuesta.ok)throw new Error(datos.error);return datos;
+}
+async function pedir(ruta) {
+ if(!directo)try{return await leer(await fetch('/api/brechas'+ruta,{signal:AbortSignal.timeout(20000)}))}catch{}
+ const {handleBrechas}=await import('/cncia/brechas-directo.js?v=20261223a');
+ // Las cifras de la AEPD no admiten consultas desde otra web.
+ const datos=await leer(await handleBrechas(new Request(location.origin+'/api/brechas'+ruta),{},(url,opciones)=>url.endsWith('/mcp')?fetch(url,opciones):Promise.reject(new Error('Solo en el servidor'))));
+ directo=true;return datos;
 }
 async function actualizar() {
  consulta=Date.now();

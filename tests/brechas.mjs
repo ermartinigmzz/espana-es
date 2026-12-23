@@ -70,3 +70,16 @@ test('sin modelo, el chat responde igualmente con los avisos',async()=>{
  const eventos=await chat({},falso(()=>[aviso('Occident')]),'¿Han hackeado a Occident?');
  assert.match(eventos.find(e=>e.type==='delta').text,/Occident.*20 de diciembre de 2026/);
 });
+test('si brechas.es no atiende al servidor, la consulta pasa al navegador',async()=>{
+ const bloqueado=async()=>new Response('',{status:403});
+ const nuevo=await import('../backend/brechas.mjs?sin-memoria');
+ const r=await nuevo.handleBrechas(new Request('https://espana-es.test/api/brechas'),{},bloqueado);
+ assert.equal(r.status,503);assert.equal((await r.json()).motivo,'HTTP 403');
+ for(const env of [{},{XAI_API_KEY:'prueba'}]){
+  const eventos=await chat(env,bloqueado,'¿Han hackeado a Iberdrola?');
+  assert.deepEqual(eventos.find(e=>e.type==='brechas-directo'),{type:'brechas-directo',pregunta:'¿Han hackeado a Iberdrola?'});assert.equal(eventos.at(-1).type,'done');
+ }
+ const directo=await import('../public/cncia/brechas-directo.js');
+ const eventos=await directo.eventosDeBrechas('¿Han hackeado a Iberdrola?',falso(()=>[aviso('Iberdrola')]));
+ assert.match(eventos.find(e=>e.type==='delta').text,/Iberdrola/);
+});

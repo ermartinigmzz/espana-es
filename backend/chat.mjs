@@ -7,7 +7,7 @@ import {gatherGobiernoAlertaContext,gobiernoAlertaLikely,GOBIERNOALERTA_LOGO,GOB
 import {gatherSedesContext,prefersOfficialSedes,padronProcedureIntent} from './sedes.mjs';
 import {cacheAgeLabel,isCacheableAnswer,lookupCachedResponse,upsertCachedResponse} from './response-cache.mjs';
 import {getLatestElectionData} from './election.mjs';
-import {gatherBrechasContext,preguntaDeBrechas,respuestaDeBrechas,BRECHAS_LOGO,BRECHAS_STATUS} from './brechas.mjs';
+import {gatherBrechasContext,preguntaDeBrechas,respuestaDeBrechas,eventosDeBrechas,BRECHAS_LOGO,BRECHAS_STATUS} from './brechas.mjs';
 import {
  buildLiveSearchPlan,liveSearchAddon,answerStructureAddon,broadenSearchAddon,
  rankOfficialWebSources,procedureKind,looksLikeStatusAnswer,looksLikeEmptyFichaAnswer
@@ -683,11 +683,15 @@ export async function handleChat(request,env,fetcher=fetch){
  const focus=conversationFocus(messages);
  const queryProfile=buildQueryProfile(focus);
  const preguntaBrechas=preguntaDeBrechas(messages);
- if(preguntaBrechas&&!env.XAI_API_KEY?.trim()){
+ if(preguntaBrechas&&!attachments.length){
+  const responder=eventos=>new Response([...eventos,{type:'done'}].map(x=>JSON.stringify(x)+'\n').join(''),{headers:ndjsonHeaders()});
   try{
-   const datos=await gatherBrechasContext(preguntaBrechas,fetcher);
-   return new Response([{type:'status',text:BRECHAS_STATUS,logos:[BRECHAS_LOGO]},{type:'reforma',name:'brechas.es',logo:BRECHAS_LOGO},{type:'delta',text:respuestaDeBrechas(datos)},{type:'sources',sources:datos.sources},{type:'done'}].map(x=>JSON.stringify(x)+'\n').join(''),{headers:ndjsonHeaders()});
-  }catch{}
+   if(!env.XAI_API_KEY?.trim())return responder(await eventosDeBrechas(preguntaBrechas,fetcher));
+   await gatherBrechasContext(preguntaBrechas,fetcher);// Queda en memoria para streamGrok.
+  }catch{
+   // brechas.es no atiende a nuestro servidor: la consulta la hace el navegador.
+   return responder([{type:'status',text:BRECHAS_STATUS,logos:[BRECHAS_LOGO]},{type:'brechas-directo',pregunta:preguntaBrechas}]);
+  }
  }
  if(/\bsimulador\b/i.test(messages.at(-1).content||'')||!env.XAI_API_KEY?.trim()){
   return new Response(demoStream(enriched,request.signal),{headers:ndjsonHeaders()});

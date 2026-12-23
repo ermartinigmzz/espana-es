@@ -52,7 +52,7 @@ async function brechasPedir(clave,vida,pedir) {
 function brechasBuscar(filtro,fetcher) {
  return brechasPedir(JSON.stringify(filtro),300000,async()=>{
   const respuesta=await fetcher(brechasOrigen+'/mcp',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json, text/event-stream'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'search_breaches',arguments:filtro}}),signal:AbortSignal.timeout(8000)});
-  if(!respuesta.ok)throw new Error('brechas.es no responde');
+  if(!respuesta.ok)throw new Error('HTTP '+respuesta.status);
   const {result}=await respuesta.json();
   if(!result||result.isError||!Array.isArray(result.structuredContent?.notices))throw new Error('Respuesta no válida de brechas.es');
   return {siguiente:result.structuredContent.nextOffset,avisos:result.structuredContent.notices.filter(a=>String(a.url).startsWith(brechasOrigen+'/')).map(a=>({url:a.url,empresa:a.company,fecha:a.notifiedOn,riesgo:a.risk,datos:a.dataSummary,pendiente:!!a.scopePending,suceso:a.whatHappened,consejo:a.advice}))};
@@ -122,7 +122,12 @@ export async function handleBrechas(request,env={},fetcher=fetch) {
   if(pregunta)return Response.json(await brechasResponder(pregunta,hoy,fetcher),{headers:cabeceras});
   const [ultimos,mapa,aepd]=await Promise.all([brechasBuscar({limit:20},fetcher),brechasEnElMapa(hoy,fetcher).catch(()=>[]),brechasNotificaciones(fetcher).catch(()=>null)]);
   return Response.json({hoy,consultado:new Date().toISOString(),avisos:ultimos.avisos.slice(0,8),mapa,aepd},{headers:{...cabeceras,'Vercel-CDN-Cache-Control':'max-age=240, stale-while-revalidate=600'}});
- }catch{return Response.json({error:'brechas.es no responde ahora mismo.'},{status:503,headers:cabeceras})}
+ }catch(error){
+  // El motivo permite distinguir un bloqueo de brechas.es a nuestro servidor de una caída.
+  const motivo=/^HTTP \d+$/.test(error?.message)?error.message:String(error?.name||'Error');
+  console.error(JSON.stringify({event:'brechas_error',motivo}));
+  return Response.json({error:'brechas.es no responde ahora mismo.',motivo},{status:503,headers:cabeceras});
+ }
 }
 
 // ---- Chat de España.es ----
@@ -158,4 +163,9 @@ export function respuestaDeBrechas({avisos,ayuda,sources}){
  const lineas=avisos.slice(0,6).map(a=>`- **[${a.empresa}](${a.url})**, ${dia(a.fecha)}: ${a.datos}.${a.pendiente?' Alcance por confirmar.':''}`);
  const inicio=ayuda?'Si has sufrido un ciberataque, llama al **017**, el teléfono gratuito de INCIBE. Para denunciar, acude a la Policía Nacional o a la Guardia Civil.':avisos.length?`## Avisos de brechas\n\n${lineas.join('\n')}`:'No hay avisos sobre eso en el registro. Eso no garantiza que no haya ocurrido.';
  return `${inicio}\n\nFuente: [brechas.es](${sources.at(-1).url}), un registro ciudadano que no es oficial ni recoge todos los casos.`;
+}
+/** Eventos del chat con los avisos y sin modelo. */
+export async function eventosDeBrechas(pregunta,fetcher=fetch){
+ const datos=await gatherBrechasContext(pregunta,fetcher);
+ return [{type:'status',text:BRECHAS_STATUS,logos:[BRECHAS_LOGO]},{type:'reforma',name:'brechas.es',logo:BRECHAS_LOGO},{type:'delta',text:respuestaDeBrechas(datos)},{type:'sources',sources:datos.sources}];
 }

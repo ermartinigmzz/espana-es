@@ -46,6 +46,14 @@ Consulta los formularios y requisitos vigentes en los enlaces oficiales antes de
  yield {type:'sources',sources:[{title:'Formularios · Ayuntamiento de Salamanca',url:'https://www.aytosalamanca.gob.es/sta/CarpetaPublic/doEvent?APP_CODE=STA&PAGE_CODE=ASAL_DES_FOR'},{title:'Hoja de inscripción y documentación (PDF)',url:'https://aytosalamanca.es/documents/20119/671211/Hoja%2Bde%2Binscripcion/a89eccd8-6d8f-b531-8afb-c6eaf45525cf?t=1715620718481'}]};
 }
 
+// Si brechas.es no atiende a nuestro servidor, la consulta sale del navegador. Su servidor público lo permite.
+async function* brechasDirecto(pregunta){
+ try{
+  const {eventosDeBrechas}=await import('/cncia/brechas-directo.js?v=20261223a');
+  yield* await eventosDeBrechas(pregunta,(url,opciones)=>fetch(url,opciones));
+ }catch{yield {type:'delta',text:'No he podido consultar los avisos ahora. Puedes buscarlos en [brechas.es](https://brechas.es/). Si has sufrido un ciberataque, llama al **017**, el teléfono gratuito de INCIBE.'}}
+}
+
 async function* fromApi({messages,attachments,signal}){
  const body={messages};
  if(Array.isArray(attachments)&&attachments.length)body.attachments=attachments;
@@ -66,6 +74,7 @@ async function* fromApi({messages,attachments,signal}){
     const event=JSON.parse(line);
     if(event.type==='error')throw new Error(event.text||'No se ha podido completar la respuesta.');
     if(event.type==='done')completed=true;
+    else if(event.type==='brechas-directo'){started=true;yield* brechasDirecto(event.pregunta)}
     else{
      if(event.type==='delta')started=true;
      yield event;
