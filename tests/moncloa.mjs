@@ -19,7 +19,7 @@ test('un hito pasado no se da por hecho sin confirmarlo',()=>{
  assert.equal(estadoHito({...cita,fecha:'2026-12-24'},t('2026-12-25T01:00:00+01:00')),'por-confirmar');
 });
 test('el siguiente paso avanza hasta los que no tienen fecha',()=>{
- assert.equal(siguienteHito(datos.hitos,t('2026-12-22T15:00:00+01:00')).id,'equipos');
+ assert.equal(siguienteHito([{...cita,id:'cita'},...datos.hitos],t('2026-12-22T15:00:00+01:00')).id,'cita');
  assert.equal(siguienteHito(datos.hitos,t('2026-12-22T19:00:00+01:00')).id,'cortes');
  assert.equal(siguienteHito(datos.hitos,t('2026-12-23T12:00:00+01:00')).id,'consultas');
 });
