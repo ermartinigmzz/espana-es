@@ -59,5 +59,5 @@ export const events = {
   ['17:00','Traspaso','Reunión para el traspaso de poderes','Félix Bolaños y José Manuel Albares','Complejo de La Moncloa, Madrid'],
   ['18:30','Traspaso','Reunión de equipos para el traspaso de poderes','Carlos Cuerpo, Félix Bolaños, José Manuel Albares y Arcadi España','Complejo de La Moncloa, Madrid']
  ],
- '2026-12-23':[['10:00','Cortes','Constitución del Congreso y del Senado','Cortes Generales','Congreso y Senado, Madrid','https://www.congreso.es/es/']]
+ '2026-12-23':[['10:00','Cortes','Constitución del Congreso y del Senado','Asisten Félix Bolaños, José Manuel Albares y otros miembros del Gobierno en funciones','Congreso y Senado, Madrid']]
 };
