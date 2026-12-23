@@ -83,7 +83,7 @@
  // Logos: cambian uno detrás de otro, solos o al pulsar
  const sealButton=document.querySelector('.seals-inline');
  if(sealButton){
-  const sealSources=['AEAT.webp','TGSS.png','DGT.png','INSS.png','clave.png','CATASTRO.png','carpeta-ciudadana.png','icon-SEPE.jpg','icon-age.png'].map(n=>'assets/logos-gub/'+n);
+  const sealSources=['agencia-tributaria.webp','TGSS.png','DGT.png','INSS.png','clave.png','CATASTRO.png','carpeta-ciudadana.png','icon-SEPE.jpg','icon-age.png'].map(n=>'assets/logos-gub/'+n);
   const places=[...sealButton.querySelectorAll('span')];let sealIndex=0,sealTimer;
   sealSources.forEach(src=>{const image=new Image();image.src=src});
   const cycleSeals=()=>{
@@ -108,7 +108,7 @@
    if(node.nodeType===1){const chip=document.createElement('span');chip.className='word chip';node.replaceWith(chip);chip.append(node);words.push(chip);return}
    if(node.nodeType!==3||!node.textContent.trim())return;
    const parts=document.createDocumentFragment();
-   node.textContent.split(/(\s+)/).forEach(part=>{if(!part)return;if(!part.trim()){parts.append(part);return}const span=document.createElement('span');span.className='word';span.textContent=part;parts.append(span);words.push(span)});
+   node.textContent.split(/([ \n\t]+)/).forEach(part=>{if(!part)return;if(!part.trim()){parts.append(part);return}const span=document.createElement('span');span.className='word';span.textContent=part;parts.append(span);words.push(span)});
    node.replaceWith(parts);
   });
   const ridges=[...(fingerprint?.querySelectorAll(':scope>svg path')||[])],clamp=v=>Math.max(0,Math.min(1,v)),quint=v=>1-(1-v)**5,SPAN=.3,TIME=1800;
@@ -152,7 +152,7 @@
   stagger('.gestion');stagger('.institution');all('.proposal-intro>*,.section-heading>*').forEach(e=>e.style.setProperty('--d',`${[...e.parentElement.children].indexOf(e)*70}ms`));
   document.documentElement.classList.add('anima');
   const once=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('dentro');once.unobserve(e.target)}}),{threshold:.2,rootMargin:'0px 0px -6% 0px'});
-  all('.aparece,.sources,.privacy-universe').forEach(e=>once.observe(e));
+  all('.aparece,.sources,.privacy-universe,.turno').forEach(e=>once.observe(e));
 
   // «Sin instalar nada»: la misma página pasa de ordenador a tableta y a móvil
   const device=document.querySelector('.device-visual');
