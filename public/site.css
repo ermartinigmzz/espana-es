@@ -269,3 +269,18 @@ html[data-theme=dark] .welfare img{filter:invert(1)}
 
 .institutions{max-width:1120px;margin:auto;padding:30px 28px 70px}.institutions h2{font-size:56px;line-height:1.05;text-align:center;margin-bottom:14px}.institutions-note{text-align:center;font-size:18px;margin:0 0 34px}.institution-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.institution{border-radius:30px;padding:40px;color:#fff;display:flex;flex-direction:column;align-items:flex-start}.institution.cncia{background:#06352a}.institution.end{background:#101010}.institution svg{width:56px;height:56px;margin-bottom:64px}.institution h3{font-size:30px;line-height:1.15}.institution h3 a:hover{text-decoration:underline}.institution p{color:#dfe9e4}.institution>p{font-size:18px;line-height:1.5;margin-top:10px;max-width:26em}.institution .institution-extra{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:auto;padding-top:22px;font-size:16px}.institution-extra a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:.2em}[data-theme=dark] .institution.end{outline:1px solid #333}
 @media(max-width:720px){.institutions{padding:20px 20px 45px}.institutions h2{font-size:42px}.institution-list{grid-template-columns:minmax(0,1fr)}.institution{padding:28px}.institution svg{margin-bottom:36px}.institution h3{font-size:26px}}
+
+/* Letra legible y zonas de toque cómodas */
+.project-bar{font-size:12px}.project-bar a{padding:7px 0}
+.eyebrow,.preview-label,.child .preview-label,.browser-dots,.mini-search,.field-meta,.field-meta small,.form-note,.feedback-success small,.chat-compose-wrap>small,.welfare>span,.walk-controls button,.status-heading button,.chat-actions .text-button,.chat-sources a{font-size:12px}
+.preview-label,.child .preview-label{letter-spacing:.05em}
+.proposal-note,.disclaimer{font-size:13px}
+.mini-row{font-size:14px}.mini-service p{font-size:15px}
+.bottom-links{font-size:14px;gap:4px 26px}
+.bottom-links a,.bottom-links button,.bottom-links>span{display:inline-flex;align-items:center;min-height:44px;font-size:inherit}
+.bottom-links button{border:0;background:none;color:inherit;padding:0;font-family:inherit}.bottom-links button:hover{color:var(--ink)}
+.menu-primary a small{display:block;font:400 14px/1.35 var(--sans);letter-spacing:0;color:var(--muted);margin-top:2px}
+.menu-secondary a,.menu-secondary button{font-size:14px;min-height:30px;display:inline-flex;align-items:center}
+@media(max-width:767px){.bottom-links{gap:0 22px}.proposal-jump a{font-size:14px;min-height:44px}}
+@media(max-width:400px){.project-bar{font-size:12px;gap:9px;padding-inline:6px}}
+@media(max-width:350px){.project-bar{font-size:11px;letter-spacing:-.01em}}

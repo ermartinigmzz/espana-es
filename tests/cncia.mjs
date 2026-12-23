@@ -25,7 +25,7 @@ test('las partidas del presupuesto suman lo que dice el titular',async () => {
  assert.equal(partidas.length,8); assert.equal(partidas.reduce((a,b) => a+b),500);
 });
 test('el menú de España.es enlaza el CNCIA antes de Próximamente',async () => {
- assert.match(await readFile('public/index.html','utf8'),/<a href="\/cncia"[^>]*>CNCIA<\/a><a href="proximamente\.html">/);
+ assert.match(await readFile('public/index.html','utf8'),/<a href="\/cncia"[^>]*>CNCIA<small>[^<]+<\/small><\/a><a href="proximamente\.html">/);
 });
 test('el comprobador aplica los tres años, o cinco con discapacidad',() => {
  const hoy=new Date('2026-12-22T12:00:00Z'),base={estudios:'superior',mes:6,anio:2026};

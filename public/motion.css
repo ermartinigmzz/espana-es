@@ -124,7 +124,7 @@
 .site-menu[open] .menu-primary a:nth-child(3){animation-delay:.26s}
 .site-menu[open] .menu-primary a:nth-child(4){animation-delay:.3s}
 .site-menu[open] .menu-primary a:nth-child(5){animation-delay:.34s}
-.site-menu[open] .menu-primary a:nth-child(6){animation-delay:.38s}.site-menu[open] .menu-primary a:nth-child(7){animation-delay:.42s}
+.site-menu[open] .menu-primary a:nth-child(6){animation-delay:.38s}.site-menu[open] .menu-primary a:nth-child(7){animation-delay:.42s}.site-menu[open] .menu-primary a:nth-child(8){animation-delay:.46s}
 .site-menu[open] .menu-secondary{
   animation:menu-fade .4s .42s var(--motion-ease) both;
 }
@@ -188,4 +188,12 @@
 .chat-user-files>*:nth-child(3){animation-delay:.08s}
 @media(prefers-reduced-motion:reduce){
   .chat-attach-chip,.chat-user-files>*{animation:none}
+}
+
+/* Cambio de página fundido y menú que también se despide al cerrarse */
+@media(prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:.28s}
+  .site-menu{opacity:0;transform:translateY(-10px) scale(.97);transform-origin:100% 0;transition:opacity .24s var(--motion-standard),transform .24s var(--motion-standard),display .24s allow-discrete,overlay .24s allow-discrete}
+  .site-menu[open]{opacity:1;transform:none}
 }
