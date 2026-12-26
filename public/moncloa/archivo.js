@@ -59,5 +59,15 @@ export const events = {
   ['17:00','Traspaso','Reunión para el traspaso de poderes','Félix Bolaños y José Manuel Albares','Complejo de La Moncloa, Madrid'],
   ['18:30','Traspaso','Reunión de equipos para el traspaso de poderes','Carlos Cuerpo, Félix Bolaños, José Manuel Albares y Arcadi España','Complejo de La Moncloa, Madrid']
  ],
- '2026-12-23':[['10:00','Cortes','Constitución del Congreso y del Senado','Asisten Félix Bolaños, José Manuel Albares y otros miembros del Gobierno en funciones','Congreso y Senado, Madrid']]
+ '2026-12-23':[['10:00','Cortes','Constitución del Congreso y del Senado','Asisten Félix Bolaños, José Manuel Albares y otros miembros del Gobierno en funciones','Congreso y Senado, Madrid']],
+ '2026-12-24':[['09:00','Reunión','Videoconferencia con las tropas en el exterior','Pedro Sánchez, Margarita Robles y el jefe del Estado Mayor de la Defensa','']],
+ '2026-12-28':[
+  ['10:30','Casa Real','Consultas del Rey: UPN, Coalición Canaria, Primero Canarias y PNV','Felipe VI','Palacio de La Zarzuela, Madrid','https://www.eldebate.com/espana/casa-real/20261223/rey-recibira-seis-partidos-lunes-vox-psoe-pp-martes_495013.html'],
+  ['16:30','Casa Real','Consultas del Rey: Compromís y Frente Amplio','Felipe VI','Palacio de La Zarzuela, Madrid','https://www.eldebate.com/espana/casa-real/20261223/rey-recibira-seis-partidos-lunes-vox-psoe-pp-martes_495013.html']
+ ],
+ '2026-12-29':[
+  ['10:00','Casa Real','Consultas del Rey: Vox','Felipe VI y Santiago Abascal','Palacio de La Zarzuela, Madrid','https://www.eldebate.com/espana/casa-real/20261223/rey-recibira-seis-partidos-lunes-vox-psoe-pp-martes_495013.html'],
+  ['11:00','Casa Real','Consultas del Rey: PSOE','Felipe VI y Francina Armengol','Palacio de La Zarzuela, Madrid','https://www.eldebate.com/espana/casa-real/20261223/rey-recibira-seis-partidos-lunes-vox-psoe-pp-martes_495013.html'],
+  ['12:00','Casa Real','Consultas del Rey: PP','Felipe VI y Alberto Núñez Feijóo','Palacio de La Zarzuela, Madrid','https://www.eldebate.com/espana/casa-real/20261223/rey-recibira-seis-partidos-lunes-vox-psoe-pp-martes_495013.html']
+ ]
 };
