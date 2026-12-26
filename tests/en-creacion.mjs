@@ -32,3 +32,8 @@ test('la propuesta de Santa Marta no se presenta como la web del Ayuntamiento',(
 test('el cuaderno habla de Helmantia, que lleva el logo de END',()=>{
  assert.match(leer('estudio/cuaderno/index.html'),/id="helmantia"/);assert.match(leer('helmantia/index.html'),/class="pie-end" href="\/estudio"/);
 });
+test('las publicaciones y los bandos de Santa Marta van marcados como ejemplos',()=>{
+ const html=leer('santa-marta/index.html'),n=r=>(html.match(r)||[]).length;
+ assert.equal(n(/class="sello"/g),n(/class="pieza /g)+n(/class="bando /g));
+ assert.equal(n(/@ejemplo/g),4);assert.match(html,/Bajada del Río/);assert.match(html,/#FBDC08/);
+});
