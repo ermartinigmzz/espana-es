@@ -356,15 +356,16 @@ const renderAgenda = (animate = false) => {
  $('#event-count').textContent = dayEvents.length === 1 ? '1 acto' : dayEvents.length + ' actos';
  const soloCortes = dayEvents.length>0 && dayEvents.every(esCortes), stamp = $('.agenda-stamp');
  stamp.toggleAttribute('data-cortes',soloCortes);
- $('img',stamp).src = soloCortes ? '/moncloa/assets/cortes-generales.webp' : '/moncloa/assets/moncloa.svg';
- $('span',stamp).textContent = soloCortes ? 'Cortes Generales' : 'La Moncloa';
+ const soloRey = dayEvents.length>0 && dayEvents.every(act => act[1]==='Casa Real');
+ $('img',stamp).src = soloCortes ? '/moncloa/assets/cortes-generales.webp' : soloRey ? '/moncloa/assets/escudo.svg' : '/moncloa/assets/moncloa.svg';
+ $('span',stamp).textContent = soloCortes ? 'Cortes Generales' : soloRey ? 'Casa Real' : 'La Moncloa';
  for (const act of dayEvents) {
   const [time,type,title,who,where,source] = act, cortes = esCortes(act);
   const article = el('article','','event');
-  const sticker = el('span', '', 'sticker'); const badge = el('img'); badge.alt=''; badge.src=cortes ? '/moncloa/assets/cortes-generales.webp' : '/moncloa/assets/moncloa.svg';
+  const sticker = el('span', '', 'sticker'); const badge = el('img'); badge.alt=''; badge.src=cortes ? '/moncloa/assets/cortes-generales.webp' : type==='Casa Real' ? '/moncloa/assets/escudo.svg' : '/moncloa/assets/moncloa.svg';
   sticker.toggleAttribute('data-cortes',cortes);
   sticker.append(badge, document.createTextNode(cortes ? 'Cortes Generales' : (icons[type] || '•') + ' ' + type));
-  const link = el('a','Fuente oficial ↗'); link.href=source || officialAgenda(key);
+  const link = el('a',source && !/\.(gob|congreso|senado|casareal)\.es\//.test(source) ? 'Fuente: prensa ↗' : 'Fuente oficial ↗'); link.href=source || officialAgenda(key);
   const hour = el(time?'time':'span',time||'Sin hora','event-time'); if(time) hour.dateTime = time;
   const top = el('div','','event-top'); top.append(sticker,hour);
   article.append(top, el('h5', title), el('p', who), ...(where ? [el('p', where,'event-place')] : []), link); list.append(article);

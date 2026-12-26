@@ -188,3 +188,5 @@
 .statement .seals-inline img{inset:.17em;width:calc(100% - .34em);height:calc(100% - .34em)}
 .statement .seals-inline span:nth-child(1){translate:calc((1 - var(--abre,1))*.62em)}.statement .seals-inline span:nth-child(3){translate:calc((1 - var(--abre,1))*-.62em)}
 .statement .fingerprint{width:1em;height:1em;margin:0;padding:.17em;vertical-align:middle}
+
+.en-creacion{text-align:center;font-size:18px;line-height:1.6;margin-top:30px}.en-creacion a{text-decoration:underline;text-underline-offset:.2em}
