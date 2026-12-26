@@ -23,3 +23,12 @@ test('Helmantia sustituye a su nombre en clave y el chat la explica',async()=>{
  assert.match(q('¿Qué es Helmantia?').text,/no existe todavía/);
  assert.notEqual(q('Trámites del Ayuntamiento de Salamanca')?.group,'helmantia');
 });
+test('la propuesta de Santa Marta no se presenta como la web del Ayuntamiento',()=>{
+ const html=leer('santa-marta/index.html');
+ assert.match(html,/No es la web del Ayuntamiento ni un encargo suyo/);assert.match(html,/El escudo oficial no cambia/);
+ for(const [,ruta] of html.matchAll(/(?:src|href)="(\/[\w./-]+\.\w+)/g))assert.ok(existsSync(new URL('../public'+ruta,import.meta.url)),ruta);
+ for(const [,pieza] of html.matchAll(/data-ver="(\w+)"/g))assert.ok(html.includes(`data-pieza="${pieza}"`),pieza);
+});
+test('el cuaderno habla de Helmantia, que lleva el logo de END',()=>{
+ assert.match(leer('estudio/cuaderno/index.html'),/id="helmantia"/);assert.match(leer('helmantia/index.html'),/class="pie-end" href="\/estudio"/);
+});
