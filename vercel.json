@@ -14,6 +14,10 @@
       "includeFiles": "backend/**"
     }
   },
+  "redirects": [
+    { "source": "/charri", "destination": "/helmantia", "permanent": false },
+    { "source": "/charri/", "destination": "/helmantia", "permanent": false }
+  ],
   "headers": [
     {
       "source": "/api/(.*)",
