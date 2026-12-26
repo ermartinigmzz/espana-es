@@ -1,4 +1,4 @@
-// Buzón compartido por las webs en creación (CASA47 y Charri). Usa el servicio de opiniones de España.es.
+// Buzón compartido por las webs en creación (CASA47 y Helmantia). Usa el servicio de opiniones de España.es.
 const buzon = document.querySelector('.buzon');
 if(buzon) {
  const idea = buzon.elements.mensaje, estado = buzon.querySelector('[role=status]'), enviar = buzon.querySelector('button');

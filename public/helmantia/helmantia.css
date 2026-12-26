@@ -1,0 +1,38 @@
+@font-face{font-family:Montserrat;src:url(/helmantia/assets/montserrat.woff2) format('woff2');font-weight:100 900;font-display:swap}
+/* Colores de la marca: piedra, piedra oscura y tinta */
+:root{--fondo:#fff;--tinta:#1d1e23;--suave:#55565e;--piedra:#cba253;--fuerte:#a67622;--enlace:#80590f;--linea:#dedcd6;--campo:#f7f5f0;--agua:#1d1e23;--boton:#1d1e23;--sobre:#fff}
+html[data-theme=dark]{--fondo:#1d1e23;--tinta:#fff;--suave:#c3c4cb;--fuerte:#cba253;--enlace:#cba253;--linea:#3b3d46;--campo:#282a31;--agua:#0f1013;--boton:#cba253;--sobre:#1d1e23}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font:400 17px/1.6 Montserrat,system-ui,sans-serif;background:var(--fondo);color:var(--tinta);overflow-x:clip}
+a{color:inherit;text-underline-offset:.2em}a:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid var(--fuerte);outline-offset:3px}
+.saltar{position:absolute;left:12px;top:-80px;background:#1d1e23;color:#fff;padding:12px 18px;z-index:5}.saltar:focus{top:12px}
+.ancho{max-width:1240px;margin:auto;padding-inline:32px}
+.aviso{border-bottom:1px solid var(--linea);font-size:14px;line-height:1.4}.aviso .ancho{display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:46px;padding-block:6px}
+.modo{border:0;background:none;color:inherit;font:inherit;cursor:pointer;min-height:40px;white-space:nowrap}
+.portada{display:flex;flex-direction:column;justify-content:space-between;min-height:min(880px,calc(100svh - 47px));overflow:hidden}
+.portada .ancho{width:100%;padding-top:clamp(40px,7vh,84px)}
+h1 img{display:block;width:min(100%,900px);height:auto;transform:translateX(-3.35%)}h1 .noche{display:none}html[data-theme=dark] h1 .noche{display:block}html[data-theme=dark] h1 .dia{display:none}
+.lema{font-size:clamp(23px,2.5vw,33px);line-height:1.22;font-weight:650;letter-spacing:-.02em;margin-top:26px;text-wrap:balance}
+.portada .sub{font-size:18px;max-width:36em;margin-top:12px;color:var(--suave)}
+.puente{display:block;width:100%;height:clamp(250px,42vh,390px);margin-top:46px;shape-rendering:crispEdges}
+.puente .obra{fill:var(--piedra)}.puente .simbolo{fill:var(--tinta)}.puente .rio{fill:var(--agua)}.puente .brillo{fill:var(--piedra);opacity:.25;animation:brillo 4s steps(3) infinite}
+.puente .suelto{fill:var(--tinta);animation:late 2.4s steps(2) infinite}
+@keyframes brillo{50%{opacity:.8}}@keyframes late{50%{opacity:.25}}
+.bloque{border-top:1px solid var(--linea)}.bloque>.ancho{padding-block:92px}
+h2{font-size:clamp(33px,4.2vw,56px);line-height:1.06;font-weight:700;letter-spacing:-.035em;text-wrap:balance}
+.nombre{background:#a67622;color:#fff;border:0}.nombre p{font-size:clamp(27px,3.7vw,49px);line-height:1.18;font-weight:650;letter-spacing:-.03em;max-width:21em;text-wrap:balance}.nombre p+p{margin-top:.6em}.nombre a{text-decoration-thickness:2px}
+.tiene{display:grid;grid-template-columns:.8fr 1.2fr;gap:70px}.tiene ul{list-style:none;padding:0}
+.tiene li{display:grid;grid-template-columns:200px 1fr;gap:28px;align-items:baseline;padding:24px 0;border-bottom:1px solid var(--linea)}.tiene li:first-child{padding-top:0}
+.tiene strong{font-size:46px;line-height:1;font-weight:700;letter-spacing:-.045em;color:var(--fuerte);white-space:nowrap}
+.piezas{display:grid;grid-template-columns:repeat(3,1fr);margin-top:46px;border-top:8px solid var(--piedra)}
+.piezas a{display:block;padding:24px 28px 30px 0;text-decoration:none}.piezas a+a{padding-left:28px;border-left:1px solid var(--linea)}.piezas h3{font-size:23px;line-height:1.2;font-weight:700;letter-spacing:-.02em;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}.piezas p{margin-top:10px;color:var(--suave)}.piezas a:hover h3{color:var(--enlace)}
+.idea{max-width:34em;font-size:20px;margin-top:20px;color:var(--suave)}
+.decidir{display:grid;grid-template-columns:1fr 1fr;gap:70px}.decidir ul{padding:0;list-style:none;margin-top:28px}.decidir li{font-size:18px;padding:13px 0 13px 28px;border-bottom:1px solid var(--linea);position:relative}.decidir li:before{content:'';position:absolute;left:0;top:22px;width:11px;height:11px;background:var(--piedra)}
+.buzon label{font-size:23px;line-height:1.25;font-weight:700;letter-spacing:-.02em}.buzon textarea{display:block;width:100%;min-height:140px;margin:16px 0 14px;padding:14px 16px;font:inherit;color:var(--tinta);background:var(--campo);border:2px solid var(--fuerte);border-radius:0;resize:vertical}
+.boton{min-height:54px;padding:12px 28px;border:0;background:var(--boton);color:var(--sobre);font:700 17px/1.3 Montserrat,sans-serif;cursor:pointer}.boton:hover{opacity:.88}.boton[disabled]{opacity:.5}
+.buzon p{font-size:14px;margin-top:12px;color:var(--suave)}.trampa{position:absolute;left:-9999px}
+.pie{background:#1d1e23;color:#fff;font-size:15px;border-top:1px solid #3b3d46}.pie .ancho{padding-block:40px;display:flex;flex-wrap:wrap;gap:20px 48px;justify-content:space-between}.pie p{max-width:36em;color:#c3c4cb}.pie nav{display:flex;flex-wrap:wrap;gap:8px 24px}.pie a{display:inline-block;padding:4px 0}
+@media(max-width:820px){.ancho{padding-inline:20px}.aviso{font-size:13px}.modo span{display:none}.modo:after{content:'Noche'}html[data-theme=dark] .modo:after{content:'Día'}
+.portada{min-height:0}.portada .sub{font-size:17px}.puente{height:270px;margin-top:34px}.bloque>.ancho{padding-block:62px}.tiene,.decidir,.piezas{grid-template-columns:minmax(0,1fr)}.tiene,.decidir{gap:36px}.tiene li{grid-template-columns:1fr;gap:8px}.piezas a,.piezas a+a{padding:20px 0;border-left:0}.piezas a+a{border-top:1px solid var(--linea)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.puente *{animation:none!important}}
