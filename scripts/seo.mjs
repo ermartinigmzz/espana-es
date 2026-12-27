@@ -36,8 +36,10 @@ const data={
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 async function walk(dir){const paths=[];for(const e of await readdir(dir,{withFileTypes:true})){const path=dir+'/'+e.name;if(e.isDirectory())paths.push(...await walk(path));else if(e.name.endsWith('.html'))paths.push(path)}return paths}
 const urls=[];
+// Páginas de prueba: conservan su noindex y no entran en el mapa del sitio.
+const PRUEBAS=new Set(['nuevaera/index.html']);
 for(const file of await walk('public')){
- const key=file.slice(7);let html=await readFile(file,'utf8');const fallback=html.match(/<title>(.*?)<\/title>/s)?.[1]||'España.es';const [title,description,image='og.png',alt=title]=data[key]||[fallback,'Explora el proyecto independiente España.es.'];
+ const key=file.slice(7);if(PRUEBAS.has(key))continue;let html=await readFile(file,'utf8');const fallback=html.match(/<title>(.*?)<\/title>/s)?.[1]||'España.es';const [title,description,image='og.png',alt=title]=data[key]||[fallback,'Explora el proyecto independiente España.es.'];
  const path=key==='index.html'?'/':key.endsWith('/index.html')?'/'+key.slice(0,-10):'/'+key,url=origin+path;
  html=html.replace(/<link\b[^>]*rel=["']canonical["'][^>]*>/gi,'').replace(/<meta\b[^>]*(?:property=["']og:[^"']+["']|name=["'](?:twitter:[^"']+|description|robots)["'])[^>]*>/gi,'').replace(/<title>.*?<\/title>/s,`<title>${esc(title)}</title>`);
  const meta=[`<link rel="canonical" href="${url}">`,`<meta name="description" content="${esc(description)}">`,`<meta name="robots" content="${key==='404.html'?'noindex,follow':'index,follow,max-image-preview:large'}">`,...Object.entries({'og:type':'website','og:url':url,'og:site_name':'España.es','og:locale':'es_ES','og:title':title,'og:description':description,'og:image':origin+'/'+image,'og:image:width':'1200','og:image:height':'630','og:image:type':'image/png','og:image:alt':alt}).map(([k,v])=>`<meta property="${k}" content="${esc(v)}">`),...Object.entries({'twitter:card':'summary_large_image','twitter:site':'@martinigmzz','twitter:creator':'@martinigmzz','twitter:title':title,'twitter:description':key==='index.html'?'Lo que necesites de la Administración, empieza aquí.':description,'twitter:image':origin+'/'+image,'twitter:image:alt':alt}).map(([k,v])=>`<meta name="${k}" content="${esc(v)}">`)];

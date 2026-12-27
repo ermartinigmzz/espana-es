@@ -71,3 +71,10 @@ test('cada icono de Santa Marta tiene su versión grande, compacta y en PNG',()=
  const nombres=[...new Set([...leer('santa-marta/index.html').matchAll(/iconos\/([\w-]+)\.svg" download/g)].map(m=>m[1]))];assert.equal(nombres.length,10);
  for(const n of nombres)for(const r of [`${n}.svg`,`compactos/${n}.svg`,`png/${n}.png`])assert.ok(existsSync(new URL('../public/santa-marta/assets/iconos/'+r,import.meta.url)),r);
 });
+test('Nueva era es una página de pruebas: fuera de buscadores y del menú, sin logotipos para descargar',()=>{
+ const html=leer('nuevaera/index.html');
+ assert.match(html,/noindex,nofollow/);assert.match(html,/No es una web oficial ni un encargo del Gobierno/);assert.doesNotMatch(html,/ download/);
+ assert.doesNotMatch(leer('sitemap.xml'),/nuevaera/);assert.doesNotMatch(leer('index.html'),/nuevaera/);
+ const js=leer('nuevaera/nuevaera.js');for(const [,m] of html.matchAll(/<option value="(\w+)"/g))assert.match(js,new RegExp(`\\n ${m}:\\{es:.+ca:.+gl:.+eu:.+aviso:`),m);
+ for(const [,ruta] of html.matchAll(/(?:src|href)="(\/[\w./-]+\.\w+)/g))assert.ok(existsSync(new URL('../public'+ruta,import.meta.url)),ruta);
+});
