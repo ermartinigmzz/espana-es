@@ -46,3 +46,12 @@ test('el taller marca siempre las piezas como ejemplo y no envía nada',()=>{
 for(const [pagina,texto] of [['estudio/index.html','href="/santa-marta"'],['estudio/index.html','cuaderno#helmantia"'],['estudio/cuaderno/index.html','id="helmantia"']])assert.equal(leer(pagina).split(texto).length,2,`${pagina}: ${texto}`);
 // Los dibujos de fiestas están en la página, en el taller y en su carpeta.
 for(const [dibujo,archivo] of [['ciguena','ciguena-san-blas'],['santa-marta','santa-marta-patrona'],['campamento','campamento'],['farola','farola-santa-marta']]){assert.ok(leer('santa-marta/index.html').includes(`${archivo}.svg`));assert.ok(leer('santa-marta/taller/index.html').includes(`name="dibujo" value="${dibujo}"`));assert.match(leer(`santa-marta/assets/${archivo}.svg`),/#0071BC/);}
+test('cada dibujo de Santa Marta se descarga en SVG y en PNG transparente',()=>{
+ const html=leer('santa-marta/index.html'),svg=[...html.matchAll(/assets\/([\w-]+)\.svg[^"]*" download/g)].map(m=>m[1]);
+ assert.ok(svg.length>=10);
+ for(const n of svg){
+  assert.ok(html.includes(`/santa-marta/assets/png/${n}.png" download`),n);
+  const png=readFileSync(new URL(`../public/santa-marta/assets/png/${n}.png`,import.meta.url));
+  assert.ok(png[25]===6||png.includes('tRNS'),`${n} sin transparencia`);
+ }
+});
