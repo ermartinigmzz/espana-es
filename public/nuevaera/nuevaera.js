@@ -17,3 +17,14 @@ function encajar(n) {
 }
 document.fonts?.ready.then(probar);addEventListener('resize',probar);
 mandos.addEventListener('input',probar);mandos.addEventListener('submit',e=>e.preventDefault());probar();
+
+// Redes: un ministerio cambia a la vez el avatar, el perfil y las piezas.
+const elige=document.querySelector('.uno select'),redes=document.querySelector('#redes');
+function vestir() {
+ const d=elige.selectedOptions[0].dataset,corto=d.corto.split('|');
+ for(const a of redes.querySelectorAll('.muro .av')){a.style.setProperty('--f',d.f);a.querySelector('b').replaceChildren(...corto.flatMap((t,i)=>i?[document.createElement('br'),t]:[t]));}
+ for(const n of redes.querySelectorAll('.muro [data-corto]')){n.replaceChildren(...corto.flatMap((t,i)=>i?[document.createElement('br'),t]:[t]));n.classList.toggle('dos',corto.length>1);}
+ for(const n of redes.querySelectorAll('.muro [data-largo]'))n.textContent=d.largo;
+ for(const t of redes.querySelectorAll('.tit')){t.style.setProperty('--s',d.s);t.style.setProperty('--m',d.m);t.querySelector('em').textContent=d.cur;t.querySelector('b').textContent=d.may;}
+}
+elige.addEventListener('input',vestir);document.querySelector('.uno').addEventListener('submit',e=>e.preventDefault());vestir();
