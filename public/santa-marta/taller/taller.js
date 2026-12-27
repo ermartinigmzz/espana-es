@@ -1,4 +1,4 @@
-import {COLORES,MEDIDAS,dibujar} from './piezas.js?v=20261228d';
+import {COLORES,MEDIDAS,dibujar} from './piezas.js?v=20261228e';
 const f=document.querySelector('.mesa'),lienzo=document.querySelector('.vista canvas'),estado=document.querySelector('.vista [role=status]');
 const REDES={
  'Corte de tráfico':['amarillo','Corte de tráfico','Bajada del Río','Lunes 11 de enero\nDe 8:00 a 14:00'],
