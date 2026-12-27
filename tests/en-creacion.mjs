@@ -27,7 +27,7 @@ test('la propuesta de Santa Marta no se presenta como la web del Ayuntamiento',(
  const html=leer('santa-marta/index.html');
  assert.match(html,/No es la web del Ayuntamiento ni un encargo suyo/);assert.match(html,/El escudo oficial no cambia/);
  for(const [,ruta] of html.matchAll(/(?:src|href)="(\/[\w./-]+\.\w+)/g))assert.ok(existsSync(new URL('../public'+ruta,import.meta.url)),ruta);
- for(const [,pieza] of html.matchAll(/data-ver="(\w+)"/g))assert.ok(html.includes(`data-pieza="${pieza}"`),pieza);
+ for(const [,pieza] of html.matchAll(/data-ver="(\w+)"/g)){assert.ok(html.includes(`data-pieza="${pieza}"`),pieza);assert.ok(html.includes(`data-toca="${pieza}"`),pieza);};
 });
 test('el cuaderno habla de Helmantia, que lleva el logo de END',()=>{
  assert.match(leer('estudio/cuaderno/index.html'),/id="helmantia"/);assert.match(leer('helmantia/index.html'),/class="pie-end" href="\/estudio"/);
@@ -46,3 +46,12 @@ test('el taller marca siempre las piezas como ejemplo y no envía nada',()=>{
 for(const [pagina,texto] of [['estudio/index.html','href="/santa-marta"'],['estudio/index.html','cuaderno#helmantia"'],['estudio/cuaderno/index.html','id="helmantia"']])assert.equal(leer(pagina).split(texto).length,2,`${pagina}: ${texto}`);
 // Los dibujos de fiestas están en la página, en el taller y en su carpeta.
 for(const [dibujo,archivo] of [['ciguena','ciguena-san-blas'],['santa-marta','santa-marta-patrona'],['campamento','campamento'],['farola','farola-santa-marta']]){assert.ok(leer('santa-marta/index.html').includes(`${archivo}.svg`));assert.ok(leer('santa-marta/taller/index.html').includes(`name="dibujo" value="${dibujo}"`));assert.match(leer(`santa-marta/assets/${archivo}.svg`),/#0071BC/);}
+test('cada dibujo de Santa Marta se descarga en SVG y en PNG transparente',()=>{
+ const html=leer('santa-marta/index.html'),svg=[...html.matchAll(/assets\/([\w-]+)\.svg[^"]*" download/g)].map(m=>m[1]);
+ assert.ok(svg.length>=10);
+ for(const n of svg){
+  assert.ok(html.includes(`/santa-marta/assets/png/${n}.png" download`),n);
+  const png=readFileSync(new URL(`../public/santa-marta/assets/png/${n}.png`,import.meta.url));
+  assert.ok(png[25]===6||png.includes('tRNS'),`${n} sin transparencia`);
+ }
+});
