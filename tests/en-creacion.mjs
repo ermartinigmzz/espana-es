@@ -23,3 +23,22 @@ test('Helmantia sustituye a su nombre en clave y el chat la explica',async()=>{
  assert.match(q('¿Qué es Helmantia?').text,/no existe todavía/);
  assert.notEqual(q('Trámites del Ayuntamiento de Salamanca')?.group,'helmantia');
 });
+test('la propuesta de Santa Marta no se presenta como la web del Ayuntamiento',()=>{
+ const html=leer('santa-marta/index.html');
+ assert.match(html,/No es la web del Ayuntamiento ni un encargo suyo/);assert.match(html,/El escudo oficial no cambia/);
+ for(const [,ruta] of html.matchAll(/(?:src|href)="(\/[\w./-]+\.\w+)/g))assert.ok(existsSync(new URL('../public'+ruta,import.meta.url)),ruta);
+ for(const [,pieza] of html.matchAll(/data-ver="(\w+)"/g))assert.ok(html.includes(`data-pieza="${pieza}"`),pieza);
+});
+test('el cuaderno habla de Helmantia, que lleva el logo de END',()=>{
+ assert.match(leer('estudio/cuaderno/index.html'),/id="helmantia"/);assert.match(leer('helmantia/index.html'),/class="pie-end" href="\/estudio"/);
+});
+test('las publicaciones y los bandos de Santa Marta van marcados como ejemplos',()=>{
+ const html=leer('santa-marta/index.html'),n=r=>(html.match(r)||[]).length;
+ assert.equal(n(/class="sello"/g),n(/class="pieza /g)+n(/class="bando /g));
+ assert.equal(n(/@AytoSantaMarta/g),4);assert.match(html,/class="bando b-bn"/);assert.ok(n(/santa-marta\/taller\//g)>=3);assert.match(html,/Bajada del Río/);assert.match(html,/#FBDC08/);
+});
+test('el taller marca siempre las piezas como ejemplo y no envía nada',()=>{
+ const piezas=leer('santa-marta/taller/piezas.js'),taller=leer('santa-marta/taller/taller.js'),html=leer('santa-marta/taller/index.html');
+ assert.equal(piezas.match(/^ .*sello\(ctx,/gm).length,4);assert.doesNotMatch(piezas+taller,/fetch\(/);assert.match(html,/No es la web del Ayuntamiento/);
+ for(const formato of ['x','instagram','historia','bando','placa'])assert.ok(html.includes(`name="formato" value="${formato}"`),formato);
+});

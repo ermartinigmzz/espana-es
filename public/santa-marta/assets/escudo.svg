@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="70 9 274 519" width="548" height="1038">
+<title>Escudo con corona, llaves cruzadas y dos ondas</title>
+<defs>
+<path id="escudo" d="M84 223.5H330V386C330 462 276 515 207 515S84 462 84 386Z"/>
+<clipPath id="interior"><use xlink:href="#escudo"/></clipPath>
+<path id="ola" d="M90 463c10 0 13 8 23.4 8s13.4-8 23.4-8 13.4 8 23.4 8 13.4-8 23.4-8 13.4 8 23.4 8 13.4-8 23.4-8 13.4 8 23.4 8 13.4-8 23.4-8 13.4 8 23.4 8 13.4-8 23.4-8"/>
+<g id="media">
+<path d="M198 69C165 102 115 76 94.5 124
+M100 161Q87 145 83.6 117.5Q95 119 100 136L105 135C107 146 104 155 100 161C110 178 129 171 130 150Q121 147 118 140L122 138Q116 124 123 111Q134 118 137 132L144.5 131Q145 143 138 149C142 166 157 171 164 151
+M169 151C178 172 202 166 201 145Q191 143 185 135L189 133Q185 127 185 115.5H198Q198 97 207 88
+
+M110.5 170V205Q110.5 218 207 218M110.5 185Q124 176 207 176M110.5 205Q129 199 207 199"/>
+<circle cx="166.5" cy="146" r="6"/>
+<g stroke="none" fill="#0071BC"><circle cx="93" cy="101" r="5.1"/><circle cx="106" cy="89.5" r="5.1"/><circle cx="121" cy="82" r="5.1"/><circle cx="137" cy="77.5" r="5.1"/><circle cx="153" cy="74" r="5.1"/><circle cx="168.5" cy="70.5" r="5.1"/><circle cx="183" cy="66" r="5.1"/></g>
+</g>
+<g id="llave">
+<path d="M308 244L294.76 256.8 298.12 260.16 307.08 251.76 323.6 268 317.72 273.88 312.12 268.28 308.76 271.36 314.64 277.24 310.16 281.72 300.36 271.64 304.84 267.16 302.32 264.64 297.84 269.12 294.48 265.76 290.56 269.68 294.2 273.32 290 277.24 292.52 279.76 297 275.28 306.8 284.8 302.88 288.72 297 283.12 293.64 286.2 299.24 292.08 293.08 298.24 276.28 281.44 285.8 272.2 282.72 268.84 163 389 155 381 300 236A5.657 5.657 0 0 1 308 244Z"/>
+<g transform="translate(138 406)">
+<path fill-rule="evenodd" d="M-23 -23Q0 -20 23 -23Q20 0 23 23Q0 20 -23 23Q-20 0 -23 -23Z
+M0 -8C5 -20 10 -19 15 -13S17 -3 8 0C20 5 19 10 13 15S3 17 0 8C-5 20 -10 19 -15 13S-17 3 -8 0C-20 -5 -19 -10 -13 -15S-3 -17 0 -8Z"/>
+<g transform="rotate(0)"><path d="M16 -25Q23 -32 28 -27Q32 -22 25 -16Z"/><path d="M15 -26L26 -15" fill="none" stroke="#0071BC" stroke-width="5.6" stroke-linecap="round"/></g>
+<g transform="rotate(90)"><path d="M16 -25Q23 -32 28 -27Q32 -22 25 -16Z"/><path d="M15 -26L26 -15" fill="none" stroke="#0071BC" stroke-width="5.6" stroke-linecap="round"/></g>
+<g transform="rotate(180)"><path d="M16 -25Q23 -32 28 -27Q32 -22 25 -16Z"/><path d="M15 -26L26 -15" fill="none" stroke="#0071BC" stroke-width="5.6" stroke-linecap="round"/></g>
+<g transform="rotate(270)"><path d="M16 -25Q23 -32 28 -27Q32 -22 25 -16Z"/><path d="M15 -26L26 -15" fill="none" stroke="#0071BC" stroke-width="5.6" stroke-linecap="round"/></g>
+</g>
+</g></defs>
+<g fill="none" stroke="#0071BC" stroke-width="6">
+<use xlink:href="#media"/><use xlink:href="#media" transform="translate(414 0) scale(-1 1)"/>
+<path d="M207 19V48M195 30.5H219M207 73V89"/>
+<circle cx="207" cy="60.5" r="12.2"/><circle cx="207" cy="130" r="6.5"/>
+<use xlink:href="#escudo"/>
+<g clip-path="url(#interior)" stroke-width="9.5"><use xlink:href="#ola"/><use xlink:href="#ola" y="22"/></g>
+</g>
+<g fill="#0071BC">
+<g id="joyas">
+<circle cx="119" cy="193.1" r="3.7"/>
+<path d="M130 191.1 l10.5 -6.6 11.5 4.1 -10.5 6.6Z"/>
+<circle cx="170" cy="188.1" r="5.6"/>
+<rect x="194.5" y="181.5" width="25" height="12" rx="6"/>
+<circle cx="244" cy="188.1" r="5.6"/>
+<path d="M284 191.1 l-10.5 -6.6 -11.5 4.1 10.5 6.6Z"/>
+<circle cx="295" cy="193.1" r="3.7"/>
+</g>
+<path d="M193.5 245.5C194 228 220 228 220.5 245.5ZM193.5 248.5H220.5C219 264 195 264 193.5 248.5ZM202.4 365V267A4.6 4.6 0 0 1 211.6 267V365ZM199.5 373.5Q200 367 204 368H210Q214 367 214.5 373.5ZM199.5 376H214.5V422Q214.5 431 207 434Q199.5 431 199.5 422Z"/>
+<ellipse cx="207" cy="439" rx="5.4" ry="6.1" fill="none" stroke="#0071BC" stroke-width="4.6"/>
+<use xlink:href="#llave"/><use xlink:href="#llave" transform="translate(414 0) scale(-1 1)"/>
+</g></svg>
