@@ -1,8 +1,9 @@
-import {COLORES,MEDIDAS,dibujar} from './piezas.js?v=20261228b';
+import {COLORES,MEDIDAS,dibujar} from './piezas.js?v=20261228c';
 const f=document.querySelector('.mesa'),lienzo=document.querySelector('.vista canvas'),estado=document.querySelector('.vista [role=status]');
 const REDES={
  'Corte de tráfico':['amarillo','Corte de tráfico','Bajada del Río','Lunes 11 de enero\nDe 8:00 a 14:00'],
  'Corte de agua':['azul','Corte de agua','Plaza de España','Martes 12 de enero\nDe 9:00 a 13:00'],
+ 'Corte de luz':['azul','Corte de luz','Barrio del Carmen','Jueves 14 de enero\nDe 9:00 a 11:00','farola'],
  'Parque cerrado':['amarillo','Parque cerrado','Hoy hay viento fuerte','Abrirá cuando pase el aviso'],
  'Fiestas de San Blas':['amarillo','Por San Blas, la cigüeña verás','Fiestas patronales','Miércoles 3 de febrero','ciguena'],
  'Fiestas de Santa Marta':['azul','Santa Marta, nuestra patrona','Fiestas patronales','Jueves 29 de julio','santa-marta'],

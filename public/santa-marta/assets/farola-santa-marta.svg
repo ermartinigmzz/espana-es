@@ -1,0 +1,15 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="800" height="1900" viewBox="0 0 800 1900">
+<title>Farola doble de la avenida principal de Santa Marta de Tormes</title>
+<defs>
+<g id="foco" fill-rule="evenodd">
+<path d="M-108 0C-101 -9 -94 -11 -89 -18C-48 -79 48 -79 89 -18C94 -11 101 -9 108 0Q108 8 97 10C70 79 -70 79 -97 10Q-108 8 -108 0Z M-77 10C-52 54 52 54 77 10Z M-65 -15Q0 -35 65 -15Q0 -18 -65 -15Z"/>
+
+</g></defs>
+<g fill="#0071BC">
+<path d="M395 48a5 5 0 0 1 10 0L407 258H393Z"/>
+<path d="M386 343Q400 328 414 343L429 1857H371Z"/>
+<path d="M264 286Q400 242 565 221L565 253C463 256 418 282 417 357H383L381 276L264 293Q256 292 264 286Z"/>
+<path d="M264 286Q400 242 565 221L565 253C463 256 418 282 417 357H383L381 276L264 293Q256 292 264 286Z" transform="translate(800 714) rotate(180)"/>
+<use xlink:href="#foco" transform="translate(647 231) rotate(-8)"/>
+<use xlink:href="#foco" transform="translate(153 476) rotate(8)"/>
+</g></svg>
