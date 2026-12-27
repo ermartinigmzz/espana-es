@@ -10,7 +10,7 @@ const TEMAS={
 };
 const cargar=ruta=>new Promise((bien,mal)=>{const i=new Image();i.onload=()=>bien(i);i.onerror=mal;i.src=ruta;});
 let recursos;
-export const preparar=()=>recursos??=Promise.all([cargar('/santa-marta/assets/escudo.svg'),cargar('/santa-marta/assets/logo-horizontal.svg?v=4'),cargar('/santa-marta/assets/ciguena-san-blas.svg'),cargar('/santa-marta/assets/ciguena-cinta.svg'),cargar('/santa-marta/assets/santa-marta-patrona.svg'),cargar('/santa-marta/assets/santa-marta-luces.svg'),cargar('/santa-marta/assets/santa-marta-corona.svg'),cargar('/santa-marta/assets/farola-santa-marta.svg'),cargar('/santa-marta/assets/farola-luz.svg'),...['','-luces','-acento','-aspa','-noche','-noche-linea'].map(capa=>cargar(`/santa-marta/assets/campamento${capa}.svg`)),document.fonts.load('750 40px Figtree'),document.fonts.load('400 40px Figtree')]).then(([escudo,logo,ciguena,cinta,patrona,luces,corona,farola,farolaLuz,carpa,carpaLuces,carpaAcento,carpaAspa,carpaNoche,carpaLinea])=>({escudo,logo,ciguena,cinta,patrona,luces,corona,farola,farolaLuz,carpa,carpaLuces,carpaAcento,carpaAspa,carpaNoche,carpaLinea}));
+export const preparar=()=>recursos??=Promise.all([cargar('/santa-marta/assets/escudo.svg'),cargar('/santa-marta/assets/logo-horizontal.svg?v=4'),cargar('/santa-marta/assets/ciguena-san-blas.svg'),cargar('/santa-marta/assets/ciguena-cinta.svg'),cargar('/santa-marta/assets/santa-marta-patrona.svg'),cargar('/santa-marta/assets/santa-marta-luces.svg'),cargar('/santa-marta/assets/santa-marta-corona.svg'),cargar('/santa-marta/assets/farola-santa-marta.svg'),cargar('/santa-marta/assets/farola-luz.svg'),cargar('/santa-marta/assets/martin-pescador.svg'),cargar('/santa-marta/assets/pajaro-carpintero.svg'),cargar('/santa-marta/assets/bandada.svg'),...['','-luces','-acento','-aspa','-noche','-noche-linea'].map(capa=>cargar(`/santa-marta/assets/campamento${capa}.svg`)),document.fonts.load('750 40px Figtree'),document.fonts.load('400 40px Figtree')]).then(([escudo,logo,ciguena,cinta,patrona,luces,corona,farola,farolaLuz,martin,carpintero,bandada,carpa,carpaLuces,carpaAcento,carpaAspa,carpaNoche,carpaLinea])=>({escudo,logo,ciguena,cinta,patrona,luces,corona,farola,farolaLuz,martin,carpintero,bandada,carpa,carpaLuces,carpaAcento,carpaAspa,carpaNoche,carpaLinea}));
 
 function tenir(ctx,imagen,x,y,alto,color,union) {
  const ancho=alto*imagen.width/imagen.height,c=document.createElement('canvas');c.width=Math.ceil(ancho);c.height=Math.ceil(alto);
@@ -129,6 +129,10 @@ const DIBUJOS={
  // sobre azul se pintan las luces, no las líneas: en negativo la cara no se reconoce
  'santa-marta':{ancho:.5,alto:1.06,base:.987,claro:[['luces',BLANCO],['patrona',AZUL]],azul:[['luces',BLANCO],['corona',AMARILLO]]},
  farola:{ancho:800/1900,alto:1.1,base:.977,claro:[['farolaLuz',AMARILLO],['farola',AZUL]],amarillo:[['farolaLuz',BLANCO],['farola',AZUL]],azul:[['farolaLuz',AMARILLO],['farola',BLANCO]]},
+ // la bandada vuela: su base queda por encima del agua
+ martin:{ancho:800/960,alto:.74,base:.95,claro:[['martin',AZUL]],azul:[['martin',BLANCO]]},
+ carpintero:{ancho:800/960,alto:.74,base:.935,claro:[['carpintero',AZUL]],azul:[['carpintero',BLANCO]]},
+ bandada:{ancho:800/960,alto:.74,base:1.08,claro:[['bandada',AZUL]],azul:[['bandada',BLANCO]]},
  campamento:{ancho:1000/930,alto:.5,base:.976,claro:[['carpaLuces',BLANCO],['carpaAcento',AMARILLO],['carpaAspa',BLANCO],['carpa',AZUL]],azul:[['carpaNoche',BLANCO],['carpaAcento',AMARILLO],['carpaAspa',BLANCO],['carpaLinea',AZUL]]}};
 // Fiestas: el titular arriba, los datos a la izquierda y el dibujo de pie sobre el río.
 function fiesta(ctx,r,formato,d,W,H) {
@@ -140,7 +144,7 @@ function fiesta(ctx,r,formato,d,W,H) {
  // un dibujo ancho no deja sitio al lado: los datos van encima, a todo el ancho
  const debajo=!apaisada&&dibujo.ancho>1,bloques=[{texto:d.lugar,px:u*.058,peso:700,junta:-.03,alto:1.1,aire:u*.014,color:t.lugar},{texto:d.cuando,px:u*.044,peso:600,alto:1.25,color:t.texto}];
  if(debajo)y=escribir(ctx,encajar(ctx,bloques,W-2*m,H*.2),m,y);
- const alto=apaisada?Math.min(H*.81,W*.4/dibujo.ancho):Math.min(suelo-y+H*(debajo?-.01:.02),W*(debajo?.68:dibujo.alto)),ancho=alto*dibujo.ancho,x=debajo?(W-ancho)/2:W-m*.7-ancho;
+ const alto=apaisada?Math.min(H*.81,W*.4/dibujo.ancho)/Math.max(1,dibujo.base):Math.min(suelo-y+H*(debajo?-.01:.02),W*(debajo?.68:dibujo.alto)/Math.max(1,dibujo.base)),ancho=alto*dibujo.ancho,x=debajo?(W-ancho)/2:W-m*.7-ancho;
  // El dibujo baja hasta el valle de la primera onda y se recorta por su curva: así nace del agua, sin hueco.
  const xo=apaisada?W*.56:0,k=W*(apaisada?.0016:.0022);
  ctx.save();ctx.translate(xo,suelo);ctx.scale(k,k);ctx.clip(new Path2D(curva(W,k)+'V-9999H-46.8Z'));ctx.scale(1/k,1/k);ctx.translate(-xo,-suelo);
