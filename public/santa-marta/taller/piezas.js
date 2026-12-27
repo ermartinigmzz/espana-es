@@ -10,7 +10,7 @@ const TEMAS={
 };
 const cargar=ruta=>new Promise((bien,mal)=>{const i=new Image();i.onload=()=>bien(i);i.onerror=mal;i.src=ruta;});
 let recursos;
-export const preparar=()=>recursos??=Promise.all([cargar('/santa-marta/assets/escudo.svg'),cargar('/santa-marta/assets/logo-horizontal.svg?v=3'),cargar('/santa-marta/assets/ciguena-san-blas.svg'),cargar('/santa-marta/assets/ciguena-cinta.svg'),cargar('/santa-marta/assets/santa-marta-patrona.svg'),cargar('/santa-marta/assets/santa-marta-luces.svg'),cargar('/santa-marta/assets/santa-marta-corona.svg'),cargar('/santa-marta/assets/farola-santa-marta.svg'),cargar('/santa-marta/assets/farola-luz.svg'),...['','-luces','-acento','-aspa','-noche','-noche-linea'].map(capa=>cargar(`/santa-marta/assets/campamento${capa}.svg`)),document.fonts.load('750 40px Figtree'),document.fonts.load('400 40px Figtree')]).then(([escudo,logo,ciguena,cinta,patrona,luces,corona,farola,farolaLuz,carpa,carpaLuces,carpaAcento,carpaAspa,carpaNoche,carpaLinea])=>({escudo,logo,ciguena,cinta,patrona,luces,corona,farola,farolaLuz,carpa,carpaLuces,carpaAcento,carpaAspa,carpaNoche,carpaLinea}));
+export const preparar=()=>recursos??=Promise.all([cargar('/santa-marta/assets/escudo.svg'),cargar('/santa-marta/assets/logo-horizontal.svg?v=4'),cargar('/santa-marta/assets/ciguena-san-blas.svg'),cargar('/santa-marta/assets/ciguena-cinta.svg'),cargar('/santa-marta/assets/santa-marta-patrona.svg'),cargar('/santa-marta/assets/santa-marta-luces.svg'),cargar('/santa-marta/assets/santa-marta-corona.svg'),cargar('/santa-marta/assets/farola-santa-marta.svg'),cargar('/santa-marta/assets/farola-luz.svg'),...['','-luces','-acento','-aspa','-noche','-noche-linea'].map(capa=>cargar(`/santa-marta/assets/campamento${capa}.svg`)),document.fonts.load('750 40px Figtree'),document.fonts.load('400 40px Figtree')]).then(([escudo,logo,ciguena,cinta,patrona,luces,corona,farola,farolaLuz,carpa,carpaLuces,carpaAcento,carpaAspa,carpaNoche,carpaLinea])=>({escudo,logo,ciguena,cinta,patrona,luces,corona,farola,farolaLuz,carpa,carpaLuces,carpaAcento,carpaAspa,carpaNoche,carpaLinea}));
 
 function tenir(ctx,imagen,x,y,alto,color,union) {
  const ancho=alto*imagen.width/imagen.height,c=document.createElement('canvas');c.width=Math.ceil(ancho);c.height=Math.ceil(alto);
@@ -52,7 +52,13 @@ function hueco(texto) {
  }
  return huecos.get(clave)*cuerpoActual;
 }
-const poner=(ctx,texto,x,y)=>ctx.fillText(texto,x-hueco(texto),y);
+// En los titulares apretados la «r» y la «t» se tocan: se separan como el resto de las letras.
+const APARTE=.041;
+function poner(ctx,texto,x,y) {
+ x-=hueco(texto);
+ const junta=parseFloat(ctx.letterSpacing)||0,aparte=junta<0?APARTE*cuerpoActual:0;
+ for(const trozo of aparte?texto.split(/(?<=r)(?=t)/):[texto]){ctx.fillText(trozo,x,y);x+=ctx.measureText(trozo).width+aparte;}
+}
 // El escudo empieza 11 unidades dentro de su dibujo; así su borde coincide con el del texto.
 const firmar=(ctx,imagen,x,y,alto,color)=>tenir(ctx,imagen,x-alto*11/519,y,alto,color);
 function partir(ctx,texto,ancho) {
