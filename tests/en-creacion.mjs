@@ -43,7 +43,7 @@ test('el taller marca siempre las piezas como ejemplo y no envía nada',()=>{
  for(const formato of ['x','instagram','historia','bando','placa'])assert.ok(html.includes(`name="formato" value="${formato}"`),formato);
 });
 // Cada trabajo y cada nota aparecen una sola vez.
-for(const [pagina,texto] of [['estudio/index.html','href="/santa-marta"'],['estudio/index.html','cuaderno#helmantia"'],['estudio/index.html','cuaderno#santa-marta"'],['estudio/cuaderno/index.html','id="santa-marta"'],['estudio/cuaderno/index.html','id="helmantia"']])assert.equal(leer(pagina).split(texto).length,2,`${pagina}: ${texto}`);
+for(const [pagina,texto] of [['estudio/index.html','href="/santa-marta"'],['estudio/index.html','cuaderno#helmantia"'],['estudio/index.html','cuaderno#santa-marta"'],['estudio/cuaderno/index.html','id="santa-marta"'],['estudio/cuaderno/index.html','id="helmantia"'],['estudio/index.html','href="/nuevaera"'],['estudio/index.html','cuaderno#nueva-era"'],['estudio/cuaderno/index.html','id="nueva-era"'],['estudio/index.html','href="/helmantia"']])assert.equal(leer(pagina).split(texto).length,2,`${pagina}: ${texto}`);
 // Los dibujos de fiestas están en la página, en el taller y en su carpeta.
 for(const [dibujo,archivo] of [['ciguena','ciguena-san-blas'],['santa-marta','santa-marta-patrona'],['campamento','campamento'],['farola','farola-santa-marta']]){assert.ok(leer('santa-marta/index.html').includes(`${archivo}.svg`));assert.ok(leer('santa-marta/taller/index.html').includes(`<option value="${dibujo}">`));assert.match(leer(`santa-marta/assets/${archivo}.svg`),/#0071BC/);}
 test('cada dibujo de Santa Marta se descarga en SVG y en PNG transparente',()=>{

@@ -1,4 +1,5 @@
 // [hora, tipo, título, quién, dónde, fuente]. La hora vacía significa que no consta; sin fuente, se enlaza la agenda oficial del día.
+const consultas = 'https://theobjective.com/espana/politica/2026-12-23/rey-recibira-partidos-28-29-diciembre-consultas-investidura/';
 export const events = {
  '2026-12-01':[
   ['09:30','Consejo','Reunión del Consejo de Ministros','Pedro Sánchez','Complejo de La Moncloa, Madrid'],
@@ -60,14 +61,18 @@ export const events = {
   ['18:30','Traspaso','Reunión de equipos para el traspaso de poderes','Carlos Cuerpo, Félix Bolaños, José Manuel Albares y Arcadi España','Complejo de La Moncloa, Madrid']
  ],
  '2026-12-23':[['10:00','Cortes','Constitución del Congreso y del Senado','Asisten Félix Bolaños, José Manuel Albares y otros miembros del Gobierno en funciones','Congreso y Senado, Madrid']],
- '2026-12-24':[['09:00','Reunión','Videoconferencia con las tropas en el exterior','Pedro Sánchez, Margarita Robles y el jefe del Estado Mayor de la Defensa','']],
+ '2026-12-24':[['09:00','Reunión','Videoconferencia con las tropas en el exterior','Pedro Sánchez, Margarita Robles y el jefe del Estado Mayor de la Defensa','','https://www.lamoncloa.gob.es/presidente/actividades/Paginas/2026/241226-sanchez-videoconferencia-tropas.aspx']],
  '2026-12-28':[
-  ['10:30','Casa Real','Consultas del Rey: UPN, Coalición Canaria, Primero Canarias y PNV','Felipe VI','Palacio de La Zarzuela, Madrid','https://www.eldebate.com/espana/casa-real/20261223/rey-recibira-seis-partidos-lunes-vox-psoe-pp-martes_495013.html'],
-  ['16:30','Casa Real','Consultas del Rey: Compromís y Frente Amplio','Felipe VI','Palacio de La Zarzuela, Madrid','https://www.eldebate.com/espana/casa-real/20261223/rey-recibira-seis-partidos-lunes-vox-psoe-pp-martes_495013.html']
+  ['10:30','Casa Real','Consultas del Rey: UPN','Felipe VI y Cristina Ibarrola','Palacio de La Zarzuela, Madrid',consultas],
+  ['11:30','Casa Real','Consultas del Rey: Coalición Canaria','Felipe VI y Cristina Valido','Palacio de La Zarzuela, Madrid',consultas],
+  ['12:30','Casa Real','Consultas del Rey: Primero Canarias','Felipe VI y Teodoro Sosa','Palacio de La Zarzuela, Madrid',consultas],
+  ['13:30','Casa Real','Consultas del Rey: PNV','Felipe VI y Maribel Vaquero','Palacio de La Zarzuela, Madrid',consultas],
+  ['16:30','Casa Real','Consultas del Rey: Compromís','Felipe VI y Àgueda Micó','Palacio de La Zarzuela, Madrid',consultas],
+  ['17:30','Casa Real','Consultas del Rey: Frente Amplio','Felipe VI y Ada Colau','Palacio de La Zarzuela, Madrid',consultas]
  ],
  '2026-12-29':[
-  ['10:00','Casa Real','Consultas del Rey: Vox','Felipe VI y Santiago Abascal','Palacio de La Zarzuela, Madrid','https://www.eldebate.com/espana/casa-real/20261223/rey-recibira-seis-partidos-lunes-vox-psoe-pp-martes_495013.html'],
-  ['11:00','Casa Real','Consultas del Rey: PSOE','Felipe VI y Francina Armengol','Palacio de La Zarzuela, Madrid','https://www.eldebate.com/espana/casa-real/20261223/rey-recibira-seis-partidos-lunes-vox-psoe-pp-martes_495013.html'],
-  ['12:00','Casa Real','Consultas del Rey: PP','Felipe VI y Alberto Núñez Feijóo','Palacio de La Zarzuela, Madrid','https://www.eldebate.com/espana/casa-real/20261223/rey-recibira-seis-partidos-lunes-vox-psoe-pp-martes_495013.html']
+  ['10:00','Casa Real','Consultas del Rey: Vox','Felipe VI y Santiago Abascal','Palacio de La Zarzuela, Madrid',consultas],
+  ['11:00','Casa Real','Consultas del Rey: PSOE','Felipe VI y Francina Armengol','Palacio de La Zarzuela, Madrid',consultas],
+  ['12:00','Casa Real','Consultas del Rey: PP','Felipe VI y Alberto Núñez Feijóo','Palacio de La Zarzuela, Madrid',consultas]
  ]
 };
