@@ -25,8 +25,8 @@ let piezas,subida=null;
 async function preparar() {
  // El escudo no trae medidas propias y sin ellas hay navegadores que no lo pintan en un lienzo.
  const svg=(await (await fetch('/assets/escudo-white.svg')).text()).replace('<svg ','<svg width="778" height="821" ');
- const [escudo,blanco,azul,interior]=await Promise.all([imagen('data:image/svg+xml,'+encodeURIComponent(svg)),imagen('/nuevaera/assets/nueva-era-lema-blanco.svg'),imagen('/nuevaera/assets/nueva-era-lema-azul.svg'),imagen('/nuevaera/assets/interior-x-antes.webp'),document.fonts.load('40px Bebas'),document.fonts.load('700 40px Atkinson'),document.fonts.load('italic 700 40px Cursiva')]);
- piezas={escudo,blanco,azul,interior};
+ const [escudo,blanco,azul,interior,portugal,londres]=await Promise.all([imagen('data:image/svg+xml,'+encodeURIComponent(svg)),imagen('/nuevaera/assets/nueva-era-lema-blanco.svg'),imagen('/nuevaera/assets/nueva-era-lema-azul.svg'),...['interior','portugal','londres'].map(n=>imagen(`/nuevaera/assets/${n}-x-antes.webp`)),document.fonts.load('40px Bebas'),document.fonts.load('700 40px Atkinson'),document.fonts.load('italic 700 40px Cursiva')]);
+ piezas={escudo,blanco,azul,previas:{interior,'embajada-portugal':portugal,'consulado-londres':londres}};
 }
 const AZUL='#032a63';
 function bandera(c,cx,y,w) {
@@ -38,13 +38,14 @@ function linea(c,t,x,y,tam,peso,color,max) {
  if(w>max)c.font=`${peso} ${tam*max/w}px Atkinson, sans-serif`;c.fillText(t,x,y);
 }
 // La propuesta, con las mismas medidas que el perfil real: u es la centésima parte del ancho.
-function despues(c,x,y,w,d) {
- const u=w/100;c.save();c.beginPath();c.rect(x,y,w,w*500/733);c.clip();
+function despues(c,x,y,w,d,cuadrado) {
+ const marco=(cx,cy,r)=>{c.beginPath();if(!cuadrado)return c.arc(cx,cy,r,0,7);const e=r*.15;c.moveTo(cx-r+e,cy-r);c.arcTo(cx+r,cy-r,cx+r,cy+r,e);c.arcTo(cx+r,cy+r,cx-r,cy+r,e);c.arcTo(cx-r,cy+r,cx-r,cy-r,e);c.arcTo(cx-r,cy-r,cx+r,cy-r,e);c.closePath();};
+ const u=w/100;c.save();c.beginPath();c.rect(x,y,w,w*522/733);c.clip();
  c.fillStyle='#000';c.fillRect(x,y,w,w);c.fillStyle=AZUL;c.fillRect(x,y,w,40.8*u);bandera(c,x+50*u,y,15.5*u);
  const lh=40.8*.6*u,lw=lh*387/330;c.drawImage(piezas.blanco,x+50*u-lw/2,y+40.8*.26*u,lw,lh);
  const D=21.9*u,ax=x+2.45*u,ay=y+29.9*u,cx=ax+D/2;
- c.fillStyle='#000';c.beginPath();c.arc(cx,ay+D/2,D/2+.7*u,0,7);c.fill();
- c.save();c.beginPath();c.arc(cx,ay+D/2,D/2,0,7);c.clip();c.fillStyle=AZUL;c.fillRect(ax,ay,D,D);
+ c.fillStyle='#000';marco(cx,ay+D/2,D/2+.7*u);c.fill();
+ c.save();marco(cx,ay+D/2,D/2);c.clip();c.fillStyle=AZUL;c.fillRect(ax,ay,D,D);
  c.drawImage(piezas.escudo,ax+.243*D,ay+.065*D,.514*D,.514*D*82.1/77.8);bandera(c,cx,ay+D-.432*D*60.3/256.2,.432*D);
  const l=d.corto.toUpperCase().split('|'),f=d.f*D/100,pie=d.h?.853:l.length>1?.858:.8;c.fillStyle='#fff';c.textAlign='center';
  if(d.h){c.font=`italic 700 ${.094*D}px Cursiva, "Times New Roman", serif`;c.fillText('consulado',cx,ay+D*pie-f*d.h);}
@@ -55,7 +56,7 @@ function despues(c,x,y,w,d) {
  linea(c,d.largo+'. Gobierno de España.',x+1.7*u,y+66.7*u,2.65*u,400,'#fff',96*u);c.restore();
 }
 function antes(c,x,y,w,foto) {
- const h=w*500/733;c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
+ const h=w*522/733;c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
  if(foto){const k=Math.max(w/foto.width,h/foto.height)*(foto===subida?+cf.zoom.value:1),iw=foto.width*k,ih=foto.height*k,px=foto===subida?+cf.x.value:.5,py=foto===subida?+cf.y.value:0;c.drawImage(foto,x-(iw-w)*px,y-(ih-h)*py,iw,ih);}
  else{c.fillStyle='#e9eef6';c.fillRect(x,y,w,h);c.fillStyle='#435674';c.textAlign='center';c.font=`${w/26}px Atkinson, sans-serif`;c.fillText('Sube la captura del perfil actual',x+w/2,y+h/2);}
  c.restore();
@@ -65,13 +66,13 @@ function rotular(c,t,x,y,tam) {// la tinta de la letra empieza justo en x
 }
 function componer() {
  if(!piezas)return;
- const d=cf.quien.selectedOptions[0].dataset,alto=cf.formato.value==='alto',foto=subida||(cf.quien.value==='interior'?piezas.interior:null);
+ const d=cf.quien.selectedOptions[0].dataset,alto=cf.formato.value==='alto',foto=subida||piezas.previas[cf.quien.value]||null;
  const W=lienzo.width=alto?1080:1600,H=lienzo.height=alto?1920:900;lienzo.className=alto?'alto':'tumbado';
- const c=lienzo.getContext('2d'),m=60,w=alto?W-2*m:(W-2*m-40)/2,h=w*500/733,y1=alto?215:180,x2=alto?m:m+w+40,y2=alto?y1+h+135:y1;
+ const c=lienzo.getContext('2d'),m=60,w=alto?W-2*m:(W-2*m-40)/2,h=w*522/733,y1=alto?200:180,x2=alto?m:m+w+40,y2=alto?y1+h+125:y1;
  c.fillStyle='#fff';c.fillRect(0,0,W,H);bandera(c,W/2,0,alto?360:264);
- rotular(c,'ANTES',m,y1-24,alto?84:72);antes(c,m,y1,w,foto);rotular(c,'DESPUÉS',x2,y2-24,alto?84:72);despues(c,x2,y2,w,d);
+ rotular(c,'ANTES',m,y1-24,alto?84:72);antes(c,m,y1,w,foto);rotular(c,'DESPUÉS',x2,y2-24,alto?84:72);despues(c,x2,y2,w,d,foto===piezas.previas['embajada-portugal']);
  // el lema y la nota se apoyan en la misma línea; el SVG deja 4 unidades de aire a cada lado
- const base=H-m,lw=alto?150:110,e=lw/387;c.drawImage(piezas.azul,W-m-lw+4.1*e,base-325.8*e,lw,lw*330/387);
+ const base=H-m,lw=alto?130:110,e=lw/387;c.drawImage(piezas.azul,W-m-lw+4.1*e,base-325.8*e,lw,lw*330/387);
  linea(c,'Propuesta de España.es. No es una imagen oficial.',m,base,alto?28:24,400,'#435674',W-2*m-lw-40);
  bajar.disabled=!foto;crea.querySelector('.encuadre').hidden=!subida;
 }
