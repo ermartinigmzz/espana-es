@@ -74,6 +74,7 @@ test('cada icono de Santa Marta tiene su versión grande, compacta y en PNG',()=
 test('Nueva era es una página de pruebas: fuera de buscadores y del menú, y no se presenta como oficial',()=>{
  const html=leer('nuevaera/index.html');
  assert.match(html,/noindex,nofollow/);assert.match(html,/No es una web oficial ni un encargo del Gobierno/);assert.match(html,/Ningún Gobierno ni partido la ha encargado/);
+ assert.match(html,/Perfil de ejemplo\. No es la cuenta oficial/);assert.equal((html.match(/<option value=/g)||[]).length,22);assert.equal((html.match(/<li><span class="av/g)||[]).length,22);
  assert.doesNotMatch(html,/href="[^"]*escudo[^"]*" download/);// el escudo oficial no se descarga
  assert.doesNotMatch(leer('sitemap.xml'),/nuevaera/);assert.doesNotMatch(leer('index.html'),/nuevaera/);
  for(const [,ruta] of html.matchAll(/(?:src|href)="(\/[\w./-]+\.\w+)/g))assert.ok(existsSync(new URL('../public'+ruta,import.meta.url)),ruta);
