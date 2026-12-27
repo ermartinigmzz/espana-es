@@ -10,7 +10,7 @@ const TEMAS={
 };
 const cargar=ruta=>new Promise((bien,mal)=>{const i=new Image();i.onload=()=>bien(i);i.onerror=mal;i.src=ruta;});
 let recursos;
-export const preparar=()=>recursos??=Promise.all([cargar('/santa-marta/assets/escudo.svg'),cargar('/santa-marta/assets/logo-horizontal.svg?v=3'),cargar('/santa-marta/assets/ciguena-san-blas.svg'),cargar('/santa-marta/assets/ciguena-cinta.svg'),document.fonts.load('750 40px Figtree'),document.fonts.load('400 40px Figtree')]).then(([escudo,logo,ciguena,cinta])=>({escudo,logo,ciguena,cinta}));
+export const preparar=()=>recursos??=Promise.all([cargar('/santa-marta/assets/escudo.svg'),cargar('/santa-marta/assets/logo-horizontal.svg?v=3'),cargar('/santa-marta/assets/ciguena-san-blas.svg'),cargar('/santa-marta/assets/ciguena-cinta.svg'),cargar('/santa-marta/assets/santa-marta-patrona.svg'),cargar('/santa-marta/assets/santa-marta-luces.svg'),cargar('/santa-marta/assets/santa-marta-corona.svg'),document.fonts.load('750 40px Figtree'),document.fonts.load('400 40px Figtree')]).then(([escudo,logo,ciguena,cinta,patrona,luces,corona])=>({escudo,logo,ciguena,cinta,patrona,luces,corona}));
 
 function tenir(ctx,imagen,x,y,alto,color,union) {
  const ancho=alto*imagen.width/imagen.height,c=document.createElement('canvas');c.width=Math.ceil(ancho);c.height=Math.ceil(alto);
@@ -59,8 +59,8 @@ function partir(ctx,texto,ancho) {
   for(const palabra of parrafo.split(/\s+/).filter(Boolean)) {
    const prueba=linea?linea+' '+palabra:palabra;
    if(linea&&ctx.measureText(prueba).width>ancho) {
-    // «la», «de», «y»… bajan con la palabra a la que acompañan
-    const [,antes,cola]=linea.match(/^(.+?)((?:\s(?:el|la|los|las|un|una|de|del|a|al|en|y|o|por|con))+)$/)||[,linea,''];
+    // «la», «de», «San»… bajan con la palabra a la que acompañan
+    const [,antes,cola]=linea.match(/^(.+?)((?:\s(?:el|la|los|las|un|una|de|del|a|al|en|y|o|por|con|San|Santa))+)$/)||[,linea,''];
     lineas.push(antes);linea=(cola.trim()+' '+palabra).trim();
    } else linea=prueba;
   }
@@ -114,16 +114,21 @@ function red(ctx,r,formato,d,W,H) {
  escribir(ctx,plan,m,arriba);firmar(ctx,r.logo,m,abajo-logo,logo,t.logo);
  sello(ctx,apaisada&&d.color==='blanco'?W*.9:W-m,abajo-logo*.22,W*(apaisada?.021:.03),t.logo,t.fondo);
 }
+// Cada dibujo de fiestas: su proporción, cuánto alto ocupa y las capas de color según el fondo.
+const DIBUJOS={
+ ciguena:{ancho:960/1512,alto:.88,claro:[['ciguena',AZUL]],azul:[['ciguena',BLANCO],['cinta',AMARILLO]]},
+ // sobre azul se pintan las luces, no las líneas: en negativo la cara no se reconoce
+ 'santa-marta':{ancho:.5,alto:1.06,claro:[['luces',BLANCO],['patrona',AZUL]],azul:[['luces',BLANCO],['corona',AMARILLO]]}};
 // Fiestas: el titular arriba, los datos a la izquierda y el dibujo de pie sobre el río.
 function fiesta(ctx,r,formato,d,W,H) {
- const t=TEMAS[d.color],apaisada=formato==='x',m=W*(apaisada?.055:.075),u=apaisada?W:W*1.32,raya=d.color==='amarillo'?BLANCO:AMARILLO;
+ const t=TEMAS[d.color],dibujo=DIBUJOS[d.dibujo],apaisada=formato==='x',m=W*(apaisada?.055:.075),u=apaisada?W:W*1.32,raya=d.color==='amarillo'?BLANCO:AMARILLO;
  const logo=W*(apaisada?.115:.15),abajo=H*(apaisada?.94:formato==='historia'?.86:.955),suelo=apaisada?H*.87:abajo-logo-W*.09;
  let y=H*(apaisada?.075:formato==='historia'?.14:.06);
  ctx.fillStyle=t.fondo;ctx.fillRect(0,0,W,H);
  y=escribir(ctx,encajar(ctx,[{texto:d.titulo,px:u*(apaisada?.09:.092),peso:750,junta:-.045,alto:1,aire:u*.022,color:t.titulo}],apaisada?W*.52:W-2*m,H*.3),m,y);
- const alto=apaisada?H*.81:Math.min(suelo-y+H*.02,W*.56*1512/960),ancho=alto*960/1512,x=W-m*.7-ancho;
+ const alto=apaisada?H*.81:Math.min(suelo-y+H*.02,W*dibujo.alto),ancho=alto*dibujo.ancho,x=W-m*.7-ancho;
  ondas(ctx,apaisada?W*.56:0,suelo,W,W*(apaisada?.0016:.0022),raya);
- tenir(ctx,r.ciguena,x,suelo-alto*.985,alto,d.color==='azul'?BLANCO:AZUL);if(d.color==='azul')tenir(ctx,r.cinta,x,suelo-alto*.985,alto,AMARILLO);
+ for(const [capa,tinta] of dibujo[d.color==='azul'?'azul':'claro'])tenir(ctx,r[capa],x,suelo-alto*.985,alto,tinta);
  escribir(ctx,encajar(ctx,[{texto:d.lugar,px:u*.058,peso:700,junta:-.03,alto:1.1,aire:u*.014,color:t.lugar},{texto:d.cuando,px:u*.044,peso:600,alto:1.25,color:t.texto}],(apaisada?W*.58:x)-m*1.2,(apaisada?abajo-logo:suelo)-y-H*.02),m,y);
  firmar(ctx,r.logo,m,abajo-logo,logo,t.logo);sello(ctx,apaisada?W*.5:W-m,abajo-logo*.22,W*(apaisada?.021:.03),t.logo,t.fondo);
 }
@@ -168,5 +173,5 @@ export async function dibujar(lienzo,formato,datos) {
  const r=await preparar(),[W,H]=MEDIDAS[formato],ctx=lienzo.getContext('2d');
  if(lienzo.width!==W||lienzo.height!==H){lienzo.width=W;lienzo.height=H;}
  ctx.setTransform(1,0,0,1,0,0);ctx.textBaseline='alphabetic';
- if(formato==='bando')bando(ctx,r,datos,W,H);else if(formato==='placa')placa(ctx,r,datos,W,H);else if(datos.dibujo==='ciguena')fiesta(ctx,r,formato,datos,W,H);else red(ctx,r,formato,datos,W,H);
+ if(formato==='bando')bando(ctx,r,datos,W,H);else if(formato==='placa')placa(ctx,r,datos,W,H);else if(Object.hasOwn(DIBUJOS,datos.dibujo||''))fiesta(ctx,r,formato,datos,W,H);else red(ctx,r,formato,datos,W,H);
 }
