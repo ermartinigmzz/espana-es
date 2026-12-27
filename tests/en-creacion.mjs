@@ -39,6 +39,6 @@ test('las publicaciones y los bandos de Santa Marta van marcados como ejemplos',
 });
 test('el taller marca siempre las piezas como ejemplo y no envía nada',()=>{
  const piezas=leer('santa-marta/taller/piezas.js'),taller=leer('santa-marta/taller/taller.js'),html=leer('santa-marta/taller/index.html');
- assert.equal(piezas.match(/^ .*sello\(ctx,/gm).length,2);assert.doesNotMatch(piezas+taller,/fetch\(/);assert.match(html,/No es la web del Ayuntamiento/);
- for(const formato of ['x','instagram','historia','bando'])assert.ok(html.includes(`name="formato" value="${formato}"`),formato);
+ assert.equal(piezas.match(/^ .*sello\(ctx,/gm).length,4);assert.doesNotMatch(piezas+taller,/fetch\(/);assert.match(html,/No es la web del Ayuntamiento/);
+ for(const formato of ['x','instagram','historia','bando','placa'])assert.ok(html.includes(`name="formato" value="${formato}"`),formato);
 });

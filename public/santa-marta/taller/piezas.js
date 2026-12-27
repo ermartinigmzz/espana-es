@@ -1,7 +1,7 @@
-// Dibuja en un lienzo las piezas de la propuesta: X, Instagram, historias y bandos.
+// Dibuja en un lienzo las piezas de la propuesta: X, Instagram, historias, bandos y placas de calle.
 const AZUL='#0071bc',AMARILLO='#fbdc08',BLANCO='#ffffff',TINTA='#10222f',NEGRO='#000000';
-export const MEDIDAS={x:[1600,900],instagram:[1080,1350],historia:[1080,1920],bando:[2480,3508]};
-export const COLORES={x:['amarillo','azul','blanco'],instagram:['amarillo','azul','blanco'],historia:['amarillo','azul','blanco'],bando:['blanco','azul','bn']};
+export const MEDIDAS={x:[1600,900],instagram:[1080,1350],historia:[1080,1920],bando:[2480,3508],placa:[2400,1200]};
+export const COLORES={x:['amarillo','azul','blanco'],instagram:['amarillo','azul','blanco'],historia:['amarillo','azul','blanco'],bando:['blanco','azul','bn'],placa:['azul','blanco']};
 const TEMAS={
  amarillo:{fondo:AMARILLO,titulo:TINTA,lugar:TINTA,texto:TINTA,logo:TINTA},
  azul:{fondo:AZUL,titulo:BLANCO,lugar:AMARILLO,texto:BLANCO,logo:BLANCO,raya:AMARILLO,linea:'#ffffff66',placa:BLANCO,escudo:AZUL},
@@ -10,7 +10,7 @@ const TEMAS={
 };
 const cargar=ruta=>new Promise((bien,mal)=>{const i=new Image();i.onload=()=>bien(i);i.onerror=mal;i.src=ruta;});
 let recursos;
-export const preparar=()=>recursos??=Promise.all([cargar('/santa-marta/assets/escudo.svg'),cargar('/santa-marta/assets/logo-horizontal.svg'),document.fonts.load('750 40px Figtree'),document.fonts.load('400 40px Figtree')]).then(([escudo,logo])=>({escudo,logo}));
+export const preparar=()=>recursos??=Promise.all([cargar('/santa-marta/assets/escudo.svg'),cargar('/santa-marta/assets/logo-horizontal.svg'),cargar('/santa-marta/assets/ciguena-san-blas.svg'),cargar('/santa-marta/assets/ciguena-cinta.svg'),document.fonts.load('750 40px Figtree'),document.fonts.load('400 40px Figtree')]).then(([escudo,logo,ciguena,cinta])=>({escudo,logo,ciguena,cinta}));
 
 function tenir(ctx,imagen,x,y,alto,color,union) {
  const ancho=alto*imagen.width/imagen.height,c=document.createElement('canvas');c.width=Math.ceil(ancho);c.height=Math.ceil(alto);
@@ -31,6 +31,8 @@ function ondas(ctx,x,y,w,k,color) {
  ctx.save();ctx.beginPath();ctx.rect(x,y-20*k,w,70*k);ctx.clip();ctx.translate(x,y);ctx.scale(k,k);ctx.lineWidth=9.5;ctx.strokeStyle=color;
  const p=new Path2D('M-46.8 0'+'c10 0 13 8 23.4 8s13.4-8 23.4-8'.repeat(Math.ceil(w/k/46.8)+2));ctx.stroke(p);ctx.translate(0,22);ctx.stroke(p);ctx.restore();
 }
+// Punto de partida para que las ondas de fuera sigan a las del escudo.
+const fase=(xe,k)=>{const x=xe+20*k,p=46.8*k;return x-p*Math.ceil(x/p);};
 const letra=(ctx,px,peso,junta=0)=>{ctx.font=`${peso} ${px}px Figtree, sans-serif`;ctx.letterSpacing=`${junta*px}px`;};
 function partir(ctx,texto,ancho) {
  const lineas=[];
@@ -38,7 +40,11 @@ function partir(ctx,texto,ancho) {
   let linea='';
   for(const palabra of parrafo.split(/\s+/).filter(Boolean)) {
    const prueba=linea?linea+' '+palabra:palabra;
-   if(linea&&ctx.measureText(prueba).width>ancho) {lineas.push(linea);linea=palabra;} else linea=prueba;
+   if(linea&&ctx.measureText(prueba).width>ancho) {
+    // «la», «de», «y»… bajan con la palabra a la que acompañan
+    const [,antes,cola]=linea.match(/^(.+?)((?:\s(?:el|la|los|las|un|una|de|del|a|al|en|y|o|por|con))+)$/)||[,linea,''];
+    lineas.push(antes);linea=(cola.trim()+' '+palabra).trim();
+   } else linea=prueba;
   }
   if(linea)lineas.push(linea);
  }
@@ -78,7 +84,7 @@ function red(ctx,r,formato,d,W,H) {
   else {
    const e=alto*(historia?.62:.8),y=historia?alto*.33:alto*.12,k=e/519,claro=d.color==='blanco';
    if(claro){ctx.fillStyle=AMARILLO;ctx.fillRect(0,0,W,alto);}
-   const xe=(W-e*274/519)/2;ondas(ctx,0,y+(463-9)*k,W,k,claro?BLANCO:AMARILLO);
+   const xe=(W-e*274/519)/2,x0=fase(xe,k);ondas(ctx,x0,y+(463-9)*k,W-x0,k,claro?BLANCO:AMARILLO);
    // el fondo del escudo tapa las ondas que pasan por detrás
    ctx.save();ctx.translate(xe-70*k,y-9*k);ctx.scale(k,k);ctx.fillStyle=claro?AMARILLO:AZUL;ctx.fill(new Path2D('M84 223.5H330V386C330 462 276 515 207 515S84 462 84 386Z'));ctx.restore();
    tenir(ctx,r.escudo,xe,y,e,claro?AZUL:BLANCO,true);
@@ -89,6 +95,36 @@ function red(ctx,r,formato,d,W,H) {
  const plan=encajar(ctx,[{texto:d.titulo,px:u*.09,peso:750,junta:-.045,alto:1,aire:u*.022,color:t.titulo},{texto:d.lugar,px:u*.066,peso:700,junta:-.03,alto:1.1,aire:u*.012,color:t.lugar},{texto:d.cuando,px:u*.046,peso:600,alto:1.25,color:t.texto}],ancho,abajo-logo-arriba-H*.02);
  escribir(ctx,plan,m,arriba);tenir(ctx,r.logo,m,abajo-logo,logo,t.logo);
  sello(ctx,apaisada&&d.color==='blanco'?W*.9:W-m,abajo-logo*.22,W*(apaisada?.021:.03),t.logo,t.fondo);
+}
+// Fiestas: el titular arriba, los datos a la izquierda y el dibujo de pie sobre el río.
+function fiesta(ctx,r,formato,d,W,H) {
+ const t=TEMAS[d.color],apaisada=formato==='x',m=W*(apaisada?.055:.075),u=apaisada?W:W*1.32,raya=d.color==='amarillo'?BLANCO:AMARILLO;
+ const logo=W*(apaisada?.115:.15),abajo=H*(apaisada?.94:formato==='historia'?.86:.955),suelo=apaisada?H*.87:abajo-logo-W*.09;
+ let y=H*(apaisada?.075:formato==='historia'?.14:.06);
+ ctx.fillStyle=t.fondo;ctx.fillRect(0,0,W,H);
+ y=escribir(ctx,encajar(ctx,[{texto:d.titulo,px:u*(apaisada?.09:.092),peso:750,junta:-.045,alto:1,aire:u*.022,color:t.titulo}],apaisada?W*.52:W-2*m,H*.3),m,y);
+ const alto=apaisada?H*.81:Math.min(suelo-y+H*.02,W*.56*1512/960),ancho=alto*960/1512,x=W-m*.7-ancho;
+ ondas(ctx,apaisada?W*.56:0,suelo,W,W*(apaisada?.0016:.0022),raya);
+ tenir(ctx,r.ciguena,x,suelo-alto*.985,alto,d.color==='azul'?BLANCO:AZUL);if(d.color==='azul')tenir(ctx,r.cinta,x,suelo-alto*.985,alto,AMARILLO);
+ escribir(ctx,encajar(ctx,[{texto:d.lugar,px:u*.058,peso:700,junta:-.03,alto:1.1,aire:u*.014,color:t.lugar},{texto:d.cuando,px:u*.044,peso:600,alto:1.25,color:t.texto}],(apaisada?W*.58:x)-m*1.2,(apaisada?abajo-logo:suelo)-y-H*.02),m,y);
+ tenir(ctx,r.logo,m,abajo-logo,logo,t.logo);sello(ctx,apaisada?W*.5:W-m,abajo-logo*.22,W*(apaisada?.021:.03),t.logo,t.fondo);
+}
+// Placa de calle: las ondas nacen en el escudo y cruzan toda la placa, como el Tormes.
+function placa(ctx,r,d,W,H) {
+ const azul=d.color==='azul',panel=W*.25,e=H*.74,k=e/519,y=H*.1,xe=(panel-274*k)/2,m=W*.055,tinta=azul?BLANCO:AZUL;
+ ctx.clearRect(0,0,W,H);ctx.save();ctx.beginPath();ctx.roundRect(0,0,W,H,H*.05);ctx.clip();
+ ctx.fillStyle=azul?AZUL:BLANCO;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle=azul?AMARILLO:AZUL;ctx.fillRect(0,0,panel,H);
+ const x0=fase(xe,k);ctx.save();ctx.beginPath();ctx.rect(panel,0,W,H);ctx.clip();ondas(ctx,x0,y+454*k,W-x0,k,AMARILLO);ctx.restore();
+ // dentro del panel, las mismas ondas con el color del escudo
+ const dentro=azul?AZUL:BLANCO;ondas(ctx,x0,y+454*k,panel-x0,k,dentro);
+ ctx.save();ctx.translate(xe-70*k,y-9*k);ctx.scale(k,k);ctx.fillStyle=azul?AMARILLO:AZUL;ctx.fill(new Path2D('M84 223.5H330V386C330 462 276 515 207 515S84 462 84 386Z'));ctx.restore();
+ tenir(ctx,r.escudo,xe,y,e,dentro,true);
+ const x=panel+m,ancho=W-x-m*.8,plan=encajar(ctx,[{texto:d.via,px:H*.135,peso:500,junta:-.02,alto:1.1,color:azul?AMARILLO:AZUL},{texto:d.nombre,px:H*.47,peso:750,junta:-.05,alto:.98,color:tinta}],ancho,H*.62);
+ const alto=plan.reduce((s,b)=>s+b.lineas.length*b.px*b.alto+b.aire,0);escribir(ctx,plan,x,H*.08+(H*.62-alto)*.5);
+ letra(ctx,H*.05,600);ctx.fillStyle=tinta;ctx.fillText('Santa Marta de Tormes',x,H*.93);sello(ctx,W-m*.8,H*.912,H*.034,tinta,azul?AZUL:BLANCO);
+ if(!azul){ctx.lineWidth=H*.02;ctx.strokeStyle=AZUL;ctx.beginPath();ctx.roundRect(H*.01,H*.01,W-H*.02,H*.98,H*.045);ctx.stroke();}
+ ctx.restore();
 }
 function bando(ctx,r,d,W,H) {
  const t=TEMAS[d.color],u=W/100,m=7*u;
@@ -114,5 +150,5 @@ export async function dibujar(lienzo,formato,datos) {
  const r=await preparar(),[W,H]=MEDIDAS[formato],ctx=lienzo.getContext('2d');
  if(lienzo.width!==W||lienzo.height!==H){lienzo.width=W;lienzo.height=H;}
  ctx.setTransform(1,0,0,1,0,0);ctx.textBaseline='alphabetic';
- if(formato==='bando')bando(ctx,r,datos,W,H);else red(ctx,r,formato,datos,W,H);
+ if(formato==='bando')bando(ctx,r,datos,W,H);else if(formato==='placa')placa(ctx,r,datos,W,H);else if(datos.dibujo==='ciguena')fiesta(ctx,r,formato,datos,W,H);else red(ctx,r,formato,datos,W,H);
 }
