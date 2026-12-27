@@ -35,5 +35,10 @@ test('el cuaderno habla de Helmantia, que lleva el logo de END',()=>{
 test('las publicaciones y los bandos de Santa Marta van marcados como ejemplos',()=>{
  const html=leer('santa-marta/index.html'),n=r=>(html.match(r)||[]).length;
  assert.equal(n(/class="sello"/g),n(/class="pieza /g)+n(/class="bando /g));
- assert.equal(n(/@ejemplo/g),4);assert.match(html,/Bajada del Río/);assert.match(html,/#FBDC08/);
+ assert.equal(n(/@AytoSantaMarta/g),4);assert.match(html,/class="bando b-bn"/);assert.ok(n(/santa-marta\/taller\//g)>=3);assert.match(html,/Bajada del Río/);assert.match(html,/#FBDC08/);
+});
+test('el taller marca siempre las piezas como ejemplo y no envía nada',()=>{
+ const piezas=leer('santa-marta/taller/piezas.js'),taller=leer('santa-marta/taller/taller.js'),html=leer('santa-marta/taller/index.html');
+ assert.equal(piezas.match(/^ .*sello\(ctx,/gm).length,2);assert.doesNotMatch(piezas+taller,/fetch\(/);assert.match(html,/No es la web del Ayuntamiento/);
+ for(const formato of ['x','instagram','historia','bando'])assert.ok(html.includes(`name="formato" value="${formato}"`),formato);
 });
