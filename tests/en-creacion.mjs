@@ -45,7 +45,7 @@ test('el taller marca siempre las piezas como ejemplo y no envía nada',()=>{
 // Cada trabajo y cada nota aparecen una sola vez.
 for(const [pagina,texto] of [['estudio/index.html','href="/santa-marta"'],['estudio/index.html','cuaderno#helmantia"'],['estudio/index.html','cuaderno#santa-marta"'],['estudio/cuaderno/index.html','id="santa-marta"'],['estudio/cuaderno/index.html','id="helmantia"']])assert.equal(leer(pagina).split(texto).length,2,`${pagina}: ${texto}`);
 // Los dibujos de fiestas están en la página, en el taller y en su carpeta.
-for(const [dibujo,archivo] of [['ciguena','ciguena-san-blas'],['santa-marta','santa-marta-patrona'],['campamento','campamento'],['farola','farola-santa-marta']]){assert.ok(leer('santa-marta/index.html').includes(`${archivo}.svg`));assert.ok(leer('santa-marta/taller/index.html').includes(`name="dibujo" value="${dibujo}"`));assert.match(leer(`santa-marta/assets/${archivo}.svg`),/#0071BC/);}
+for(const [dibujo,archivo] of [['ciguena','ciguena-san-blas'],['santa-marta','santa-marta-patrona'],['campamento','campamento'],['farola','farola-santa-marta']]){assert.ok(leer('santa-marta/index.html').includes(`${archivo}.svg`));assert.ok(leer('santa-marta/taller/index.html').includes(`<option value="${dibujo}">`));assert.match(leer(`santa-marta/assets/${archivo}.svg`),/#0071BC/);}
 test('cada dibujo de Santa Marta se descarga en SVG y en PNG transparente',()=>{
  const html=leer('santa-marta/index.html'),svg=[...html.matchAll(/assets\/([\w-]+)\.svg[^"]*" download/g)].map(m=>m[1]);
  assert.ok(svg.length>=10);
@@ -65,5 +65,9 @@ test('las aves del Arte Emboscado citan a su autora y están en el taller',()=>{
  const html=leer('santa-marta/index.html'),taller=leer('santa-marta/taller/index.html'),piezas=leer('santa-marta/taller/piezas.js');
  assert.match(html,/esculturas de Coral Corona/);
  for(const f of ['pajaro-carpintero','bandada','martin-pescador'])for(const ruta of [`${f}.svg`,`png/${f}.png`])assert.ok(existsSync(new URL('../public/santa-marta/assets/'+ruta,import.meta.url)),ruta);
- for(const [,d] of taller.matchAll(/name="dibujo" value="([\w-]+)"/g))if(d!=='bandera')assert.match(piezas,new RegExp(`\\n '?${d}'?:\\{ancho`),d);
+ for(const [,d] of taller.matchAll(/<option value="([\w-]+)"/g))if(d!=='bandera')assert.match(piezas,new RegExp(`\\n '?${d}'?:\\{ancho|[{,]'?${d}'?:\\[\\d`),d);
+});
+test('cada icono de Santa Marta tiene su versión grande, compacta y en PNG',()=>{
+ const nombres=[...new Set([...leer('santa-marta/index.html').matchAll(/iconos\/([\w-]+)\.svg" download/g)].map(m=>m[1]))];assert.equal(nombres.length,10);
+ for(const n of nombres)for(const r of [`${n}.svg`,`compactos/${n}.svg`,`png/${n}.png`])assert.ok(existsSync(new URL('../public/santa-marta/assets/iconos/'+r,import.meta.url)),r);
 });

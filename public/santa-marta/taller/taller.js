@@ -1,4 +1,4 @@
-import {COLORES,MEDIDAS,dibujar} from './piezas.js?v=20261229a';
+import {COLORES,MEDIDAS,dibujar} from './piezas.js?v=20261230a';
 const f=document.querySelector('.mesa'),lienzo=document.querySelector('.vista canvas'),estado=document.querySelector('.vista [role=status]');
 const REDES={
  'Corte de tráfico':['amarillo','Corte de tráfico','Bajada del Río','Lunes 11 de enero\nDe 8:00 a 14:00'],
@@ -9,6 +9,8 @@ const REDES={
  'Fiestas de Santa Marta':['azul','Santa Marta, nuestra patrona','Fiestas patronales','Jueves 29 de julio','santa-marta'],
  'Campamento de las peñas':['amarillo','El campamento de las peñas','Camino del Monte','Fiestas de Santa Marta','campamento'],
  'Paseo con aves':['azul','Ven a ver las aves de hierro','Ruta de Arte Emboscado','Domingo 24 de enero\nA las 11:00','martin'],
+ 'Ruta de los bichos':['amarillo','Busca los bichos del Soto','Isla del Soto','Domingo 31 de enero\nA las 12:00','libelula'],
+ 'Visita al museo':['azul','Una tarde entre motos','Museo de la Moto Histórica','Sábado 30 de enero\nA las 18:00','moto-historica'],
  'Actividad':['blanco','Cine en familia','Entrada gratis','Sábado 16 de enero\nA las 18:00']};
 const BANDOS={
  'Poda':['blanco','No aparques en la Bajada del Río',[['Cuándo','Del lunes 11 al viernes 15 de enero, de 8:00 a 15:00.'],['Por qué','Vamos a podar los árboles.'],['Qué hacer','Deja el coche en otra calle antes del lunes.']]],
