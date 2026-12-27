@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
 const leer=f=>readFileSync(new URL('../public/'+f,import.meta.url),'utf8');
 test('las webs en creación avisan de que son propuestas y sus archivos existen',()=>{
- for(const web of ['casa47','helmantia']){
+ for(const web of ['casa47','epadron','helmantia']){
   const html=leer(web+'/index.html');
   assert.match(html,/Propuesta independiente de España\.es/);assert.match(html,/en creación|en obras/);
   for(const [,ruta] of html.matchAll(/(?:src|href)="(\/[\w./-]+\.\w+)/g))assert.ok(existsSync(new URL('../public'+ruta,import.meta.url)),ruta);
@@ -54,4 +54,10 @@ test('cada dibujo de Santa Marta se descarga en SVG y en PNG transparente',()=>{
   const png=readFileSync(new URL(`../public/santa-marta/assets/png/${n}.png`,import.meta.url));
   assert.ok(png[25]===6||png.includes('tRNS'),`${n} sin transparencia`);
  }
+});
+test('ePadrón cuenta lo que ya existe y enlaza la propuesta',()=>{
+ const html=leer('epadron/index.html');
+ assert.match(html,/href="\/epadron\.html"/);assert.match(html,/baja en el anterior ya es automática/);assert.match(html,/No existe todavía/);
+ for(const [,n] of html.matchAll(/type="checkbox" name="(\w+)"/g))assert.ok(html.includes(`data-de="${n}"`),n);
+ for(const f of ['index.html','epadron.html'])assert.match(leer(f),/href="\/epadron"/,f);
 });
