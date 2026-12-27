@@ -61,3 +61,9 @@ test('ePadrón cuenta lo que ya existe y enlaza la propuesta',()=>{
  for(const [,n] of html.matchAll(/type="checkbox" name="(\w+)"/g))assert.ok(html.includes(`data-de="${n}"`),n);
  for(const f of ['index.html','epadron.html'])assert.match(leer(f),/href="\/epadron"/,f);
 });
+test('las aves del Arte Emboscado citan a su autora y están en el taller',()=>{
+ const html=leer('santa-marta/index.html'),taller=leer('santa-marta/taller/index.html'),piezas=leer('santa-marta/taller/piezas.js');
+ assert.match(html,/esculturas de Coral Corona/);
+ for(const f of ['pajaro-carpintero','bandada','martin-pescador'])for(const ruta of [`${f}.svg`,`png/${f}.png`])assert.ok(existsSync(new URL('../public/santa-marta/assets/'+ruta,import.meta.url)),ruta);
+ for(const [,d] of taller.matchAll(/name="dibujo" value="([\w-]+)"/g))if(d!=='bandera')assert.match(piezas,new RegExp(`\\n '?${d}'?:\\{ancho`),d);
+});
