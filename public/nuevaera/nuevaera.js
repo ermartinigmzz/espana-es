@@ -66,7 +66,7 @@ function rotular(c,t,x,y,tam) {// la tinta de la letra empieza justo en x
 function componer() {
  if(!piezas)return;
  const d=cf.quien.selectedOptions[0].dataset,alto=cf.formato.value==='alto',foto=subida||(cf.quien.value==='interior'?piezas.interior:null);
- const W=lienzo.width=alto?1080:1600,H=lienzo.height=alto?1920:900;lienzo.className=alto?'alto':'ancho';
+ const W=lienzo.width=alto?1080:1600,H=lienzo.height=alto?1920:900;lienzo.className=alto?'alto':'tumbado';
  const c=lienzo.getContext('2d'),m=60,w=alto?W-2*m:(W-2*m-40)/2,h=w*500/733,y1=alto?215:180,x2=alto?m:m+w+40,y2=alto?y1+h+135:y1;
  c.fillStyle='#fff';c.fillRect(0,0,W,H);bandera(c,W/2,0,alto?360:264);
  rotular(c,'ANTES',m,y1-24,alto?84:72);antes(c,m,y1,w,foto);rotular(c,'DESPUÉS',x2,y2-24,alto?84:72);despues(c,x2,y2,w,d);
