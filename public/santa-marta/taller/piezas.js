@@ -10,7 +10,7 @@ const TEMAS={
 };
 const cargar=ruta=>new Promise((bien,mal)=>{const i=new Image();i.onload=()=>bien(i);i.onerror=mal;i.src=ruta;});
 let recursos;
-export const preparar=()=>recursos??=Promise.all([cargar('/santa-marta/assets/escudo.svg'),cargar('/santa-marta/assets/logo-horizontal.svg'),cargar('/santa-marta/assets/ciguena-san-blas.svg'),cargar('/santa-marta/assets/ciguena-cinta.svg'),document.fonts.load('750 40px Figtree'),document.fonts.load('400 40px Figtree')]).then(([escudo,logo,ciguena,cinta])=>({escudo,logo,ciguena,cinta}));
+export const preparar=()=>recursos??=Promise.all([cargar('/santa-marta/assets/escudo.svg'),cargar('/santa-marta/assets/logo-horizontal.svg?v=3'),cargar('/santa-marta/assets/ciguena-san-blas.svg'),cargar('/santa-marta/assets/ciguena-cinta.svg'),document.fonts.load('750 40px Figtree'),document.fonts.load('400 40px Figtree')]).then(([escudo,logo,ciguena,cinta])=>({escudo,logo,ciguena,cinta}));
 
 function tenir(ctx,imagen,x,y,alto,color,union) {
  const ancho=alto*imagen.width/imagen.height,c=document.createElement('canvas');c.width=Math.ceil(ancho);c.height=Math.ceil(alto);
@@ -33,7 +33,25 @@ function ondas(ctx,x,y,w,k,color) {
 }
 // Punto de partida para que las ondas de fuera sigan a las del escudo.
 const fase=(xe,k)=>{const x=xe+20*k,p=46.8*k;return x-p*Math.ceil(x/p);};
-const letra=(ctx,px,peso,junta=0)=>{ctx.font=`${peso} ${px}px Figtree, sans-serif`;ctx.letterSpacing=`${junta*px}px`;};
+let pesoActual=400,cuerpoActual=16;
+const letra=(ctx,px,peso,junta=0)=>{pesoActual=peso;cuerpoActual=px;ctx.font=`${peso} ${px}px Figtree, sans-serif`;ctx.letterSpacing=`${junta*px}px`;};
+// Alinea por el borde visible de la primera letra: su hueco propio crece con el tamaño y descuadra los titulares.
+const huecos=new Map();
+function hueco(texto) {
+ const peso=pesoActual,clave=peso+texto[0];
+ if(!huecos.has(clave)) {
+  // Se mide sobre el dibujo: la medida que da el navegador falla con los pesos variables.
+  const lienzo=document.createElement('canvas');lienzo.width=600;lienzo.height=500;
+  const c=lienzo.getContext('2d',{willReadFrequently:true});c.font=`${peso} 400px Figtree, sans-serif`;c.fillText(texto[0]||' ',100,380);
+  const {data}=c.getImageData(0,0,600,500);let x=100;
+  busca:for(let i=0;i<600;i++)for(let j=0;j<500;j++)if(data[(j*600+i)*4+3]>127){x=i;break busca;}
+  huecos.set(clave,(x-100)/400);
+ }
+ return huecos.get(clave)*cuerpoActual;
+}
+const poner=(ctx,texto,x,y)=>ctx.fillText(texto,x-hueco(texto),y);
+// El escudo empieza 11 unidades dentro de su dibujo; así su borde coincide con el del texto.
+const firmar=(ctx,imagen,x,y,alto,color)=>tenir(ctx,imagen,x-alto*11/519,y,alto,color);
 function partir(ctx,texto,ancho) {
  const lineas=[];
  for(const parrafo of String(texto).split('\n')) {
@@ -61,7 +79,7 @@ function encajar(ctx,bloques,ancho,alto) {
  return plan;
 }
 function escribir(ctx,plan,x,y) {
- for(const b of plan) {letra(ctx,b.px,b.peso,b.junta);ctx.fillStyle=b.color;for(const l of b.lineas) {ctx.fillText(l,x,y+b.px*.8);y+=b.px*b.alto;}y+=b.aire;}
+ for(const b of plan) {letra(ctx,b.px,b.peso,b.junta);ctx.fillStyle=b.color;for(const l of b.lineas) {poner(ctx,l,x,y+b.px*.8);y+=b.px*b.alto;}y+=b.aire;}
  return y;
 }
 function sello(ctx,derecha,centro,px,color,fondo) {
@@ -93,7 +111,7 @@ function red(ctx,r,formato,d,W,H) {
  }
  const u=apaisada?W:W*1.32;
  const plan=encajar(ctx,[{texto:d.titulo,px:u*.09,peso:750,junta:-.045,alto:1,aire:u*.022,color:t.titulo},{texto:d.lugar,px:u*.066,peso:700,junta:-.03,alto:1.1,aire:u*.012,color:t.lugar},{texto:d.cuando,px:u*.046,peso:600,alto:1.25,color:t.texto}],ancho,abajo-logo-arriba-H*.02);
- escribir(ctx,plan,m,arriba);tenir(ctx,r.logo,m,abajo-logo,logo,t.logo);
+ escribir(ctx,plan,m,arriba);firmar(ctx,r.logo,m,abajo-logo,logo,t.logo);
  sello(ctx,apaisada&&d.color==='blanco'?W*.9:W-m,abajo-logo*.22,W*(apaisada?.021:.03),t.logo,t.fondo);
 }
 // Fiestas: el titular arriba, los datos a la izquierda y el dibujo de pie sobre el río.
@@ -107,7 +125,7 @@ function fiesta(ctx,r,formato,d,W,H) {
  ondas(ctx,apaisada?W*.56:0,suelo,W,W*(apaisada?.0016:.0022),raya);
  tenir(ctx,r.ciguena,x,suelo-alto*.985,alto,d.color==='azul'?BLANCO:AZUL);if(d.color==='azul')tenir(ctx,r.cinta,x,suelo-alto*.985,alto,AMARILLO);
  escribir(ctx,encajar(ctx,[{texto:d.lugar,px:u*.058,peso:700,junta:-.03,alto:1.1,aire:u*.014,color:t.lugar},{texto:d.cuando,px:u*.044,peso:600,alto:1.25,color:t.texto}],(apaisada?W*.58:x)-m*1.2,(apaisada?abajo-logo:suelo)-y-H*.02),m,y);
- tenir(ctx,r.logo,m,abajo-logo,logo,t.logo);sello(ctx,apaisada?W*.5:W-m,abajo-logo*.22,W*(apaisada?.021:.03),t.logo,t.fondo);
+ firmar(ctx,r.logo,m,abajo-logo,logo,t.logo);sello(ctx,apaisada?W*.5:W-m,abajo-logo*.22,W*(apaisada?.021:.03),t.logo,t.fondo);
 }
 // Placa de calle: las ondas nacen en el escudo y cruzan toda la placa, como el Tormes.
 function placa(ctx,r,d,W,H) {
@@ -122,7 +140,7 @@ function placa(ctx,r,d,W,H) {
  tenir(ctx,r.escudo,xe,y,e,dentro,true);
  const x=panel+m,ancho=W-x-m*.8,plan=encajar(ctx,[{texto:d.via,px:H*.135,peso:500,junta:-.02,alto:1.1,color:azul?AMARILLO:AZUL},{texto:d.nombre,px:H*.47,peso:750,junta:-.05,alto:.98,color:tinta}],ancho,H*.62);
  const alto=plan.reduce((s,b)=>s+b.lineas.length*b.px*b.alto+b.aire,0);escribir(ctx,plan,x,H*.08+(H*.62-alto)*.5);
- letra(ctx,H*.05,600);ctx.fillStyle=tinta;ctx.fillText('Santa Marta de Tormes',x,H*.93);sello(ctx,W-m*.8,H*.912,H*.034,tinta,azul?AZUL:BLANCO);
+ letra(ctx,H*.05,600);ctx.fillStyle=tinta;poner(ctx,'Santa Marta de Tormes',x,H*.93);sello(ctx,W-m*.8,H*.912,H*.034,tinta,azul?AZUL:BLANCO);
  if(!azul){ctx.lineWidth=H*.02;ctx.strokeStyle=AZUL;ctx.beginPath();ctx.roundRect(H*.01,H*.01,W-H*.02,H*.98,H*.045);ctx.stroke();}
  ctx.restore();
 }
@@ -130,7 +148,7 @@ function bando(ctx,r,d,W,H) {
  const t=TEMAS[d.color],u=W/100,m=7*u;
  ctx.fillStyle=t.fondo;ctx.fillRect(0,0,W,H);aspa(ctx,0,0,W,23*u,{bn:d.color==='bn'});
  ctx.fillStyle=t.placa;ctx.fillRect(m,0,21*u,30*u);tenir(ctx,r.escudo,m+(21-25*274/519)/2*u,2.5*u,25*u,t.escudo,true);
- letra(ctx,3.4*u,700);ctx.fillStyle=t.texto===AZUL?TINTA:t.texto;ctx.fillText('Bando',32*u,29.5*u);const b=ctx.measureText('Bando ').width;letra(ctx,3.4*u,400);ctx.fillText(d.numero,32*u+b,29.5*u);sello(ctx,W-m,28.4*u,2.5*u,ctx.fillStyle,t.fondo);
+ letra(ctx,3.4*u,700);ctx.fillStyle=t.texto===AZUL?TINTA:t.texto;poner(ctx,'Bando',32*u,29.5*u);const b=ctx.measureText('Bando ').width;letra(ctx,3.4*u,400);ctx.fillText(d.numero,32*u+b,29.5*u);sello(ctx,W-m,28.4*u,2.5*u,ctx.fillStyle,t.fondo);
  const tinta=ctx.fillStyle,filas=d.filas.filter(f=>f[1]);
  let y=36*u;y=escribir(ctx,encajar(ctx,[{texto:d.titulo,px:10.4*u,peso:750,junta:-.045,alto:1,color:t.titulo}],W-2*m,42*u),m,y)+3*u;
  ctx.fillStyle=t.raya;ctx.fillRect(m,y,W-2*m,1.2*u);y+=1.2*u;
@@ -140,11 +158,11 @@ function bando(ctx,r,d,W,H) {
   if(px<1.6*u||planes.reduce((s,[a,c])=>s+Math.max(a.length,c.length)*px*1.3+5*u,y)<=fin)break;px*=.95;
  }
  for(const [a,c] of planes) {
-  y+=2.5*u;const n=Math.max(a.length,c.length);ctx.fillStyle=tinta;letra(ctx,px,700);a.forEach((l,i)=>ctx.fillText(l,m,y+px*(.95+i*1.3)));letra(ctx,px,400);c.forEach((l,i)=>ctx.fillText(l,x2,y+px*(.95+i*1.3)));
+  y+=2.5*u;const n=Math.max(a.length,c.length);ctx.fillStyle=tinta;letra(ctx,px,700);a.forEach((l,i)=>poner(ctx,l,m,y+px*(.95+i*1.3)));letra(ctx,px,400);c.forEach((l,i)=>poner(ctx,l,x2,y+px*(.95+i*1.3)));
   y+=n*px*1.3+2.5*u;ctx.fillStyle=t.linea;ctx.fillRect(m,y,W-2*m,u*.2);
  }
- if(d.firma) {ctx.fillStyle=tinta;letra(ctx,3.4*u,600);ctx.fillText(d.firma,m,y+6*u);}
- tenir(ctx,r.logo,m,H-25*u,12*u,t.logo);ondas(ctx,0,H-9*u,W,u/6,t.raya);
+ if(d.firma) {ctx.fillStyle=tinta;letra(ctx,3.4*u,600);poner(ctx,d.firma,m,y+6*u);}
+ firmar(ctx,r.logo,m,H-25*u,12*u,t.logo);ondas(ctx,0,H-9*u,W,u/6,t.raya);
 }
 export async function dibujar(lienzo,formato,datos) {
  const r=await preparar(),[W,H]=MEDIDAS[formato],ctx=lienzo.getContext('2d');
