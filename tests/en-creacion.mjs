@@ -75,6 +75,9 @@ test('Nueva era es una página de pruebas: fuera de buscadores y del menú, y no
  const html=leer('nuevaera/index.html');
  assert.match(html,/noindex,nofollow/);assert.match(html,/No es una web oficial ni un encargo del Gobierno/);assert.match(html,/Ningún Gobierno ni partido la ha encargado/);
  assert.match(html,/Perfil de ejemplo\. No es la cuenta oficial/);assert.equal((html.match(/<option value=/g)||[]).length,22);assert.equal((html.match(/<li><span class="av/g)||[]).length,22);
+ // La comparativa que se descarga lleva dentro el aviso, porque circula sin la página.
+ assert.match(html,/<div class="crea" id="comparativa" hidden>/);assert.match(leer("nuevaera/nuevaera.js"),/Propuesta de España\.es\. No es una imagen oficial\./);
+ assert.equal((html.match(/data-largo="Embajada de España en /g)||[]).length,24);assert.equal((html.match(/data-largo="Consulado General de España en /g)||[]).length,24);
  assert.doesNotMatch(html,/href="[^"]*escudo[^"]*" download/);// el escudo oficial no se descarga
  assert.doesNotMatch(leer('sitemap.xml'),/nuevaera/);assert.doesNotMatch(leer('index.html'),/nuevaera/);
  for(const [,ruta] of html.matchAll(/(?:src|href)="(\/[\w./-]+\.\w+)/g))assert.ok(existsSync(new URL('../public'+ruta,import.meta.url)),ruta);
