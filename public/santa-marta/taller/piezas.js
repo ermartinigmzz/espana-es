@@ -36,6 +36,8 @@ const fase=(xe,k)=>{const x=xe+20*k,p=46.8*k;return x-p*Math.ceil(x/p);};
 let pesoActual=400,cuerpoActual=16;
 const letra=(ctx,px,peso,junta=0)=>{pesoActual=peso;cuerpoActual=px;ctx.font=`${peso} ${px}px Figtree, sans-serif`;ctx.letterSpacing=`${junta*px}px`;};
 // Alinea por el borde visible de la primera letra: su hueco propio crece con el tamaño y descuadra los titulares.
+// Las letras redondas solo tocan el margen en un punto: sin asomar un poco parecen metidas hacia dentro.
+const REDONDAS=/^[CGOQSacdegoqs6890ÓÖóéáàèòúç]/,asomo=.018;
 const huecos=new Map();
 function hueco(texto) {
  const peso=pesoActual,clave=peso+texto[0];
@@ -45,7 +47,7 @@ function hueco(texto) {
   const c=lienzo.getContext('2d',{willReadFrequently:true});c.font=`${peso} 400px Figtree, sans-serif`;c.fillText(texto[0]||' ',100,380);
   const {data}=c.getImageData(0,0,600,500);let x=100;
   busca:for(let i=0;i<600;i++)for(let j=0;j<500;j++)if(data[(j*600+i)*4+3]>127){x=i;break busca;}
-  huecos.set(clave,(x-100)/400);
+  huecos.set(clave,(x-100)/400+(REDONDAS.test(texto)?asomo:0));
  }
  return huecos.get(clave)*cuerpoActual;
 }
