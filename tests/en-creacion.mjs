@@ -42,3 +42,5 @@ test('el taller marca siempre las piezas como ejemplo y no envía nada',()=>{
  assert.equal(piezas.match(/^ .*sello\(ctx,/gm).length,4);assert.doesNotMatch(piezas+taller,/fetch\(/);assert.match(html,/No es la web del Ayuntamiento/);
  for(const formato of ['x','instagram','historia','bando','placa'])assert.ok(html.includes(`name="formato" value="${formato}"`),formato);
 });
+// Cada trabajo y cada nota aparecen una sola vez.
+for(const [pagina,texto] of [['estudio/index.html','href="/santa-marta"'],['estudio/index.html','cuaderno#helmantia"'],['estudio/cuaderno/index.html','id="helmantia"']])assert.equal(leer(pagina).split(texto).length,2,`${pagina}: ${texto}`);
