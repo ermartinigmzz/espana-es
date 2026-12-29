@@ -74,5 +74,7 @@ export const events = {
   ['10:00','Casa Real','Consultas del Rey: Vox','Felipe VI y Santiago Abascal','Palacio de La Zarzuela, Madrid',consultas],
   ['11:00','Casa Real','Consultas del Rey: PSOE','Felipe VI y Francina Armengol','Palacio de La Zarzuela, Madrid',consultas],
   ['12:00','Casa Real','Consultas del Rey: PP','Felipe VI y Alberto Núñez Feijóo','Palacio de La Zarzuela, Madrid',consultas]
- ]
+ ],
+ '2027-01-12':[['','Cortes','Debate de investidura','Alberto Núñez Feijóo, candidato propuesto por el Rey','Congreso de los Diputados, Madrid','https://www.infobae.com/espana/2026/12/29/cayetana-alvarez-de-toledo-convoca-la-investidura-de-feijoo-para-los-dias-12-y-13-de-enero/']],
+ '2027-01-13':[['','Cortes','Votación de investidura','Alberto Núñez Feijóo, candidato propuesto por el Rey','Congreso de los Diputados, Madrid','https://www.infobae.com/espana/2026/12/29/cayetana-alvarez-de-toledo-convoca-la-investidura-de-feijoo-para-los-dias-12-y-13-de-enero/']]
 };
