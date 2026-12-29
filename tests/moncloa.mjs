@@ -20,8 +20,8 @@ test('un hito pasado no se da por hecho sin confirmarlo',()=>{
 });
 test('el siguiente paso avanza hasta los que no tienen fecha',()=>{
  assert.equal(siguienteHito([{...cita,id:'cita'},...datos.hitos],t('2026-12-22T15:00:00+01:00')).id,'cita');
- assert.equal(siguienteHito(datos.hitos,t('2026-12-27T19:00:00+01:00')).id,'consultas');
- assert.equal(siguienteHito(datos.hitos,t('2026-12-29T12:00:00+01:00')).id,'investidura');
+ assert.equal(siguienteHito(datos.hitos,t('2026-12-30T19:00:00+01:00')).id,'investidura');
+ assert.equal(siguienteHito(datos.hitos,t('2027-01-13T09:00:00+01:00')).id,'votacion');
 });
 test('cuenta atrás y caducidad del seguimiento',()=>{
  assert.deepEqual(cuentaAtras(cita,t('2026-12-21T17:29:58+01:00')),{dias:1,horas:1,minutos:0,segundos:2});
