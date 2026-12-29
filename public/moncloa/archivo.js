@@ -1,5 +1,5 @@
 // [hora, tipo, título, quién, dónde, fuente]. La hora vacía significa que no consta; sin fuente, se enlaza la agenda oficial del día.
-const consultas = 'https://theobjective.com/espana/politica/2026-12-23/rey-recibira-partidos-28-29-diciembre-consultas-investidura/';
+const audiencia = 'https://www.casareal.es/ES/Actividades/Paginas/actividades_actividades_detalle.aspx?data=';
 export const events = {
  '2026-12-01':[
   ['09:30','Consejo','Reunión del Consejo de Ministros','Pedro Sánchez','Complejo de La Moncloa, Madrid'],
@@ -63,17 +63,17 @@ export const events = {
  '2026-12-23':[['10:00','Cortes','Constitución del Congreso y del Senado','Asisten Félix Bolaños, José Manuel Albares y otros miembros del Gobierno en funciones','Congreso y Senado, Madrid']],
  '2026-12-24':[['09:00','Reunión','Videoconferencia con las tropas en el exterior','Pedro Sánchez, Margarita Robles y el jefe del Estado Mayor de la Defensa','','https://www.lamoncloa.gob.es/presidente/actividades/Paginas/2026/241226-sanchez-videoconferencia-tropas.aspx']],
  '2026-12-28':[
-  ['10:30','Casa Real','Consultas del Rey: UPN','Felipe VI y Cristina Ibarrola','Palacio de La Zarzuela, Madrid',consultas],
-  ['11:30','Casa Real','Consultas del Rey: Coalición Canaria','Felipe VI y Cristina Valido','Palacio de La Zarzuela, Madrid',consultas],
-  ['12:30','Casa Real','Consultas del Rey: Primero Canarias','Felipe VI y Teodoro Sosa','Palacio de La Zarzuela, Madrid',consultas],
-  ['13:30','Casa Real','Consultas del Rey: PNV','Felipe VI y Maribel Vaquero','Palacio de La Zarzuela, Madrid',consultas],
-  ['16:30','Casa Real','Consultas del Rey: Compromís','Felipe VI y Àgueda Micó','Palacio de La Zarzuela, Madrid',consultas],
-  ['17:30','Casa Real','Consultas del Rey: Frente Amplio','Felipe VI y Ada Colau','Palacio de La Zarzuela, Madrid',consultas]
+  ['10:30','Casa Real','Consultas del Rey: UPN','Felipe VI y Cristina Ibarrola','Palacio de La Zarzuela, Madrid',audiencia+17197],
+  ['11:30','Casa Real','Consultas del Rey: Coalición Canaria','Felipe VI y Cristina Valido','Palacio de La Zarzuela, Madrid',audiencia+17198],
+  ['12:30','Casa Real','Consultas del Rey: Primero Canarias','Felipe VI y Teodoro Sosa','Palacio de La Zarzuela, Madrid',audiencia+17199],
+  ['13:30','Casa Real','Consultas del Rey: PNV','Felipe VI y Maribel Vaquero','Palacio de La Zarzuela, Madrid',audiencia+17200],
+  ['16:30','Casa Real','Consultas del Rey: Compromís','Felipe VI y Àgueda Micó','Palacio de La Zarzuela, Madrid',audiencia+17201],
+  ['17:30','Casa Real','Consultas del Rey: Frente Amplio','Felipe VI y Ada Colau','Palacio de La Zarzuela, Madrid',audiencia+17202]
  ],
  '2026-12-29':[
-  ['10:00','Casa Real','Consultas del Rey: Vox','Felipe VI y Santiago Abascal','Palacio de La Zarzuela, Madrid',consultas],
-  ['11:00','Casa Real','Consultas del Rey: PSOE','Felipe VI y Francina Armengol','Palacio de La Zarzuela, Madrid',consultas],
-  ['12:00','Casa Real','Consultas del Rey: PP','Felipe VI y Alberto Núñez Feijóo','Palacio de La Zarzuela, Madrid',consultas]
+  ['10:00','Casa Real','Consultas del Rey: Vox','Felipe VI y Santiago Abascal','Palacio de La Zarzuela, Madrid',audiencia+17203],
+  ['11:00','Casa Real','Consultas del Rey: PSOE','Felipe VI y Francina Armengol','Palacio de La Zarzuela, Madrid',audiencia+17204],
+  ['12:00','Casa Real','Consultas del Rey: PP','Felipe VI y Alberto Núñez Feijóo','Palacio de La Zarzuela, Madrid',audiencia+17205]
  ],
  '2027-01-12':[['','Cortes','Debate de investidura','Alberto Núñez Feijóo, candidato propuesto por el Rey','Congreso de los Diputados, Madrid','https://www.infobae.com/espana/2026/12/29/cayetana-alvarez-de-toledo-convoca-la-investidura-de-feijoo-para-los-dias-12-y-13-de-enero/']],
  '2027-01-13':[['','Cortes','Votación de investidura','Alberto Núñez Feijóo, candidato propuesto por el Rey','Congreso de los Diputados, Madrid','https://www.infobae.com/espana/2026/12/29/cayetana-alvarez-de-toledo-convoca-la-investidura-de-feijoo-para-los-dias-12-y-13-de-enero/']]
